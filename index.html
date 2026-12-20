@@ -1166,10 +1166,10 @@ Các mốc kiến thức chuẩn bắt buộc ghi nhớ:
 - Điểm GPLX: 12 điểm/năm; không bị trừ điểm trong 12 tháng liên tục được phục hồi đủ 12 điểm.
 - Trẻ em trên ô tô (từ 01/7/2026): trẻ dưới 10 tuổi và cao dưới 1,35m không ngồi cùng hàng ghế với người lái.`;
 
-            // Chỉ thử tối đa 2 model nhanh nhất, không bật google_search mặc định để phản hồi tức thì
+            // Ưu tiên gemini-3.5-flash-lite (siêu nhanh, hỗ trợ tài khoản mới) và dự phòng gemini-3.8-flash
             const attempts = [
-                { model: 'gemini-3.8-flash' },
-                { model: 'gemini-2.5-flash' }
+                { model: 'gemini-3.5-flash-lite' },
+                { model: 'gemini-3.8-flash' }
             ];
 
             let lastError = 'Không thể kết nối tới Gemini API.';
