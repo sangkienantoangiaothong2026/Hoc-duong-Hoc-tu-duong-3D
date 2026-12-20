@@ -269,6 +269,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-1.5">
+                <button onclick="promptGeminiApiKey()" title="Cài đặt Gemini API Key" class="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs">🔑</button>
                 <button onclick="resetChat()" title="Làm mới hội thoại" class="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs">↺</button>
                 <button onclick="toggleChatbot()" title="Đóng" class="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs">✕</button>
             </div>
@@ -1054,17 +1055,48 @@
         }
 
         // ==================== CHATBOT AI LOGIC (GEMINI API + SEARCH + OFFLINE) ====================
+        const STORAGE_KEY_GEMINI = 'hd3d_gemini_api_key_v1';
         let chatHistory = [];
         let isChatLoading = false;
 
+        function getGeminiApiKey() {
+            try {
+                return (localStorage.getItem(STORAGE_KEY_GEMINI) || '').trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
         function toggleChatbot() {
             const panel = document.getElementById('chatbot-panel');
-            if (!panel) return;
+            const isHidden = panel.classList.contains('hidden');
             panel.classList.toggle('hidden');
-            if (!panel.classList.contains('hidden')) {
-                const inp = document.getElementById('chat-input');
-                if (inp) setTimeout(() => inp.focus(), 100);
+            if (isHidden) {
+                setTimeout(() => {
+                    const inp = document.getElementById('chat-input');
+                    if (inp) inp.focus();
+                }, 100);
             }
+        }
+
+        function promptGeminiApiKey() {
+            const box = document.getElementById('chat-messages');
+            const existing = document.getElementById('api-key-card');
+            if (existing) { existing.remove(); return; }
+            const saved = getGeminiApiKey();
+            const card = document.createElement('div');
+            card.id = 'api-key-card';
+            card.className = 'p-3 rounded-2xl bg-slate-900 border border-amber-400/50 text-xs space-y-2';
+            card.innerHTML = `
+                <div class="font-bold text-amber-300">🔑 Cài đặt Gemini API Key (chạy trên Web)</div>
+                <p class="text-slate-300 text-[11px]">Key chỉ lưu trên trình duyệt máy này, không lộ lên GitHub. Lấy miễn phí tại <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-sky-300 underline">aistudio.google.com</a>.</p>
+                <input id="inp-gemini-key" type="password" value="${saved}" placeholder="Dán AIza... vào đây" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-white/15 text-white text-xs">
+                <div class="flex gap-2 justify-end">
+                    <button onclick="localStorage.removeItem('${STORAGE_KEY_GEMINI}'); document.getElementById('api-key-card').remove(); showToast('Đã xóa API Key');" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-200 font-semibold">Xóa key</button>
+                    <button onclick="const v=document.getElementById('inp-gemini-key').value.trim(); localStorage.setItem('${STORAGE_KEY_GEMINI}', v); document.getElementById('api-key-card').remove(); showToast(v ? 'Đã lưu Gemini API Key!' : 'Chưa nhập key');" class="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Lưu</button>
+                </div>`;
+            box.appendChild(card);
+            box.scrollTop = box.scrollHeight;
         }
 
         function resetChat() {
@@ -1116,7 +1148,7 @@
         }
 
         async function callGeminiChat() {
-            const apiKey = "";
+            const apiKey = getGeminiApiKey();
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
             const currentDateStr = new Date().toLocaleDateString('vi-VN');
             const systemPrompt = `Bạn là Chatbot AI chuyên gia giáo dục pháp luật về Trật tự, An toàn Giao thông đường bộ Việt Nam (ngày hiện tại: ${currentDateStr}). Hãy chủ động sử dụng Google Search để tra cứu văn bản pháp luật mới nhất (như VBHN 55/VBHN-VPQH, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP). Trả lời rõ ràng, ngắn gọn, thân thiện với học sinh theo cấu trúc: Trả lời trực diện / mức phạt → Căn cứ pháp lý → Lời khuyên an toàn.`;
@@ -1174,9 +1206,11 @@
                         res.sources.map(s => `<li><a href="${s.uri}" target="_blank" class="text-sky-300 hover:underline">${s.title}</a></li>`).join('') +
                         `</ul></div>`;
                 }
+                html += `<div class="mt-1.5 text-[10px] text-emerald-300/80">✨ Trả lời trực tiếp từ Gemini AI</div>`;
                 appendChatBubble(html, false);
             } else {
-                const offline = getOfflineFallbackReply(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                const offline = getOfflineFallbackReply(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') +
+                    `<div class="mt-1.5 text-[10px] text-amber-300/80">📦 Dữ liệu ngoại tuyến (bấm nút 🔑 trên đầu Chatbot để gắn Gemini API Key khi chạy trên web)</div>`;
                 appendChatBubble(offline, false);
             }
             isChatLoading = false;
