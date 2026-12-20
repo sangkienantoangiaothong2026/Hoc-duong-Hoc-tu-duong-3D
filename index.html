@@ -1156,9 +1156,10 @@
             const systemPrompt = `Bạn là Chatbot AI chuyên gia giáo dục pháp luật về Trật tự, An toàn Giao thông đường bộ Việt Nam (ngày hiện tại: ${currentDateStr}). Hãy trả lời rõ ràng, chính xác, ngắn gọn, thân thiện với học sinh theo cấu trúc: Trả lời trực diện / mức phạt → Căn cứ pháp lý (như VBHN 55/VBHN-VPQH, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP) → Lời khuyên an toàn.`;
 
             const attempts = [
+                { model: 'gemini-3.8-flash', useSearch: true },
+                { model: 'gemini-3.8-flash', useSearch: false },
                 { model: 'gemini-2.5-flash', useSearch: true },
-                { model: 'gemini-2.5-flash', useSearch: false },
-                { model: 'gemini-2.0-flash', useSearch: false }
+                { model: 'gemini-2.5-flash', useSearch: false }
             ];
 
             let lastError = 'Không thể kết nối tới Gemini API.';
