@@ -480,15 +480,6 @@
             try { loadSyncSettingsUI(); } catch (err) { console.warn('Lỗi tải cấu hình đồng bộ:', err); }
             try { renderSurveyTable(); } catch (err) { console.error('Lỗi hiển thị bảng khảo sát:', err); }
         }
-        function closeModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.add('hidden');
-        }
-        function openSurveyModal() {
-            openModal('modal-survey');
-            loadSyncSettingsUI();
-            renderSurveyTable();
-        }
         function openReviewModal() {
             const list = document.getElementById('review-list');
             if (!wrongAnswers.length) {
@@ -548,41 +539,17 @@
             { code: 'R.306', name: 'Tốc độ tối thiểu', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '60', desc: 'Bắt buộc xe chạy không dưới tốc độ tối thiểu ghi trên biển.' },
             // Biển chỉ dẫn (chidan)
             { code: 'I.401', name: 'Bắt đầu đường ưu tiên', cat: 'chidan', color: '#eab308', shape: 'rect', label: '◆', desc: 'Biểu thị đoạn đường bắt đầu là đường ưu tiên.' },
-            { code: 'I.407a', name: 'Đường một chiều', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '↑', desc: 'Chỉ dẫn những đoạn đường chỉ cho phép đi một chiều.' },
+            { code: 'I.402', name: 'Hết đoạn đường ưu tiên', cat: 'chidan', color: '#eab308', shape: 'rect', label: '◇', desc: 'Biểu thị hết đoạn đường ưu tiên.' },
+            { code: 'I.407a', name: 'Đường một chiều', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '↑', desc: 'Chỉ dẫn những đoạn đường chỉ cho phép phương tiện đi một chiều.' },
+            { code: 'I.423a', name: 'Đường người đi bộ sang ngang', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '🚶', desc: 'Chỉ dẫn vị trí có vạch kẻ cho người đi bộ qua đường.' },
+            { code: 'I.427a', name: 'Cầu vượt qua đường cho người đi bộ', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '🌉', desc: 'Chỉ dẫn vị trí có cầu vượt dành cho người đi bộ.' },
             { code: 'I.408', name: 'Nơi đỗ xe', cat: 'chidan', color: '#0284c7', shape: 'rect', label: 'P', desc: 'Chỉ dẫn những nơi được phép đỗ xe.' },
-            { code: 'I.423a', name: 'Đường người đi bộ sang ngang', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '🚶', desc: 'Chỉ dẫn vị trí có vạch kẻ cho người đi bộ sang đường.' },
-            { code: 'I.434a', name: 'Bến xe buýt', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '🚌', desc: 'Chỉ dẫn chỗ dừng đỗ xe buýt đón trả khách.' },
             // Biển phụ (phu)
-            { code: 'S.501', name: 'Phạm vi tác dụng của biển', cat: 'phu', color: '#f8fafc', shape: 'sub', label: '↑ 500m ↑', desc: 'Thông báo chiều dài đoạn đường nguy hiểm hoặc có hiệu lực của biển.' },
-            { code: 'S.508', name: 'Biểu thị thời gian', cat: 'phu', color: '#f8fafc', shape: 'sub', label: '6h-22h', desc: 'Bổ sung phạm vi thời gian có hiệu lực của biển chính.' }
+            { code: 'S.501', name: 'Phạm vi tác dụng của biển', cat: 'phu', color: '#ffffff', shape: 'sub', label: '500m', desc: 'Thông báo chiều dài đoạn đường nguy hiểm hoặc có hiệu lực.' },
+            { code: 'S.502', name: 'Khoảng cách đến đối tượng', cat: 'phu', color: '#ffffff', shape: 'sub', label: '200m', desc: 'Cho biết khoảng cách thực tế từ vị trí đặt biển đến đối tượng báo hiệu.' }
         ];
 
         let currentSignCat = 'all';
-        function makeSignSVG(s) {
-            const lbl = s.label || '';
-            if (s.shape === 'noentry') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="36" fill="#dc2626"/><rect x="14" y="32" width="52" height="16" rx="3" fill="#fff"/></svg>`;
-            }
-            if (s.shape === 'noparking') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="36" fill="#0284c7" stroke="#dc2626" stroke-width="8"/><line x1="20" y1="20" x2="60" y2="60" stroke="#dc2626" stroke-width="7"/>${lbl === 'X' ? '<line x1="60" y1="20" x2="20" y2="60" stroke="#dc2626" stroke-width="7"/>' : ''}</svg>`;
-            }
-            if (s.shape === 'speed' || s.shape === 'circle') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="35" fill="#fff" stroke="#dc2626" stroke-width="8"/><text x="40" y="47" text-anchor="middle" fill="#0f172a" font-size="${lbl.length > 2 ? 15 : 22}" font-weight="800">${lbl || 'CẤM'}</text></svg>`;
-            }
-            if (s.shape === 'triangle') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="56" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="800">${lbl}</text></svg>`;
-            }
-            if (s.shape === 'invtriangle') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><polygon points="6,12 74,12 40,72" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="38" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="800">${lbl}</text></svg>`;
-            }
-            if (s.shape === 'mand') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="35" fill="#0284c7" stroke="#fff" stroke-width="3"/><text x="40" y="48" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">${lbl}</text></svg>`;
-            }
-            if (s.shape === 'sub') {
-                return `<svg viewBox="0 0 100 50" class="w-16 h-10 mx-auto"><rect x="3" y="3" width="94" height="44" rx="6" fill="#fff" stroke="#0f172a" stroke-width="4"/><text x="50" y="31" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">${lbl}</text></svg>`;
-            }
-            return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><rect x="8" y="8" width="64" height="64" rx="8" fill="${s.color}" stroke="#fff" stroke-width="3"/><text x="40" y="49" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">${lbl}</text></svg>`;
-        }
 
         function filterSigns(cat) {
             currentSignCat = cat;
@@ -590,80 +557,186 @@
                 if (btn.dataset.cat === cat) {
                     btn.className = 'sign-tab px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold';
                 } else {
-                    btn.className = 'sign-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700';
+                    btn.className = 'sign-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold';
                 }
             });
             renderSigns();
         }
 
+        function makeSignSVG(s) {
+            const lbl = s.label || '';
+            if (s.shape === 'noentry') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><circle cx="40" cy="40" r="36" fill="#dc2626" stroke="#fff" stroke-width="2"/><rect x="14" y="33" width="52" height="14" rx="2" fill="#fff"/></svg>`;
+            }
+            if (s.shape === 'noparking') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><circle cx="40" cy="40" r="35" fill="#1d4ed8" stroke="#dc2626" stroke-width="7"/>${lbl === 'X'
+                    ? `<line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/><line x1="62" y1="18" x2="18" y2="62" stroke="#dc2626" stroke-width="7"/>`
+                    : `<line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/>`}</svg>`;
+            }
+            if (s.shape === 'speed') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><circle cx="40" cy="40" r="35" fill="#fff" stroke="#dc2626" stroke-width="7"/><text x="40" y="49" text-anchor="middle" font-size="26" font-weight="800" fill="#0f172a">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'circle') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><circle cx="40" cy="40" r="35" fill="#fff" stroke="#dc2626" stroke-width="7"/><line x1="18" y1="62" x2="62" y2="18" stroke="#dc2626" stroke-width="5"/><text x="40" y="46" text-anchor="middle" font-size="${lbl.length > 3 ? 11 : 18}" font-weight="800" fill="#0f172a">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'triangle') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="57" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'invtriangle') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><polygon points="6,12 74,12 40,72" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'mand') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><circle cx="40" cy="40" r="35" fill="#0284c7" stroke="#fff" stroke-width="3"/><text x="40" y="48" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'sub') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><rect x="6" y="20" width="68" height="40" rx="4" fill="#fff" stroke="#0f172a" stroke-width="3"/><text x="40" y="46" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${lbl}</text></svg>`;
+            }
+            return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><rect x="8" y="8" width="64" height="64" rx="8" fill="${s.color}" stroke="#fff" stroke-width="3"/><text x="40" y="49" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">${lbl}</text></svg>`;
+        }
+
         function renderSigns() {
-            const q = (document.getElementById('sign-search').value || '').toLowerCase();
+            const grid = document.getElementById('signs-grid');
+            if (!grid) return;
+            const searchEl = document.getElementById('sign-search');
+            const q = ((searchEl && searchEl.value) || '').toLowerCase();
             const list = TRAFFIC_SIGNS.filter(s =>
                 (currentSignCat === 'all' || s.cat === currentSignCat) &&
                 (s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q))
             );
-            const grid = document.getElementById('signs-grid');
             if (!list.length) {
-                grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-8 text-sm">Không tìm thấy biển báo phù hợp.</p>`;
+                grid.innerHTML = `<p class="col-span-full text-center text-slate-400 text-sm py-8">Không tìm thấy biển báo phù hợp.</p>`;
                 return;
             }
             grid.innerHTML = list.map(s => `
-                <div class="glass-card rounded-2xl p-3.5 border border-white/10 hover:border-sky-400/50 transition text-center">
-                    <div class="mb-2">${makeSignSVG(s)}</div>
-                    <span class="inline-block px-2 py-0.5 rounded bg-slate-900 text-sky-300 text-[10px] font-bold mb-1">${s.code}</span>
-                    <h4 class="text-xs font-bold text-white mb-1">${s.name}</h4>
-                    <p class="text-[11px] text-slate-300 leading-snug">${s.desc}</p>
+                <div class="glass-card rounded-2xl p-3.5 border border-white/10 flex items-start gap-3 hover:border-sky-400/50 transition">
+                    ${makeSignSVG(s)}
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-bold">${s.code}</span>
+                        </div>
+                        <h4 class="text-xs sm:text-sm font-bold text-white leading-snug mb-1">${s.name}</h4>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">${s.desc}</p>
+                    </div>
                 </div>
             `).join('');
         }
 
-        // ==================== QUESTION BANK (20 Tiểu học, 30 THCS, 50 THPT) ====================
-        function buildQuestions(baseList, totalCount, tfCount, fillCount) {
-            const out = [];
-            for (let i = 0; i < totalCount; i++) {
-                const tpl = baseList[i % baseList.length];
-                let type = 'mcq';
-                if (i >= totalCount - fillCount) type = 'fill';
-                else if (i >= totalCount - fillCount - tfCount) type = 'tf';
-                out.push({
-                    type,
-                    q: tpl.q,
-                    opts: type === 'tf' ? ['Đúng', 'Sai'] : tpl.opts,
-                    ans: type === 'tf' ? tpl.tfAns : tpl.ans,
-                    exp: tpl.exp
-                });
-            }
-            return out;
-        }
-
-        const BASE_PRIMARY = [
-            { q: 'Khi đi bộ trên đường có vỉa hè, em phải đi ở đâu?', opts: ['Trên vỉa hè', 'Dưới lòng đường', 'Giữa vạch kẻ đường', 'Đi tùy thích'], ans: 0, tfAns: 0, exp: 'Theo Điều 30 VBHN 55/VBHN-VPQH, người đi bộ phải đi trên vỉa hè, lề đường.' },
-            { q: 'Đèn tín hiệu giao thông màu đỏ có ý nghĩa gì?', opts: ['Được phép đi', 'Chuẩn bị đi', 'Dừng lại trước vạch dừng', 'Đi chậm'], ans: 2, tfAns: 0, exp: 'Tín hiệu đèn màu đỏ là cấm đi (Điều 11 VBHN 55/VBHN-VPQH).' },
-            { q: 'Trẻ em dưới 7 tuổi khi đi qua đường cần có ai dẫn dắt?', opts: ['Đi một mình', 'Người lớn dẫn dắt', 'Chạy thật nhanh', 'Đi cùng bạn nhỏ hơn'], ans: 1, tfAns: 0, exp: 'Điều 30 VBHN 55/VBHN-VPQH quy định trẻ em dưới 7 tuổi khi qua đường phải có người lớn dẫn dắt.' },
-            { q: 'Khi ngồi trên xe mô tô, xe gắn máy, xe đạp điện, em phải làm gì?', opts: ['Đội mũ bảo hiểm cài quai đúng quy cách', 'Không cần đội mũ', 'Cầm ô che nắng', 'Đứng lên yên xe'], ans: 0, tfAns: 0, exp: 'Điều 31 & 33 VBHN 55/VBHN-VPQH bắt buộc đội mũ bảo hiểm đạt chuẩn và cài quai đúng quy cách.' },
-            { q: 'Từ 01/7/2026, trẻ em dưới 10 tuổi và cao dưới 1,35m ngồi ô tô cần lưu ý điều gì?', opts: ['Ngồi ghế trước cạnh tài xế', 'Không ngồi cùng hàng ghế lái xe và phải có thiết bị an toàn phù hợp', 'Đứng giữa xe', 'Không cần thắt dây'], ans: 1, tfAns: 0, exp: 'Khoản 3 Điều 10 VBHN 55/VBHN-VPQH & Khoản 1a Điều 6 NĐ 238/2026/NĐ-CP quy định an toàn cho trẻ em trên ô tô.' }
-        ];
-
-        const BASE_SECONDARY = [
-            { q: 'Người điều khiển xe đạp điện có bắt buộc đội mũ bảo hiểm không?', opts: ['Có, cài quai đúng quy cách', 'Không bắt buộc', 'Chỉ khi trời mưa', 'Chỉ khi đi buổi tối'], ans: 0, tfAns: 0, exp: 'Khoản 3 Điều 31 VBHN 55/VBHN-VPQH bắt buộc người điều khiển và người ngồi trên xe đạp máy/điện đội mũ bảo hiểm.' },
-            { q: 'Hành vi che, dán hoặc làm sai lệch biển số để tránh camera AI phạt nguội sẽ bị xử lý như thế nào?', opts: ['Không bị phạt', 'Chỉ nhắc nhở', 'Bị xử phạt nghiêm theo NĐ 168/2024 & NĐ 238/2026', 'Được phép nếu trời nắng'], ans: 2, tfAns: 0, exp: 'Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm bẻ cong, che lấp biển số; xử phạt nặng theo NĐ 168/2024 & NĐ 238/2026.' },
-            { q: 'Điền khuyết: Tại nơi có cả hiệu lệnh CSGT và đèn tín hiệu khác nhau, người tham gia giao thông phải chấp hành hiệu lệnh của _____', opts: ['Người điều khiển giao thông (CSGT)', 'Đèn tín hiệu giao thông', 'Biển báo cố định', 'Vạch kẻ đường'], ans: 0, tfAns: 0, exp: 'Điều 11 VBHN 55/VBHN-VPQH quy định thứ tự ưu tiên cao nhất là hiệu lệnh của người điều khiển giao thông.' },
-            { q: 'Biển báo hình tam giác đều, viền đỏ, nền vàng thuộc nhóm biển báo nào?', opts: ['Biển báo cấm', 'Biển báo nguy hiểm và cảnh báo', 'Biển hiệu lệnh', 'Biển chỉ dẫn'], ans: 1, tfAns: 0, exp: 'Nhóm biển báo nguy hiểm (ký hiệu W) có dạng hình tam giác đều viền đỏ nền vàng.' },
-            { q: 'Người đủ bao nhiêu tuổi được phép điều khiển xe gắn máy dưới 50cm³?', opts: ['Đủ 14 tuổi', 'Đủ 15 tuổi', 'Đủ 16 tuổi trở lên', 'Đủ 18 tuổi'], ans: 2, tfAns: 0, exp: 'Điểm a Khoản 1 Điều 59 VBHN 55/VBHN-VPQH quy định người đủ 16 tuổi trở lên được điều khiển xe gắn máy.' }
-        ];
-
-        const BASE_HIGHSCHOOL = [
-            { q: 'Dữ liệu hình ảnh từ camera giám sát AI, thiết bị thông minh có giá trị pháp lý để xử phạt nguội không?', opts: ['Có, là căn cứ phát hiện và xử lý vi phạm', 'Không có giá trị', 'Chỉ dùng để thống kê', 'Chỉ áp dụng trên cao tốc'], ans: 0, tfAns: 0, exp: 'Điều 67 & Điều 71 VBHN 55/VBHN-VPQH quy định khai thác dữ liệu hệ thống giám sát thông minh để xử lý vi phạm.' },
-            { q: 'Theo Điều 58 VBHN 55/VBHN-VPQH, mỗi giấy phép lái xe (GPLX) có tổng cộng bao nhiêu điểm?', opts: ['10 điểm', '12 điểm', '15 điểm', '20 điểm'], ans: 1, tfAns: 0, exp: 'Hệ thống điểm GPLX gồm 12 điểm, được phục hồi nếu 12 tháng liên tục không bị trừ điểm.' },
-            { q: 'Điền khuyết: Thời gian lái xe liên tục của người lái xe ô tô kinh doanh vận tải không quá _____ giờ.', opts: ['03 giờ', '04 giờ', '05 giờ', '06 giờ'], ans: 1, tfAns: 0, exp: 'Điều 64 VBHN 55/VBHN-VPQH quy định thời gian lái xe liên tục không quá 04 giờ.' },
-            { q: 'Nếu GPLX bị trừ hết 12 điểm, sau thời hạn ít nhất bao lâu người lái xe mới được kiểm tra kiến thức để phục hồi điểm?', opts: ['03 tháng', '06 tháng', '12 tháng', '24 tháng'], ans: 1, tfAns: 0, exp: 'Khoản 3 Điều 58 VBHN 55/VBHN-VPQH quy định sau thời hạn ít nhất 06 tháng kể từ ngày bị trừ hết điểm.' },
-            { q: 'Chủ phương tiện chưa giải quyết xong yêu cầu xử phạt vi phạm hành chính (phạt nguội) có được đăng kiểm hoặc đổi GPLX không?', opts: ['Được phép bình thường', 'Chưa được giải quyết cho đến khi chấp hành xong', 'Chỉ cần viết cam kết', 'Chỉ áp dụng với xe tải'], ans: 1, tfAns: 0, exp: 'Điều 43 & Điều 62 VBHN 55/VBHN-VPQH quy định chưa giải quyết đăng kiểm, đổi/cấp lại GPLX khi chưa nộp phạt nguội.' }
-        ];
-
+        // ==================== QUESTION BANK (100 CÂU HỎI KHÔNG TRÙNG LẶP) ====================
         const QUESTION_BANK = {
-            primary: buildQuestions(BASE_PRIMARY, 20, 5, 0),
-            secondary: buildQuestions(BASE_SECONDARY, 30, 5, 5),
-            highschool: buildQuestions(BASE_HIGHSCHOOL, 50, 10, 10)
+            primary: [
+                // 15 câu Trắc nghiệm 4 lựa chọn (Tiểu học)
+                { type: 'mcq', q: 'Khi đi bộ trên đường có vỉa hè, em phải đi ở đâu?', opts: ['Trên vỉa hè', 'Dưới lòng đường', 'Giữa vạch kẻ đường', 'Đi tùy thích'], ans: 0, exp: 'Theo Điều 30 VBHN 55/VBHN-VPQH, người đi bộ phải đi trên vỉa hè, lề đường.' },
+                { type: 'mcq', q: 'Khi đi bộ trên đường KHÔNG có vỉa hè, em phải đi ở đâu?', opts: ['Đi giữa đường', 'Đi sát mép đường bên phải theo chiều đi', 'Đi sát mép đường bên trái', 'Đi dàn hàng ngang'], ans: 1, exp: 'Điều 30 VBHN 55/VBHN-VPQH quy định khi không có vỉa hè, người đi bộ phải đi sát mép đường bên phải.' },
+                { type: 'mcq', q: 'Đèn tín hiệu giao thông màu đỏ có ý nghĩa gì?', opts: ['Được phép đi', 'Chuẩn bị đi', 'Dừng lại trước vạch dừng', 'Đi chậm'], ans: 2, exp: 'Tín hiệu đèn màu đỏ là cấm đi (Điều 11 VBHN 55/VBHN-VPQH).' },
+                { type: 'mcq', q: 'Đèn tín hiệu giao thông màu xanh dành cho người đi bộ có ý nghĩa gì?', opts: ['Đứng yên trên vỉa hè', 'Được phép qua đường tại vạch kẻ', 'Chạy thật nhanh giữa đường', 'Quay lại'], ans: 1, exp: 'Đèn xanh cho người đi bộ báo hiệu em được phép sang đường an toàn.' },
+                { type: 'mcq', q: 'Trẻ em dưới 7 tuổi khi đi qua đường cần có ai dẫn dắt?', opts: ['Đi một mình', 'Người lớn dẫn dắt', 'Chạy thật nhanh', 'Đi cùng bạn nhỏ hơn'], ans: 1, exp: 'Điều 30 VBHN 55/VBHN-VPQH quy định trẻ em dưới 7 tuổi khi qua đường phải có người lớn dẫn dắt.' },
+                { type: 'mcq', q: 'Khi ngồi trên xe mô tô, xe gắn máy, xe đạp điện, em phải làm gì?', opts: ['Đội mũ bảo hiểm cài quai đúng quy cách', 'Không cần đội mũ', 'Cầm ô che nắng', 'Đứng lên yên xe'], ans: 0, exp: 'Điều 31 & 33 VBHN 55/VBHN-VPQH bắt buộc đội mũ bảo hiểm đạt chuẩn và cài quai đúng quy cách.' },
+                { type: 'mcq', q: 'Từ 01/7/2026, trẻ em dưới 10 tuổi và cao dưới 1,35m ngồi ô tô cần lưu ý điều gì?', opts: ['Ngồi ghế trước cạnh tài xế', 'Không ngồi cùng hàng ghế lái xe và phải có thiết bị an toàn phù hợp', 'Đứng giữa xe', 'Không cần thắt dây'], ans: 1, exp: 'Khoản 3 Điều 10 VBHN 55/VBHN-VPQH & Khoản 1a Điều 6 NĐ 238/2026/NĐ-CP quy định an toàn cho trẻ em trên ô tô.' },
+                { type: 'mcq', q: 'Khi qua đường ở nơi không có đèn tín hiệu và vạch kẻ, em nên làm gì?', opts: ['Chạy thẳng qua', 'Quan sát hai phía, giơ tay xin đường và chỉ qua khi an toàn', 'Vừa đi vừa nhìn điện thoại', 'Nhờ bạn đẩy qua'], ans: 1, exp: 'Điều 30 VBHN 55/VBHN-VPQH yêu cầu quan sát kỹ xe đang tới và có tín hiệu bằng tay khi qua đường.' },
+                { type: 'mcq', q: 'Hành động nào sau đây là AN TOÀN khi tan học ở cổng trường?', opts: ['Đá bóng dưới lòng đường', 'Chạy ùa ra đường cùng bạn', 'Xếp hàng đi trên vỉa hè, chờ bố mẹ đón gọn gàng', 'Leo trèo lên dải phân cách'], ans: 2, exp: 'Giữ trật tự trên vỉa hè giúp phòng ngừa tai nạn giao thông giờ cao điểm cổng trường.' },
+                { type: 'mcq', q: 'Khi đi xe buýt, em nên bước lên và xuống xe như thế nào?', opts: ['Chen lấn, xô đẩy', 'Chờ xe dừng hẳn mới lên/xuống theo thứ tự', 'Nhảy xuống khi xe đang chạy chậm', 'Bám vào cửa xe'], ans: 1, exp: 'Chờ xe dừng hẳn và xếp hàng giúp bảo đảm an toàn cho bản thân và hành khách.' },
+                { type: 'mcq', q: 'Biển báo hình tam giác vàng, viền đỏ có hình hai bạn nhỏ (W.225) báo hiệu điều gì?', opts: ['Đường cấm trẻ em', 'Gần khu vực có trường học, trẻ em thường qua lại', 'Sân chơi bóng đá', 'Bến xe buýt'], ans: 1, exp: 'Biển W.225 cảnh báo lái xe giảm tốc độ vì có trẻ em thường xuyên qua đường.' },
+                { type: 'mcq', q: 'Khi mở cửa xe ô tô để bước xuống đường, em cần làm gì trước?', opts: ['Mở mạnh cửa ra ngay', 'Quan sát phía trước, phía sau và bên phía mở cửa', 'Nhảy thẳng ra ngoài', 'Không cần quan sát'], ans: 1, exp: 'Điều 19 VBHN 55/VBHN-VPQH quy định chỉ mở cửa xe khi xe đã dừng, đỗ và đã quan sát an toàn.' },
+                { type: 'mcq', q: 'Khi thấy xe cứu hỏa hoặc xe cứu thương bật đèn, còi ưu tiên, em cần làm gì?', opts: ['Chạy ra giữa đường xem', 'Nhanh chóng tránh sang lề đường nhường đường', 'Đứng trước đầu xe', 'Chụp ảnh'], ans: 1, exp: 'Điều 27 VBHN 55/VBHN-VPQH yêu cầu mọi người tham gia giao thông phải nhường đường cho xe ưu tiên.' },
+                { type: 'mcq', q: 'Khi ngồi sau xe máy của bố mẹ, em KHÔNG nên làm hành động nào?', opts: ['Ôm chắc vào người lái xe', 'Đội mũ bảo hiểm cài quai', 'Ngồi quay ngược lại hoặc đứng trên yên xe', 'Đặt chân gọn trên chỗ để chân'], ans: 2, exp: 'Điều 33 VBHN 55/VBHN-VPQH nghiêm cấm người ngồi sau đứng trên yên xe, giá đèo hàng.' },
+                { type: 'mcq', q: 'Tại nơi giao nhau có đường sắt, khi rào chắn đang đóng và chuông kêu, em phải làm gì?', opts: ['Chui qua rào chắn đi nhanh', 'Dừng lại trước vạch dừng, chờ tàu đi qua và mở rào', 'Đứng sát đường ray', 'Cố gắng băng qua'], ans: 1, exp: 'Điều 24 VBHN 55/VBHN-VPQH bắt buộc dừng lại bên phải đường, trước vạch dừng khi có tín hiệu tàu đến.' },
+                // 5 câu Đúng/Sai (Tiểu học)
+                { type: 'tf', q: 'Người đi bộ được phép trèo qua dải phân cách để qua đường cho nhanh.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Điều 30 VBHN 55/VBHN-VPQH nghiêm cấm người đi bộ vượt qua dải phân cách.' },
+                { type: 'tf', q: 'Khi đèn chuyển sang màu vàng mà em chưa bước vào vạch kẻ đường, em phải dừng lại chờ đèn xanh.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Dừng lại khi đèn vàng giúp em an toàn tuyệt đối trước khi xe hướng khác di chuyển.' },
+                { type: 'tf', q: 'Đi xe đạp dàn hàng ba, hàng bốn trên đường phố để nói chuyện với bạn là hành vi an toàn.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Điều 31 VBHN 55/VBHN-VPQH quy định người đi xe đạp chỉ được đi hàng một.' },
+                { type: 'tf', q: 'Người ngồi trên xe ô tô có trang bị dây đai an toàn đều phải thắt dây đai an toàn.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Khoản 2 Điều 10 VBHN 55/VBHN-VPQH bắt buộc người lái xe và người được chở thắt dây đai an toàn.' },
+                { type: 'tf', q: 'Ở các ngã tư có camera AI, nếu bố mẹ vượt đèn đỏ sẽ được ghi hình để xử phạt nguội.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Hệ thống camera giám sát thông minh (Điều 67 & 71 VBHN 55/VBHN-VPQH) sẽ ghi nhận vi phạm để xử lý.' }
+            ],
+            secondary: [
+                // 20 câu Trắc nghiệm 4 lựa chọn (THCS)
+                { type: 'mcq', q: 'Người điều khiển xe đạp điện có bắt buộc đội mũ bảo hiểm không?', opts: ['Có, cài quai đúng quy cách', 'Không bắt buộc', 'Chỉ khi trời mưa', 'Chỉ khi đi buổi tối'], ans: 0, exp: 'Khoản 3 Điều 31 VBHN 55/VBHN-VPQH bắt buộc người điều khiển và người ngồi trên xe đạp máy/điện đội mũ bảo hiểm.' },
+                { type: 'mcq', q: 'Người đủ bao nhiêu tuổi được phép điều khiển xe gắn máy dưới 50cm³ (hoặc xe máy điện ≤ 4kW)?', opts: ['Đủ 14 tuổi', 'Đủ 15 tuổi', 'Đủ 16 tuổi trở lên', 'Đủ 18 tuổi'], ans: 2, exp: 'Điểm a Khoản 1 Điều 59 VBHN 55/VBHN-VPQH quy định người đủ 16 tuổi trở lên được điều khiển xe gắn máy.' },
+                { type: 'mcq', q: 'Hành vi che, dán hoặc làm sai lệch biển số để tránh camera AI phạt nguội sẽ bị xử lý như thế nào?', opts: ['Không bị phạt', 'Chỉ nhắc nhở', 'Bị xử phạt nghiêm theo NĐ 168/2024 & NĐ 238/2026', 'Được phép nếu trời nắng'], ans: 2, exp: 'Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm bẻ cong, che lấp biển số; xử phạt nặng theo NĐ 168/2024 & NĐ 238/2026.' },
+                { type: 'mcq', q: 'Biển báo hình tam giác đều, viền đỏ, nền vàng thuộc nhóm biển báo nào?', opts: ['Biển báo cấm', 'Biển báo nguy hiểm và cảnh báo', 'Biển hiệu lệnh', 'Biển chỉ dẫn'], ans: 1, exp: 'Nhóm biển báo nguy hiểm (ký hiệu W) có dạng hình tam giác đều viền đỏ nền vàng.' },
+                { type: 'mcq', q: 'Biển báo hình tròn nền xanh lam, có mũi tên màu trắng thuộc nhóm biển báo nào?', opts: ['Biển báo cấm', 'Biển báo nguy hiểm', 'Biển hiệu lệnh', 'Biển phụ'], ans: 2, exp: 'Nhóm biển hiệu lệnh (ký hiệu R) có dạng hình tròn nền xanh để báo hiệu lệnh phải thi hành.' },
+                { type: 'mcq', q: 'Biển báo cấm đi ngược chiều (P.102) có đặc điểm nhận dạng như thế nào?', opts: ['Hình tròn đỏ có gạch trắng nằm ngang ở giữa', 'Hình tam giác vàng', 'Hình vuông xanh', 'Hình tròn trắng viền xanh'], ans: 0, exp: 'Biển P.102 có nền đỏ, ở giữa có vạch ngang màu trắng biểu thị cấm đi vào theo chiều đặt biển.' },
+                { type: 'mcq', q: 'Theo Điều 31 VBHN 55/VBHN-VPQH, người điều khiển xe đạp/xe đạp máy chỉ được chở tối đa mấy người (trừ thêm 1 trẻ dưới 7 tuổi)?', opts: ['1 người', '2 người', '3 người', '4 người'], ans: 0, exp: 'Xe đạp, xe đạp máy chỉ được chở 1 người, trừ trường hợp chở thêm 1 trẻ em dưới 7 tuổi.' },
+                { type: 'mcq', q: 'Khi đi xe đạp điện vào ban đêm (từ 18h hôm trước đến 06h hôm sau), em phải làm gì?', opts: ['Bật đèn chiếu sáng hoặc có báo hiệu phía trước và sau', 'Tắt hết đèn để tiết kiệm pin', 'Đi ngược chiều cho dễ thấy', 'Không cần lưu ý gì'], ans: 0, exp: 'Khoản 4 Điều 31 VBHN 55/VBHN-VPQH bắt buộc dùng đèn hoặc báo hiệu từ 18h hôm trước đến 06h hôm sau.' },
+                { type: 'mcq', q: 'Hành vi vừa điều khiển xe đạp điện vừa dùng tay cầm, sử dụng điện thoại có bị cấm không?', opts: ['Không cấm', 'Bị nghiêm cấm theo Điều 9 VBHN 55/VBHN-VPQH', 'Chỉ cấm khi trời mưa', 'Chỉ cấm trong ngõ'], ans: 1, exp: 'Khoản 6 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm dùng tay cầm và sử dụng điện thoại khi đang điều khiển phương tiện.' },
+                { type: 'mcq', q: 'Khi muốn rẽ trái hoặc rẽ phải bằng xe đạp (không có đèn xi-nhan), em phải làm gì?', opts: ['Rẽ đột ngột', 'Quan sát, giảm tốc độ và ra tín hiệu bằng tay', 'Bấm còi liên tục', 'Đi lên vỉa hè'], ans: 1, exp: 'Điều 15 VBHN 55/VBHN-VPQH yêu cầu xe thô sơ phải có tín hiệu bằng tay theo hướng rẽ khi chuyển hướng.' },
+                { type: 'mcq', q: 'Theo Luật mới, xe đạp máy (kể cả xe đạp điện) có vận tốc thiết kế tối đa không quá bao nhiêu?', opts: ['25 km/h', '35 km/h', '45 km/h', '50 km/h'], ans: 0, exp: 'Điểm b Khoản 2 Điều 34 VBHN 55/VBHN-VPQH quy định xe đạp máy bị ngắt trợ lực khi đạt 25 km/h.' },
+                { type: 'mcq', q: 'Khi đi trên đường một chiều có vạch kẻ phân làn, xe thô sơ (xe đạp) phải đi ở làn nào?', opts: ['Làn bên trái trong cùng', 'Làn giữa', 'Làn bên phải trong cùng', 'Đi làn nào cũng được'], ans: 2, exp: 'Khoản 3 Điều 13 VBHN 55/VBHN-VPQH quy định xe thô sơ đi trên làn đường bên phải trong cùng.' },
+                { type: 'mcq', q: 'Hàng hóa xếp trên xe thô sơ không được vượt quá bao nhiêu mét mỗi bên bánh xe?', opts: ['0,2 m', '0,4 m', '0,6 m', '1,0 m'], ans: 1, exp: 'Khoản 5 Điều 31 VBHN 55/VBHN-VPQH quy định không vượt quá 0,4m mỗi bên bánh xe.' },
+                { type: 'mcq', q: 'Tại nơi đường giao nhau KHÔNG có báo hiệu đi theo vòng xuyến, em phải nhường đường cho xe đi đến từ phía nào?', opts: ['Bên trái', 'Bên phải', 'Xe đi nhanh hơn', 'Xe lớn hơn'], ans: 1, exp: 'Khoản 2 Điều 22 VBHN 55/VBHN-VPQH: không có vòng xuyến thì nhường đường cho xe đến từ bên phải.' },
+                { type: 'mcq', q: 'Tại nơi đường giao nhau CÓ báo hiệu đi theo vòng xuyến, em phải nhường đường cho xe đi đến từ phía nào?', opts: ['Bên trái', 'Bên phải', 'Phía sau', 'Không phải nhường'], ans: 0, exp: 'Khoản 3 Điều 22 VBHN 55/VBHN-VPQH: có vòng xuyến thì nhường đường cho xe đến từ bên trái.' },
+                { type: 'mcq', q: 'Hành vi nào sau đây của học sinh đi xe đạp điện có thể bị camera AI ghi lại tại cổng trường?', opts: ['Dắt xe qua vạch đi bộ', 'Không đội mũ bảo hiểm, chở 3 người, vượt đèn đỏ', 'Đi đúng làn đường', 'Dừng trước vạch đèn đỏ'], ans: 1, exp: 'Hệ thống camera AI phát hiện tự động các lỗi không đội mũ bảo hiểm, chở quá số người, vượt đèn đỏ.' },
+                { type: 'mcq', q: 'Người điều khiển xe đạp điện có được phép sử dụng ô (dù) khi đang lái xe không?', opts: ['Được phép khi nắng', 'Không được phép', 'Được phép nếu đi chậm', 'Được phép trên đường vắng'], ans: 1, exp: 'Điều 31 & 33 VBHN 55/VBHN-VPQH nghiêm cấm sử dụng ô khi điều khiển xe đạp máy, mô tô, xe gắn máy.' },
+                { type: 'mcq', q: 'Ý nghĩa của biển báo P.128 (hình cái còi bị gạch chéo đỏ) là gì?', opts: ['Cấm bóp còi', 'Bắt buộc bấm còi', 'Cấm nghe nhạc', 'Khu vực bán còi'], ans: 0, exp: 'Biển P.128 cấm sử dụng còi tại khu vực cần yên tĩnh như bệnh viện, trường học, khu dân cư.' },
+                { type: 'mcq', q: 'Trong khu dân cư, thời gian nào bị cấm sử dụng còi xe (trừ xe ưu tiên)?', opts: ['18h đến 22h', '22h ngày hôm trước đến 05h ngày hôm sau', '06h đến 12h', '12h đến 14h'], ans: 1, exp: 'Khoản 2 Điều 21 VBHN 55/VBHN-VPQH cấm sử dụng còi từ 22h đến 05h sáng hôm sau trong khu đông dân cư.' },
+                { type: 'mcq', q: 'Xe nào sau đây KHÔNG được phép đi vào đường cao tốc?', opts: ['Xe ô tô con', 'Xe khách', 'Xe đạp, xe đạp điện, xe gắn máy, người đi bộ', 'Xe tải'], ans: 2, exp: 'Khoản 3 Điều 25 VBHN 55/VBHN-VPQH cấm xe thô sơ, mô tô, xe gắn máy và người đi bộ đi vào đường cao tốc.' },
+                // 5 câu Đúng/Sai (THCS)
+                { type: 'tf', q: 'Học sinh THCS (dưới 16 tuổi) được phép tự điều khiển xe máy điện công suất lớn đi học.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Người chưa đủ 16 tuổi không được phép điều khiển xe gắn máy hoặc xe máy điện.' },
+                { type: 'tf', q: 'Người ngồi sau xe đạp điện bám, kéo hoặc đẩy xe khác đang chạy là hành vi bị nghiêm cấm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Điều 31 & 33 VBHN 55/VBHN-VPQH nghiêm cấm bám, kéo, đẩy phương tiện khác.' },
+                { type: 'tf', q: 'Khi thấy đèn vàng đang bật và em đã đi qua vạch dừng, em được phép đi tiếp.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Điểm b Khoản 4 Điều 11 VBHN 55/VBHN-VPQH cho phép đi tiếp nếu đã đi trên vạch hoặc qua vạch dừng.' },
+                { type: 'tf', q: 'Phụ huynh chở con đi xe đạp điện thì con không cần đội mũ bảo hiểm.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Cả người lái và người được chở trên xe đạp máy/điện đều bắt buộc đội mũ bảo hiểm.' },
+                { type: 'tf', q: 'Dùng khẩu trang che kín biển số xe chỉ bị nhắc nhở chứ không bị xử phạt hành chính.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Che lấp biển số là hành vi bị nghiêm cấm và xử phạt rất nặng theo NĐ 168/2024 & NĐ 238/2026.' },
+                // 5 câu Điền khuyết (THCS)
+                { type: 'fill', q: 'Điền khuyết: Tại nơi có cả hiệu lệnh CSGT và đèn tín hiệu khác nhau, người tham gia giao thông phải chấp hành hiệu lệnh của _____.', opts: ['Người điều khiển giao thông (CSGT)', 'Đèn tín hiệu giao thông', 'Biển báo cố định', 'Vạch kẻ đường'], ans: 0, exp: 'Điều 11 VBHN 55/VBHN-VPQH quy định thứ tự ưu tiên cao nhất là hiệu lệnh của người điều khiển giao thông.' },
+                { type: 'fill', q: 'Điền khuyết: Khi tại một vị trí vừa có biển báo cố định vừa có biển báo tạm thời trái ngược nhau, phải chấp hành _____.', opts: ['Biển báo tạm thời', 'Biển báo cố định', 'Cả hai biển', 'Không cần chấp hành'], ans: 0, exp: 'Khoản 12 Điều 11 VBHN 55/VBHN-VPQH quy định phải chấp hành hiệu lệnh của biển báo hiệu tạm thời.' },
+                { type: 'fill', q: 'Điền khuyết: Biển báo có dạng hình chữ nhật/vuông nền xanh, hướng dẫn đường đi được gọi là biển _____.', opts: ['Biển báo cấm', 'Biển nguy hiểm', 'Biển chỉ dẫn', 'Biển phụ'], ans: 2, exp: 'Biển chỉ dẫn (ký hiệu I) dùng để chỉ dẫn hướng đi và các điều cần biết.' },
+                { type: 'fill', q: 'Điền khuyết: Xe ưu tiên theo thứ tự cao nhất khi qua nơi giao nhau là _____.', opts: ['Xe cứu thương', 'Xe chữa cháy đi làm nhiệm vụ', 'Xe hộ đê', 'Đoàn xe tang'], ans: 1, exp: 'Khoản 2 Điều 27 VBHN 55/VBHN-VPQH xếp xe chữa cháy ở thứ tự ưu tiên cao nhất.' },
+                { type: 'fill', q: 'Điền khuyết: Người điều khiển xe đạp điện chỉ được đi theo hàng _____.', opts: ['Hàng một', 'Hàng hai', 'Hàng ba', 'Hàng bốn'], ans: 0, exp: 'Khoản 4 Điều 31 VBHN 55/VBHN-VPQH quy định xe thô sơ chỉ được đi hàng một.' }
+            ],
+            highschool: [
+                // 30 câu Trắc nghiệm 4 lựa chọn (THPT)
+                { type: 'mcq', q: 'Dữ liệu hình ảnh từ camera giám sát AI, thiết bị thông minh có giá trị pháp lý để xử phạt nguội không?', opts: ['Có, là căn cứ phát hiện và xử lý vi phạm', 'Không có giá trị', 'Chỉ dùng để thống kê', 'Chỉ áp dụng trên cao tốc'], ans: 0, exp: 'Điều 67 & Điều 71 VBHN 55/VBHN-VPQH quy định khai thác dữ liệu hệ thống giám sát thông minh để xử lý vi phạm.' },
+                { type: 'mcq', q: 'Theo Điều 58 VBHN 55/VBHN-VPQH, mỗi giấy phép lái xe (GPLX) có tổng cộng bao nhiêu điểm?', opts: ['10 điểm', '12 điểm', '15 điểm', '20 điểm'], ans: 1, exp: 'Hệ thống điểm GPLX gồm 12 điểm, được phục hồi nếu 12 tháng liên tục không bị trừ điểm.' },
+                { type: 'mcq', q: 'Nếu GPLX bị trừ hết 12 điểm, sau thời hạn ít nhất bao lâu người lái xe mới được kiểm tra kiến thức để phục hồi điểm?', opts: ['03 tháng', '06 tháng', '12 tháng', '24 tháng'], ans: 1, exp: 'Khoản 3 Điều 58 VBHN 55/VBHN-VPQH quy định sau thời hạn ít nhất 06 tháng kể từ ngày bị trừ hết điểm.' },
+                { type: 'mcq', q: 'Chủ phương tiện chưa giải quyết xong yêu cầu xử phạt vi phạm hành chính (phạt nguội) có được đăng kiểm hoặc đổi GPLX không?', opts: ['Được phép bình thường', 'Chưa được giải quyết cho đến khi chấp hành xong', 'Chỉ cần viết cam kết', 'Chỉ áp dụng với xe tải'], ans: 1, exp: 'Điều 43 & Điều 62 VBHN 55/VBHN-VPQH quy định chưa giải quyết đăng kiểm, đổi/cấp lại GPLX khi chưa nộp phạt nguội.' },
+                { type: 'mcq', q: 'Theo Điều 9 VBHN 55/VBHN-VPQH, nồng độ cồn cho phép khi điều khiển phương tiện giao thông đường bộ là bao nhiêu?', opts: ['Không vượt quá 0,25 mg/lít khí thở', 'Không vượt quá 50 mg/100ml máu', 'Tuyệt đối không có nồng độ cồn (mức 0)', 'Tùy theo độ tuổi'], ans: 2, exp: 'Khoản 2 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm điều khiển phương tiện mà trong máu hoặc hơi thở có nồng độ cồn.' },
+                { type: 'mcq', q: 'Người đủ bao nhiêu tuổi trở lên được cấp GPLX hạng A1, A, B1, B, C1?', opts: ['16 tuổi', '17 tuổi', '18 tuổi', '21 tuổi'], ans: 2, exp: 'Điểm b Khoản 1 Điều 59 VBHN 55/VBHN-VPQH quy định đủ 18 tuổi trở lên.' },
+                { type: 'mcq', q: 'Theo Điều 57 VBHN 55/VBHN-VPQH, GPLX hạng A1 cấp cho người lái xe mô tô hai bánh có dung tích xi-lanh đến bao nhiêu?', opts: ['Đến 50 cm³', 'Đến 125 cm³ (hoặc công suất điện đến 11 kW)', 'Đến 175 cm³', 'Trên 175 cm³'], ans: 1, exp: 'Điểm a Khoản 1 Điều 57 VBHN 55/VBHN-VPQH quy định hạng A1 đến 125 cm³ hoặc công suất điện đến 11 kW.' },
+                { type: 'mcq', q: 'Thời hạn sử dụng của GPLX hạng A1, A, B1 là bao lâu?', opts: ['5 năm', '10 năm', 'Không thời hạn', '20 năm'], ans: 2, exp: 'Điểm a Khoản 5 Điều 57 VBHN 55/VBHN-VPQH quy định hạng A1, A, B1 không thời hạn.' },
+                { type: 'mcq', q: 'Thời hạn sử dụng của GPLX hạng B và C1 là bao lâu kể từ ngày cấp?', opts: ['5 năm', '10 năm', '15 năm', 'Không thời hạn'], ans: 1, exp: 'Điểm b Khoản 5 Điều 57 VBHN 55/VBHN-VPQH quy định hạng B và C1 có thời hạn 10 năm.' },
+                { type: 'mcq', q: 'Biển số xe của cá nhân, tổ chức trong nước không kinh doanh vận tải có màu gì?', opts: ['Nền xanh, chữ trắng', 'Nền đỏ, chữ trắng', 'Nền vàng, chữ đen', 'Nền trắng, chữ và số đen'], ans: 3, exp: 'Điểm d Khoản 2 Điều 36 VBHN 55/VBHN-VPQH quy định biển trắng chữ đen cho cá nhân, tổ chức trong nước.' },
+                { type: 'mcq', q: 'Biển số xe định danh được chủ xe giữ lại tối đa bao lâu khi xe hết niên hạn, hư hỏng hoặc chuyển quyền sở hữu?', opts: ['01 năm', '03 năm', '05 năm', '10 năm'], ans: 2, exp: 'Điểm b Khoản 3 Điều 36 VBHN 55/VBHN-VPQH quy định giữ lại số biển số trong thời hạn 05 năm.' },
+                { type: 'mcq', q: 'Từ 01/7/2026, hành vi chở trẻ em dưới 10 tuổi và cao dưới 1,35m trên ô tô không dùng thiết bị an toàn phù hợp (trừ xe kinh doanh vận tải) bị xử lý thế nào theo NĐ 238/2026/NĐ-CP?', opts: ['Phạt cảnh cáo', 'Tịch thu xe ngay', 'Không bị xử lý', 'Tước GPLX 24 tháng'], ans: 0, exp: 'Khoản 1a Điều 6 bổ sung bởi Điều 2 NĐ 238/2026/NĐ-CP quy định phạt cảnh cáo đối với hành vi này.' },
+                { type: 'mcq', q: 'Người điều khiển xe mô tô, xe gắn máy khi muốn xuất trình giấy tờ đã tích hợp trên VNeID (tài khoản định danh điện tử) thì có hợp lệ không?', opts: ['Không hợp lệ', 'Hợp lệ theo Khoản 3 Điều 56 VBHN 55/VBHN-VPQH', 'Chỉ hợp lệ ở Hà Nội', 'Chỉ áp dụng với ô tô'], ans: 1, exp: 'Khoản 3 Điều 56 VBHN 55/VBHN-VPQH cho phép xuất trình, kiểm tra giấy tờ qua tài khoản định danh điện tử.' },
+                { type: 'mcq', q: 'Trong hầm đường bộ, người điều khiển xe cơ giới bắt buộc phải bật loại đèn nào?', opts: ['Đèn chiếu xa (pha)', 'Đèn chiếu gần (cốt)', 'Tắt đèn', 'Chỉ bật đèn xi-nhan'], ans: 1, exp: 'Khoản 1 Điều 26 VBHN 55/VBHN-VPQH bắt buộc xe cơ giới bật đèn chiếu gần trong hầm đường bộ.' },
+                { type: 'mcq', q: 'Khi gặp xe đi ngược chiều trên đường không có dải phân cách chống chói vào ban đêm, lái xe phải làm gì?', opts: ['Bật đèn chiếu xa', 'Tắt đèn chiếu xa, bật đèn chiếu gần', 'Tắt hết đèn', 'Bấm còi liên tục'], ans: 1, exp: 'Điểm c Khoản 2 Điều 20 VBHN 55/VBHN-VPQH bắt buộc chuyển sang đèn chiếu gần để không gây chói mắt.' },
+                { type: 'mcq', q: 'Khoảng cách tối đa cho phép giữa bánh xe gần nhất và lề đường/vỉa hè khi dừng, đỗ xe trên đường phố là bao nhiêu?', opts: ['0,25 m', '0,50 m', '0,75 m', '1,00 m'], ans: 0, exp: 'Khoản 6 Điều 18 VBHN 55/VBHN-VPQH quy định bánh xe gần nhất không được cách lề đường quá 0,25 mét.' },
+                { type: 'mcq', q: 'Hành vi dừng xe, đỗ xe trong phạm vi bao nhiêu mét tính từ mép đường giao nhau là bị cấm?', opts: ['03 mét', '05 mét', '10 mét', '15 mét'], ans: 1, exp: 'Điểm h Khoản 4 Điều 18 VBHN 55/VBHN-VPQH cấm dừng, đỗ xe trong phạm vi 05 mét từ mép đường giao nhau.' },
+                { type: 'mcq', q: 'Trên đường dốc khi hai xe đi ngược chiều tránh nhau, xe nào phải nhường đường?', opts: ['Xe lên dốc nhường xe xuống dốc', 'Xe xuống dốc phải nhường xe lên dốc', 'Xe nào nhỏ hơn nhường', 'Xe màu sáng nhường'], ans: 1, exp: 'Điểm b Khoản 2 Điều 17 VBHN 55/VBHN-VPQH quy định xe xuống dốc phải nhường đường cho xe đang lên dốc.' },
+                { type: 'mcq', q: 'Hành vi vượt xe nào sau đây là ĐÚNG quy định?', opts: ['Vượt trên cầu hẹp có 1 làn đường', 'Vượt ở phần đường dành cho người đi bộ', 'Vượt bên trái khi đủ điều kiện an toàn, có báo hiệu trước', 'Vượt trong hầm đường bộ'], ans: 2, exp: 'Điều 14 VBHN 55/VBHN-VPQH quy định vượt bên trái khi không có chướng ngại vật và đảm bảo an toàn.' },
+                { type: 'mcq', q: 'Khi bị tai nạn giao thông, hành vi bỏ trốn để trốn tránh trách nhiệm bị xem là hành vi gì?', opts: ['Hành vi bị nghiêm cấm theo Điều 9 VBHN 55/VBHN-VPQH', 'Bình thường nếu không bị thương', 'Được phép nếu sợ hãi', 'Chỉ xử phạt nhắc nhở'], ans: 0, exp: 'Khoản 26 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm bỏ trốn sau khi gây tai nạn để trốn tránh trách nhiệm.' },
+                { type: 'mcq', q: 'Trường hợp xe mô tô hai bánh, xe gắn máy chở 2 người (ngoài người lái) chỉ được phép khi nào?', opts: ['Chở bạn thân đi học', 'Chở người bệnh đi cấp cứu, trẻ dưới 12 tuổi, người già yếu/khuyết tật hoặc áp giải', 'Đi trong ngõ nhỏ', 'Không có cảnh sát giao thông'], ans: 1, exp: 'Khoản 1 Điều 33 VBHN 55/VBHN-VPQH chỉ cho phép chở tối đa 2 người trong 4 trường hợp đặc biệt.' },
+                { type: 'mcq', q: 'Giới hạn chiều cao xếp hàng hóa trên xe mô tô, xe gắn máy tính từ mặt đường xe chạy không vượt quá bao nhiêu?', opts: ['1,5 m', '2,0 m', '2,5 m', '3,0 m'], ans: 1, exp: 'Khoản 5 Điều 33 VBHN 55/VBHN-VPQH quy định chiều cao xếp hàng không vượt quá 02 mét.' },
+                { type: 'mcq', q: 'Theo Điều 27 VBHN 55/VBHN-VPQH, xe của lực lượng công an, quân sự đi làm nhiệm vụ khẩn cấp có đèn nhấp nháy màu gì?', opts: ['Màu đỏ', 'Màu xanh', 'Màu xanh và đỏ', 'Màu vàng'], ans: 2, exp: 'Điểm b Khoản 3 Điều 27 VBHN 55/VBHN-VPQH quy định đèn nhấp nháy màu xanh và đỏ.' },
+                { type: 'mcq', q: 'Khi sử dụng dữ liệu từ thiết bị ghi nhận hình ảnh người lái xe/khoang hành khách để xâm phạm đời sống riêng tư, cá nhân sẽ bị xử lý thế nào?', opts: ['Bị nghiêm cấm theo Khoản 18a Điều 9 VBHN 55/VBHN-VPQH', 'Được phép đăng mạng xã hội', 'Không có quy định', 'Chỉ phạt nhắc nhở'], ans: 0, exp: 'Khoản 18a Điều 9 (bổ sung bởi Luật 118/2025/QH15) nghiêm cấm xâm phạm danh dự, đời sống riêng tư từ dữ liệu camera trên xe.' },
+                { type: 'mcq', q: 'Khi GPLX bị đổi, cấp lại hoặc nâng hạng thì số điểm hiện có trên GPLX sẽ như thế nào?', opts: ['Tự động cộng thêm 12 điểm', 'Giữ nguyên số điểm trước khi đổi, cấp lại, nâng hạng', 'Trừ đi 2 điểm', 'Về 0 điểm'], ans: 1, exp: 'Khoản 4 Điều 58 VBHN 55/VBHN-VPQH quy định giữ nguyên số điểm của GPLX trước khi đổi, cấp lại, nâng hạng.' },
+                { type: 'mcq', q: 'Giá khởi điểm một biển số xe ô tô đưa ra đấu giá theo Điều 37 VBHN 55/VBHN-VPQH không thấp hơn bao nhiêu?', opts: ['10 triệu đồng', '20 triệu đồng', '40 triệu đồng', '50 triệu đồng'], ans: 2, exp: 'Khoản 2 Điều 37 VBHN 55/VBHN-VPQH quy định giá khởi điểm biển ô tô là 40 triệu đồng (xe máy 5 triệu đồng).' },
+                { type: 'mcq', q: 'Theo Điều 3 Nghị định 168/2024/NĐ-CP, hình thức xử phạt chính bao gồm những gì?', opts: ['Cảnh cáo, phạt tiền, tịch thu phương tiện', 'Chỉ phạt tiền', 'Chỉ nhắc nhở', 'Đình chỉ học tập'], ans: 0, exp: 'Khoản 1 Điều 3 NĐ 168/2024/NĐ-CP quy định 3 hình thức xử phạt chính: cảnh cáo, phạt tiền, tịch thu phương tiện.' },
+                { type: 'mcq', q: 'Lực lượng nào có trách nhiệm chủ trì phối hợp với trường THPT hướng dẫn kỹ năng lái xe gắn máy an toàn cho học sinh?', opts: ['Cảnh sát giao thông', 'Hội phụ huynh', 'Đội bảo vệ trường', 'Các cửa hàng bán xe'], ans: 0, exp: 'Khoản 2 Điều 6 VBHN 55/VBHN-VPQH giao lực lượng CSGT chủ trì phối hợp với trường THPT hướng dẫn kỹ năng lái xe gắn máy an toàn.' },
+                { type: 'mcq', q: 'Khi gặp sự cố trên đường cao tốc không thể đưa xe vào làn dừng khẩn cấp, phải đặt biển/đèn cảnh báo phía sau xe cách tối thiểu bao nhiêu mét?', opts: ['50 mét', '100 mét', '150 mét', '200 mét'], ans: 2, exp: 'Khoản 2 Điều 25 VBHN 55/VBHN-VPQH quy định đặt cảnh báo phía sau xe khoảng cách tối thiểu 150 mét.' },
+                { type: 'mcq', q: 'Người lái xe ô tô đưa đón trẻ em mầm non, học sinh phải có tối thiểu bao nhiêu năm kinh nghiệm lái xe vận tải hành khách?', opts: ['01 năm', '02 năm', '03 năm', '05 năm'], ans: 1, exp: 'Khoản 4 Điều 46 VBHN 55/VBHN-VPQH quy định tối thiểu 02 năm kinh nghiệm lái xe vận tải hành khách.' },
+                // 10 câu Đúng/Sai (THPT)
+                { type: 'tf', q: 'Cơ quan CSGT được quyền sử dụng dữ liệu từ phương tiện, thiết bị kỹ thuật do tổ chức, cá nhân cung cấp để xác minh vi phạm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Khoản 6 Điều 67 VBHN 55/VBHN-VPQH cho phép tiếp nhận, xử lý dữ liệu phản ánh vi phạm từ cá nhân, tổ chức.' },
+                { type: 'tf', q: 'Học sinh đủ 18 tuổi nhưng chưa có GPLX hạng A1 vẫn được phép điều khiển xe mô tô 110cm³.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Điều 9 & 56 VBHN 55/VBHN-VPQH nghiêm cấm điều khiển xe cơ giới khi không có GPLX phù hợp.' },
+                { type: 'tf', q: 'Trên đường cao tốc, xe ưu tiên khi làm nhiệm vụ được phép đi ngược chiều trên làn dừng xe khẩn cấp.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Khoản 4 Điều 27 VBHN 55/VBHN-VPQH cho phép xe ưu tiên đi ngược chiều trên làn khẩn cấp đường cao tốc.' },
+                { type: 'tf', q: 'GPLX hạng A1 cấp trước ngày 01/01/2025 có thể tiếp tục sử dụng để lái xe mô tô từ 50cm³ đến dưới 175cm³.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Điểm a Khoản 2 Điều 89 VBHN 55/VBHN-VPQH bảo lưu quyền điều khiển cho GPLX A1 cũ.' },
+                { type: 'tf', q: 'Hành vi làm gián đoạn hoạt động hoặc làm sai lệch dữ liệu thiết bị giám sát hành trình trên xe là bị nghiêm cấm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Khoản 18 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm hành vi này.' },
+                { type: 'tf', q: 'Trong hầm đường bộ, lái xe được phép dừng xe, đỗ xe để nghỉ ngơi nếu thấy mệt.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Khoản 2 Điều 26 VBHN 55/VBHN-VPQH cấm dừng, đỗ xe trong hầm đường bộ trừ sự cố bất khả kháng.' },
+                { type: 'tf', q: 'Người đủ 21 tuổi trở lên được phép cấp giấy phép lái xe hạng C và BE.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Điểm c Khoản 1 Điều 59 VBHN 55/VBHN-VPQH quy định đủ 21 tuổi trở lên.' },
+                { type: 'tf', q: 'Xe máy chuyên dùng có tốc độ thiết kế nhỏ hơn tốc độ tối thiểu của cao tốc vẫn được phép chạy trên cao tốc.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Khoản 3 Điều 25 VBHN 55/VBHN-VPQH cấm xe có tốc độ thiết kế nhỏ hơn tốc độ tối thiểu đi trên cao tốc.' },
+                { type: 'tf', q: 'Tài khoản định danh điện tử (VNeID) tích hợp GPLX và đăng ký xe có thể dùng để kiểm tra khi CSGT yêu cầu.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Khoản 3 Điều 56 VBHN 55/VBHN-VPQH công nhận việc xuất trình qua tài khoản định danh điện tử.' },
+                { type: 'tf', q: 'Người được giao xe mô tô cho học sinh chưa đủ điều kiện điều khiển sẽ không phải chịu trách nhiệm pháp lý.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Khoản 7 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm giao xe cơ giới cho người không đủ điều kiện điều khiển.' },
+                // 10 câu Điền khuyết (THPT)
+                { type: 'fill', q: 'Điền khuyết: Thời gian lái xe liên tục của người lái xe ô tô kinh doanh vận tải không quá _____ giờ.', opts: ['03 giờ', '04 giờ', '05 giờ', '06 giờ'], ans: 1, exp: 'Điều 64 VBHN 55/VBHN-VPQH quy định thời gian lái xe liên tục không quá 04 giờ.' },
+                { type: 'fill', q: 'Điền khuyết: GPLX chưa bị trừ hết điểm và không bị trừ điểm trong _____ tháng liên tục thì được phục hồi đủ 12 điểm.', opts: ['06 tháng', '09 tháng', '12 tháng', '24 tháng'], ans: 2, exp: 'Khoản 2 Điều 58 VBHN 55/VBHN-VPQH quy định thời hạn 12 tháng không bị trừ điểm.' },
+                { type: 'fill', q: 'Điền khuyết: Biển số xe nền màu vàng, chữ và số màu đen được cấp cho xe _____.', opts: ['Xe quân sự', 'Xe cơ quan Đảng, Nhà nước', 'Xe hoạt động kinh doanh vận tải', 'Xe ngoại giao'], ans: 2, exp: 'Điểm c Khoản 2 Điều 36 VBHN 55/VBHN-VPQH quy định biển vàng chữ đen cho xe kinh doanh vận tải.' },
+                { type: 'fill', q: 'Điền khuyết: Theo Khoản 1 Điều 20 VBHN 55/VBHN-VPQH, phải bật đèn chiếu sáng phía trước từ _____ ngày hôm trước đến 06 giờ sáng hôm sau.', opts: ['17 giờ', '18 giờ', '19 giờ', '20 giờ'], ans: 1, exp: 'Từ 18 giờ ngày hôm trước đến 06 giờ ngày hôm sau hoặc khi thời tiết xấu hạn chế tầm nhìn.' },
+                { type: 'fill', q: 'Điền khuyết: Xe cơ giới muốn quay đầu xe KHÔNG được quay đầu tại _____.', opts: ['Đoạn đường thẳng rộng rãi', 'Nơi cho phép quay đầu', 'Phần đường dành cho người đi bộ qua đường', 'Quảng trường'], ans: 2, exp: 'Khoản 4 Điều 15 VBHN 55/VBHN-VPQH cấm quay đầu xe trên phần đường dành cho người đi bộ.' },
+                { type: 'fill', q: 'Điền khuyết: Theo Luật số 118/2025/QH15 (tại VBHN 55/VBHN-VPQH), cơ quan ban hành quy chuẩn quốc gia về báo hiệu đường bộ là _____.', opts: ['Bộ Giao thông vận tải', 'Bộ Xây dựng', 'Bộ Tài chính', 'Bộ Nội vụ'], ans: 1, exp: 'Khoản 13 Điều 11 VBHN 55/VBHN-VPQH (được sửa đổi bởi Luật 118/2025/QH15) thay bằng Bộ trưởng Bộ Xây dựng.' },
+                { type: 'fill', q: 'Điền khuyết: Giá khởi điểm một biển số xe mô tô, xe gắn máy đưa ra đấu giá không thấp hơn _____ triệu đồng.', opts: ['02 triệu đồng', '03 triệu đồng', '05 triệu đồng', '10 triệu đồng'], ans: 2, exp: 'Khoản 2 Điều 37 VBHN 55/VBHN-VPQH quy định tối thiểu 05 triệu đồng.' },
+                { type: 'fill', q: 'Điền khuyết: Khi người điều khiển giao thông (CSGT) giơ tay bên phải thẳng đứng thì người tham gia giao thông ở _____ phải dừng lại.', opts: ['Chỉ phía trước', 'Chỉ phía sau', 'Tất cả các hướng', 'Bên trái'], ans: 2, exp: 'Điểm a Khoản 3 Điều 11 VBHN 55/VBHN-VPQH: tay phải giơ thẳng đứng báo tất cả các hướng phải dừng lại.' },
+                { type: 'fill', q: 'Điền khuyết: Theo Điều 59 VBHN 55/VBHN-VPQH, người đủ _____ tuổi trở lên được cấp GPLX hạng D1, D2, C1E, CE.', opts: ['21 tuổi', '22 tuổi', '24 tuổi', '27 tuổi'], ans: 2, exp: 'Điểm d Khoản 1 Điều 59 VBHN 55/VBHN-VPQH quy định đủ 24 tuổi trở lên.' },
+                { type: 'fill', q: 'Điền khuyết: Khi chuyển làn đường, mỗi lần chỉ được phép chuyển sang _____ làn đường liền kề.', opts: ['Một', 'Hai', 'Ba', 'Tùy ý'], ans: 0, exp: 'Khoản 2 Điều 13 VBHN 55/VBHN-VPQH quy định mỗi lần chuyển làn chỉ được chuyển sang một làn liền kề.' }
+            ]
         };
 
         // ==================== GAME STATE & LOGIC ====================
@@ -847,6 +920,23 @@
                 return Array.isArray(parsed) ? parsed : [];
             } catch {
                 return [];
+            }
+        }
+
+        function saveSurveyRecord(record) {
+            try {
+                const arr = getSurveyRecords();
+                const id = 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                const newRec = { ...record, id, synced: false };
+                arr.unshift(newRec);
+                localStorage.setItem(SURVEY_KEY, JSON.stringify(arr));
+
+                const cfg = getSyncConfig();
+                if (cfg.autoSync && cfg.webhookUrl) {
+                    syncSingleRecord(id);
+                }
+            } catch (err) {
+                console.warn('Không thể lưu kết quả khảo sát:', err);
             }
         }
 
