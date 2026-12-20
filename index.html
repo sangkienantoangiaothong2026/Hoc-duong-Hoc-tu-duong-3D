@@ -61,7 +61,7 @@
     <div id="canvas-container"></div>
 
     <!-- Top Navigation Bar -->
-    <header class="fixed top-0 left-0 right-0 z-30 glass-panel border-b border-white/10 px-4 py-2.5">
+    <header class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-white/10 px-4 py-2.5 pointer-events-auto">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-red-600 flex items-center justify-center shadow-lg">
@@ -231,7 +231,7 @@
     </main>
 
     <!-- MODAL: STUDENT INFO -->
-    <div id="modal-student" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div id="modal-student" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 pointer-events-auto">
         <div class="glass-panel rounded-3xl w-full max-w-md p-6 border border-white/15 shadow-2xl">
             <div class="flex items-center justify-between mb-4">
                 <h3 class="text-lg font-bold text-white flex items-center gap-2">
@@ -268,7 +268,7 @@
     </div>
 
     <!-- MODAL: SURVEY RESULTS -->
-    <div id="modal-survey" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div id="modal-survey" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 pointer-events-auto">
         <div class="glass-panel rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col border border-white/15 shadow-2xl overflow-hidden">
             <div class="p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
                 <div>
@@ -331,7 +331,7 @@
     </div>
 
     <!-- MODAL: TRAFFIC SIGNS -->
-    <div id="modal-signs" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div id="modal-signs" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 pointer-events-auto">
         <div class="glass-panel rounded-3xl w-full max-w-6xl max-h-[90vh] flex flex-col border border-white/15 shadow-2xl overflow-hidden">
             <div class="p-5 border-b border-white/10 flex items-center justify-between">
                 <div>
@@ -358,7 +358,7 @@
     </div>
 
     <!-- MODAL: REVIEW WRONG ANSWERS -->
-    <div id="modal-review" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div id="modal-review" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 pointer-events-auto">
         <div class="glass-panel rounded-3xl w-full max-w-3xl max-h-[85vh] flex flex-col border border-white/15 shadow-2xl overflow-hidden">
             <div class="p-5 border-b border-white/10 flex items-center justify-between">
                 <h3 class="text-lg font-bold text-white">🔍 Xem lại các câu trả lời chưa đúng</h3>
@@ -465,8 +465,20 @@
         // ==================== MODAL & NAVIGATION ====================
         function openModal(id) {
             const el = document.getElementById(id);
-            if (el) el.classList.remove('hidden');
-            if (id === 'modal-signs') renderSigns();
+            if (!el) return;
+            el.classList.remove('hidden');
+            if (id === 'modal-signs') {
+                try { renderSigns(); } catch (err) { console.error('Lỗi hiển thị biển báo:', err); }
+            }
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+        function openSurveyModal() {
+            openModal('modal-survey');
+            try { loadSyncSettingsUI(); } catch (err) { console.warn('Lỗi tải cấu hình đồng bộ:', err); }
+            try { renderSurveyTable(); } catch (err) { console.error('Lỗi hiển thị bảng khảo sát:', err); }
         }
         function closeModal(id) {
             const el = document.getElementById(id);
@@ -829,20 +841,12 @@
         }
 
         function getSurveyRecords() {
-            try { return JSON.parse(localStorage.getItem(SURVEY_KEY) || '[]'); }
-            catch { return []; }
-        }
-
-        function saveSurveyRecord(rec) {
-            const arr = getSurveyRecords();
-            rec.id = rec.id || (Date.now() + '_' + Math.random().toString(36).slice(2, 7));
-            rec.synced = false;
-            arr.unshift(rec);
-            localStorage.setItem(SURVEY_KEY, JSON.stringify(arr));
-
-            const cfg = getSyncConfig();
-            if (cfg.autoSync && cfg.webhookUrl) {
-                syncSingleRecord(rec.id);
+            try {
+                const raw = localStorage.getItem(SURVEY_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
             }
         }
 
@@ -929,12 +933,14 @@
         }
 
         function renderSurveyTable() {
-            const q = (document.getElementById('survey-search').value || '').toLowerCase();
-            const lv = document.getElementById('survey-filter-level').value;
+            const searchEl = document.getElementById('survey-search');
+            const filterEl = document.getElementById('survey-filter-level');
+            const q = ((searchEl && searchEl.value) || '').toLowerCase();
+            const lv = (filterEl && filterEl.value) || 'all';
             const all = getSurveyRecords();
             const filtered = all.filter(r =>
                 (lv === 'all' || r.level === lv) &&
-                (r.name.toLowerCase().includes(q) || r.className.toLowerCase().includes(q) || r.school.toLowerCase().includes(q))
+                ((r.name || '').toLowerCase().includes(q) || (r.className || '').toLowerCase().includes(q) || (r.school || '').toLowerCase().includes(q))
             );
 
             const avgScore = filtered.length ? Math.round(filtered.reduce((s, r) => s + r.score, 0) / filtered.length) : 0;
