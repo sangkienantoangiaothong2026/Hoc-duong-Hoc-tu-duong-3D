@@ -629,11 +629,23 @@
 
         function getOfflineFallbackReply(text) {
             const q = text.toLowerCase();
+            if (q.includes('mũ') || q.includes('nón bảo hiểm') || q.includes('không đội mũ')) {
+                if (q.includes('phạt') || q.includes('tiền') || q.includes('bao nhiêu')) {
+                    return 'Theo **Nghị định 168/2024/NĐ-CP** (áp dụng từ 2025, cập nhật **NĐ 238/2026/NĐ-CP**):\n• **Người điều khiển hoặc người ngồi trên xe mô tô, xe gắn máy, xe đạp máy/điện** không đội mũ bảo hiểm hoặc đội nhưng không cài quai đúng quy cách bị phạt tiền từ **400.000đ đến 600.000đ**.\n• *(Trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 6 tuổi hoặc áp giải người vi phạm).*';
+                }
+                return 'Người điều khiển và người ngồi trên xe đạp điện, xe máy điện, xe gắn máy **bắt buộc đội mũ bảo hiểm có cài quai đúng quy cách**. Nếu vi phạm bị phạt tiền từ **400.000đ – 600.000đ** theo **NĐ 168/2024/NĐ-CP**.';
+            }
             if (q.includes('phạt nguội') || q.includes('ai') || q.includes('camera') || q.includes('biển số')) {
-                return 'Theo **Điều 67 & 71 VBHN số 55/VBHN-VPQH**, dữ liệu từ camera AI và thiết bị thông minh là căn cứ pháp lý để xử phạt nguội và trừ điểm GPLX. Hành vi che/dán khẩu trang lên biển số để né phạt nguội bị phạt rất nặng theo **NĐ 168/2024 & NĐ 238/2026**.';
+                return 'Theo **Điều 67 & 71 VBHN số 55/VBHN-VPQH**, dữ liệu từ camera AI và thiết bị thông minh là căn cứ pháp lý để xử phạt nguội và trừ điểm GPLX. Hành vi che/dán khẩu trang lên biển số để né phạt nguội bị phạt rất nặng (có thể từ **4.000.000đ – 6.000.000đ** đối với xe máy và trừ điểm GPLX theo **NĐ 168/2024 & NĐ 238/2026**).';
             }
             if (q.includes('cồn') || q.includes('rượu') || q.includes('bia')) {
-                return '**Điều 9 VBHN số 55/VBHN-VPQH** nghiêm cấm tuyệt đối điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn (mức 0). Xử phạt nặng và trừ điểm/tước GPLX theo **NĐ 168/2024/NĐ-CP** và **NĐ 238/2026/NĐ-CP**.';
+                return '**Điều 9 VBHN số 55/VBHN-VPQH** nghiêm cấm tuyệt đối điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn (mức 0). Xử phạt rất nặng (xe máy từ **2.000.000đ – 10.000.000đ**, trừ điểm hoặc tước GPLX tùy mức vi phạm) theo **NĐ 168/2024/NĐ-CP** và **NĐ 238/2026/NĐ-CP**.';
+            }
+            if (q.includes('vượt đèn đỏ') || q.includes('đèn đỏ')) {
+                return 'Hành vi **vượt đèn đỏ** đối với người điều khiển xe mô tô, xe gắn máy bị phạt tiền từ **4.000.000đ – 6.000.000đ** và **trừ 4 điểm GPLX** theo **Nghị định 168/2024/NĐ-CP** (nếu gây tai nạn sẽ bị phạt nặng hơn và trừ 10 điểm GPLX).';
+            }
+            if (q.includes('chở 3') || q.includes('chở ba') || q.includes('quá số người')) {
+                return 'Xe mô tô, xe gắn máy **chở 3 người** (trừ trường hợp chở người bệnh đi cấp cứu, trẻ dưới 12 tuổi, người già yếu/khuyết tật hoặc áp giải) bị phạt tiền từ **400.000đ – 600.000đ** (nếu chở 3 trở lên hoặc gây tai nạn mức phạt tăng cao hơn) theo **NĐ 168/2024/NĐ-CP**.';
             }
             if (q.includes('trẻ em') || q.includes('ghế') || q.includes('1,35') || q.includes('10 tuổi')) {
                 return 'Từ **01/7/2026**, **Khoản 3 Điều 10 VBHN số 55/VBHN-VPQH** quy định không cho trẻ em dưới 10 tuổi và cao dưới 1,35m ngồi cùng hàng ghế với người lái xe ô tô (trừ xe 1 hàng ghế) và phải dùng thiết bị an toàn phù hợp.';
@@ -641,22 +653,22 @@
             if (q.includes('trừ điểm') || q.includes('gplx') || q.includes('điểm') || q.includes('vneid')) {
                 return 'Theo **Điều 58 VBHN số 55/VBHN-VPQH**, mỗi GPLX có **12 điểm** (12 tháng không vi phạm sẽ phục hồi đủ; trừ hết 12 điểm phải chờ ít nhất **06 tháng** để kiểm tra phục hồi). Ngoài ra, em có thể xuất trình GPLX và đăng ký xe qua ứng dụng **VNeID** (Điều 56).';
             }
-            if (q.includes('mũ') || q.includes('xe điện') || q.includes('xe đạp điện') || q.includes('tuổi')) {
-                return 'Người điều khiển và người ngồi trên xe đạp điện, xe máy điện, xe gắn máy **bắt buộc đội mũ bảo hiểm có cài quai đúng quy cách**. Về độ tuổi (**Điều 59**): đủ **16 tuổi** được đi xe gắn máy (<50cm³ hoặc điện ≤4kW); đủ **18 tuổi** mới được thi GPLX hạng A1 đi xe mô tô.';
+            if (q.includes('xe điện') || q.includes('xe đạp điện') || q.includes('tuổi')) {
+                return 'Về độ tuổi (**Điều 59 VBHN 55/VBHN-VPQH**): đủ **16 tuổi** được đi xe gắn máy (<50cm³ hoặc điện ≤4kW); đủ **18 tuổi** mới được thi GPLX hạng A1 đi xe mô tô. Cả người lái và người ngồi trên xe đạp điện, xe máy điện đều phải đội mũ bảo hiểm cài quai đúng quy cách.';
             }
             if (q.includes('đèn vàng') || q.includes('vòng xuyến') || q.includes('nhường đường')) {
                 return '• **Đèn vàng:** Phải dừng trước vạch dừng, trừ khi đã đi trên vạch hoặc qua vạch dừng thì được đi tiếp (**Điều 11**).\n• **Nhường đường:** Tại ngã tư *có vòng xuyến* → nhường xe **bên trái**; *không có vòng xuyến* → nhường xe **bên phải** (**Điều 22**).';
             }
             if (q.includes('điện thoại') || q.includes('tai nghe') || q.includes('ô') || q.includes('dù')) {
-                return '**Điều 31 & 33 VBHN 55/VBHN-VPQH** nghiêm cấm vừa lái xe vừa dùng tay cầm điện thoại, đeo tai nghe nghe nhạc (trừ thiết bị trợ thính) hoặc dùng ô (dù) cho cả người lái lẫn người ngồi sau vì rất dễ mất lái và không nghe được còi cảnh báo.';
+                return '**Điều 31 & 33 VBHN 55/VBHN-VPQH** nghiêm cấm vừa lái xe vừa dùng tay cầm điện thoại, đeo tai nghe nghe nhạc (trừ thiết bị trợ thính) hoặc dùng ô (dù) cho cả người lái lẫn người ngồi sau. Người lái xe máy dùng tay cầm điện thoại bị phạt từ **800.000đ – 1.000.000đ** và **trừ 4 điểm GPLX** theo **NĐ 168/2024/NĐ-CP**.';
             }
             if (q.includes('điểm mù') || q.includes('xe tải') || q.includes('xe buýt') || q.includes('sự cố') || q.includes('115')) {
                 return '• **Điểm mù xe lớn:** Tuyệt đối không đi sát đầu, đuôi và hai bên hông xe tải/xe buýt, nhất là khi xe đang bật xi-nhan rẽ phải.\n• **Tai nạn khẩn cấp:** Đặt cảnh báo an toàn từ xa và gọi ngay **115** (cấp cứu y tế), **113** (cảnh sát) hoặc **114** (cứu nạn).';
             }
             if (q.includes('lạng lách') || q.includes('đánh võng') || q.includes('bốc đầu')) {
-                return 'Hành vi lạng lách, đánh võng, buông cả hai tay hoặc đi xe bằng một bánh (bốc đầu) bị **nghiêm cấm tuyệt đối** (**Điều 9 & 33**), bị phạt tiền rất nặng, có thể tịch thu phương tiện và truy cứu hình sự nếu gây tai nạn.';
+                return 'Hành vi lạng lách, đánh võng, buông cả hai tay hoặc đi xe bằng một bánh (bốc đầu) bị **nghiêm cấm tuyệt đối** (**Điều 9 & 33**), bị phạt tiền rất nặng (có thể từ **8.000.000đ – 10.000.000đ**, tịch thu phương tiện nếu tái phạm hoặc truy cứu hình sự nếu gây tai nạn).';
             }
-            return 'Hiện kết nối AI đang gián đoạn nên tôi phản hồi từ dữ liệu ngoại tuyến. Em có thể hỏi rõ hơn về: **độ tuổi lái xe, mũ bảo hiểm, đèn vàng, vòng xuyến, điểm mù, nồng độ cồn, phạt nguội AI, VNeID, 12 điểm GPLX, điện thoại/tai nghe/ô dù, hoặc gọi cấp cứu 115**.';
+            return 'Hiện kết nối AI đang gián đoạn nên tôi phản hồi từ dữ liệu ngoại tuyến. Em có thể hỏi rõ hơn về: **mức phạt không đội mũ bảo hiểm, vượt đèn đỏ, chở 3, độ tuổi lái xe, đèn vàng, vòng xuyến, điểm mù, nồng độ cồn, phạt nguội AI, VNeID, 12 điểm GPLX, điện thoại/tai nghe/ô dù, hoặc gọi cấp cứu 115**.';
         }
 
         function askQuick(text) {
@@ -678,13 +690,13 @@
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
             const systemPrompt = `Bạn là "Chatbot AI Luật ATGT" thông minh và thân thiện trong phần mềm giáo dục "HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D" dành cho học sinh Việt Nam (Tiểu học, THCS, THPT).
 Nhiệm vụ của bạn:
-- Giải đáp chính xác, dễ hiểu, có tính ứng dụng cao mọi câu hỏi và tình huống về Luật Trật tự, an toàn giao thông đường bộ Việt Nam (cập nhật VBHN số 55/VBHN-VPQH ngày 23/3/2026, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP, QCVN 41:2024/BGTVT).
-- Khi học sinh hỏi tình huống thực tế, hãy nêu rõ: (1) Đúng/Sai hoặc cách xử lý an toàn, (2) Căn cứ điều luật hoặc mức phạt tham khảo ngắn gọn nếu phù hợp, (3) Lời khuyên tự bảo vệ bản thân.
-- Luôn ưu tiên nhắc nhở các kỹ năng an toàn học đường (mũ bảo hiểm, độ tuổi, chở 3, dàn hàng ngang, điện thoại/tai nghe/ô dù, điểm mù xe lớn, xử lý nổ lốp/mất phanh/đường sắt, gọi 115...).
-- Trình bày súc tích, rõ ý (có thể gạch đầu dòng và dùng **in đậm** cho điểm quan trọng), thân thiện, xưng "tôi" và gọi người dùng là "em" hoặc "bạn".`;
-
-            chatHistory.push({ role: 'user', parts: [{ text: userText }] });
-
+- Trả lời TRỰC TIẾP, CHÍNH XÁC, ĐÚNG TRỌNG TÂM mọi câu hỏi và tình huống về Luật Trật tự, an toàn giao thông đường bộ Việt Nam (cập nhật VBHN số 55/VBHN-VPQH ngày 23/3/2026, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP, QCVN 41:2024/BGTVT).
+- Khi người dùng hỏi về **mức phạt tiền** (ví dụ: không đội mũ bảo hiểm khi lái/ngồi trên xe máy, vượt đèn đỏ, chở 3, dùng điện thoại, che biển số, chưa đủ tuổi...), hãy trả lời rõ ràng:
+  (1) **Mức phạt tiền cụ thể** (theo NĐ 168/2024/NĐ-CP & NĐ 238/2026/NĐ-CP),
+  (2) **Trừ điểm GPLX / hình thức phạt bổ sung** (nếu có),
+  (3) **Các trường hợp ngoại lệ** (nếu có) và **lời khuyên an toàn**.
+- Khi học sinh hỏi tình huống thực tế, hãy nêu rõ Đúng/Sai, cách xử lý an toàn và căn cứ điều luật ngắn gọn.
+- Trình bày súc tích, dễ hiểu (gạch đầu dòng và dùng **in đậm** cho điểm quan trọng), thân thiện, xưng "tôi" và gọi người dùng là "em" hoặc "bạn".`;
             const payload = {
                 contents: chatHistory.slice(-20),
                 tools: [{ "google_search": {} }],
