@@ -629,22 +629,34 @@
 
         function getOfflineFallbackReply(text) {
             const q = text.toLowerCase();
-            if (q.includes('phạt nguội') || q.includes('ai') || q.includes('camera')) {
-                return 'Theo **Điều 67 & 71 VBHN số 55/VBHN-VPQH**, dữ liệu từ camera AI và thiết bị thông minh là căn cứ pháp lý để xử phạt nguội và trừ điểm GPLX. Hành vi che/dán biển số để né phạt nguội bị phạt rất nặng.';
+            if (q.includes('phạt nguội') || q.includes('ai') || q.includes('camera') || q.includes('biển số')) {
+                return 'Theo **Điều 67 & 71 VBHN số 55/VBHN-VPQH**, dữ liệu từ camera AI và thiết bị thông minh là căn cứ pháp lý để xử phạt nguội và trừ điểm GPLX. Hành vi che/dán khẩu trang lên biển số để né phạt nguội bị phạt rất nặng theo **NĐ 168/2024 & NĐ 238/2026**.';
             }
             if (q.includes('cồn') || q.includes('rượu') || q.includes('bia')) {
                 return '**Điều 9 VBHN số 55/VBHN-VPQH** nghiêm cấm tuyệt đối điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn (mức 0). Xử phạt nặng và trừ điểm/tước GPLX theo **NĐ 168/2024/NĐ-CP** và **NĐ 238/2026/NĐ-CP**.';
             }
-            if (q.includes('trẻ em') || q.includes('ghế')) {
+            if (q.includes('trẻ em') || q.includes('ghế') || q.includes('1,35') || q.includes('10 tuổi')) {
                 return 'Từ **01/7/2026**, **Khoản 3 Điều 10 VBHN số 55/VBHN-VPQH** quy định không cho trẻ em dưới 10 tuổi và cao dưới 1,35m ngồi cùng hàng ghế với người lái xe ô tô (trừ xe 1 hàng ghế) và phải dùng thiết bị an toàn phù hợp.';
             }
-            if (q.includes('trừ điểm') || q.includes('gplx') || q.includes('điểm')) {
-                return 'Theo **Điều 58 VBHN số 55/VBHN-VPQH**, mỗi GPLX có **12 điểm**. Nếu 12 tháng liên tục không bị trừ điểm sẽ được phục hồi đủ 12 điểm. Nếu bị trừ hết 12 điểm, sau ít nhất **06 tháng** mới được kiểm tra kiến thức để phục hồi điểm.';
+            if (q.includes('trừ điểm') || q.includes('gplx') || q.includes('điểm') || q.includes('vneid')) {
+                return 'Theo **Điều 58 VBHN số 55/VBHN-VPQH**, mỗi GPLX có **12 điểm** (12 tháng không vi phạm sẽ phục hồi đủ; trừ hết 12 điểm phải chờ ít nhất **06 tháng** để kiểm tra phục hồi). Ngoài ra, em có thể xuất trình GPLX và đăng ký xe qua ứng dụng **VNeID** (Điều 56).';
             }
-            if (q.includes('mũ') || q.includes('xe điện') || q.includes('xe đạp điện')) {
-                return 'Người điều khiển và người ngồi trên xe đạp máy, xe đạp điện, xe máy điện, xe gắn máy **bắt buộc đội mũ bảo hiểm có cài quai đúng quy cách**. Học sinh dưới 16 tuổi chưa được phép điều khiển xe máy điện công suất lớn hoặc xe gắn máy dưới 50cm³.';
+            if (q.includes('mũ') || q.includes('xe điện') || q.includes('xe đạp điện') || q.includes('tuổi')) {
+                return 'Người điều khiển và người ngồi trên xe đạp điện, xe máy điện, xe gắn máy **bắt buộc đội mũ bảo hiểm có cài quai đúng quy cách**. Về độ tuổi (**Điều 59**): đủ **16 tuổi** được đi xe gắn máy (<50cm³ hoặc điện ≤4kW); đủ **18 tuổi** mới được thi GPLX hạng A1 đi xe mô tô.';
             }
-            return 'Hiện kết nối AI đang gián đoạn. Theo **VBHN số 55/VBHN-VPQH (23/3/2026)**, **NĐ 168/2024/NĐ-CP** và **NĐ 238/2026/NĐ-CP**, em hãy thử lại câu hỏi sau giây lát hoặc bấm các nút gợi ý phía dưới nhé!';
+            if (q.includes('đèn vàng') || q.includes('vòng xuyến') || q.includes('nhường đường')) {
+                return '• **Đèn vàng:** Phải dừng trước vạch dừng, trừ khi đã đi trên vạch hoặc qua vạch dừng thì được đi tiếp (**Điều 11**).\n• **Nhường đường:** Tại ngã tư *có vòng xuyến* → nhường xe **bên trái**; *không có vòng xuyến* → nhường xe **bên phải** (**Điều 22**).';
+            }
+            if (q.includes('điện thoại') || q.includes('tai nghe') || q.includes('ô') || q.includes('dù')) {
+                return '**Điều 31 & 33 VBHN 55/VBHN-VPQH** nghiêm cấm vừa lái xe vừa dùng tay cầm điện thoại, đeo tai nghe nghe nhạc (trừ thiết bị trợ thính) hoặc dùng ô (dù) cho cả người lái lẫn người ngồi sau vì rất dễ mất lái và không nghe được còi cảnh báo.';
+            }
+            if (q.includes('điểm mù') || q.includes('xe tải') || q.includes('xe buýt') || q.includes('sự cố') || q.includes('115')) {
+                return '• **Điểm mù xe lớn:** Tuyệt đối không đi sát đầu, đuôi và hai bên hông xe tải/xe buýt, nhất là khi xe đang bật xi-nhan rẽ phải.\n• **Tai nạn khẩn cấp:** Đặt cảnh báo an toàn từ xa và gọi ngay **115** (cấp cứu y tế), **113** (cảnh sát) hoặc **114** (cứu nạn).';
+            }
+            if (q.includes('lạng lách') || q.includes('đánh võng') || q.includes('bốc đầu')) {
+                return 'Hành vi lạng lách, đánh võng, buông cả hai tay hoặc đi xe bằng một bánh (bốc đầu) bị **nghiêm cấm tuyệt đối** (**Điều 9 & 33**), bị phạt tiền rất nặng, có thể tịch thu phương tiện và truy cứu hình sự nếu gây tai nạn.';
+            }
+            return 'Hiện kết nối AI đang gián đoạn nên tôi phản hồi từ dữ liệu ngoại tuyến. Em có thể hỏi rõ hơn về: **độ tuổi lái xe, mũ bảo hiểm, đèn vàng, vòng xuyến, điểm mù, nồng độ cồn, phạt nguội AI, VNeID, 12 điểm GPLX, điện thoại/tai nghe/ô dù, hoặc gọi cấp cứu 115**.';
         }
 
         function askQuick(text) {
@@ -664,16 +676,18 @@
         async function callGeminiChat(userText) {
             const apiKey = "";
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-            const systemPrompt = `Bạn là "Chatbot AI Luật ATGT" thân thiện trong phần mềm giáo dục "HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D" dành cho học sinh Việt Nam (Tiểu học, THCS, THPT).
+            const systemPrompt = `Bạn là "Chatbot AI Luật ATGT" thông minh và thân thiện trong phần mềm giáo dục "HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D" dành cho học sinh Việt Nam (Tiểu học, THCS, THPT).
 Nhiệm vụ của bạn:
-- Giải đáp chính xác, ngắn gọn, dễ hiểu các câu hỏi và tình huống về Luật Trật tự, an toàn giao thông đường bộ Việt Nam (cập nhật VBHN số 55/VBHN-VPQH ngày 23/3/2026, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP, QCVN 41:2024/BGTVT).
-- Tập trung nhắc nhở kỹ năng tự bảo vệ an toàn và các hành vi vi phạm phổ biến của học sinh (đội mũ bảo hiểm, độ tuổi, chở 3, dàn hàng ngang, dùng điện thoại/tai nghe/ô dù, điểm mù xe lớn, xử lý sự cố...).
-- Trình bày súc tích (tối đa khoảng 4-6 dòng), thân thiện, xưng "tôi" và gọi người dùng là "em" hoặc "bạn". Có thể dùng **in đậm** cho điểm quan trọng.`;
+- Giải đáp chính xác, dễ hiểu, có tính ứng dụng cao mọi câu hỏi và tình huống về Luật Trật tự, an toàn giao thông đường bộ Việt Nam (cập nhật VBHN số 55/VBHN-VPQH ngày 23/3/2026, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP, QCVN 41:2024/BGTVT).
+- Khi học sinh hỏi tình huống thực tế, hãy nêu rõ: (1) Đúng/Sai hoặc cách xử lý an toàn, (2) Căn cứ điều luật hoặc mức phạt tham khảo ngắn gọn nếu phù hợp, (3) Lời khuyên tự bảo vệ bản thân.
+- Luôn ưu tiên nhắc nhở các kỹ năng an toàn học đường (mũ bảo hiểm, độ tuổi, chở 3, dàn hàng ngang, điện thoại/tai nghe/ô dù, điểm mù xe lớn, xử lý nổ lốp/mất phanh/đường sắt, gọi 115...).
+- Trình bày súc tích, rõ ý (có thể gạch đầu dòng và dùng **in đậm** cho điểm quan trọng), thân thiện, xưng "tôi" và gọi người dùng là "em" hoặc "bạn".`;
 
             chatHistory.push({ role: 'user', parts: [{ text: userText }] });
 
             const payload = {
-                contents: chatHistory.slice(-10),
+                contents: chatHistory.slice(-20),
+                tools: [{ "google_search": {} }],
                 systemInstruction: {
                     parts: [{ text: systemPrompt }]
                 }
@@ -695,10 +709,19 @@ Nhiệm vụ của bạn:
                         throw new Error('API response not ok');
                     }
                     const result = await response.json();
-                    const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    const candidate = result?.candidates?.[0];
+                    const reply = candidate?.content?.parts?.[0]?.text;
                     if (reply) {
+                        let sources = [];
+                        const groundingAttributions = candidate?.groundingMetadata?.groundingAttributions;
+                        if (Array.isArray(groundingAttributions)) {
+                            sources = groundingAttributions
+                                .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+                                .filter(s => s.uri && s.title)
+                                .slice(0, 3);
+                        }
                         chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-                        return reply;
+                        return { text: reply, sources };
                     }
                 } catch (err) {
                     if (attempt < delays.length) {
@@ -709,7 +732,7 @@ Nhiệm vụ của bạn:
             }
             // Remove failed turn and use offline fallback
             chatHistory.pop();
-            return getOfflineFallbackReply(userText);
+            return { text: getOfflineFallbackReply(userText), sources: [] };
         }
 
         async function handleChatReply(text) {
@@ -725,15 +748,24 @@ Nhiệm vụ của bạn:
             box.innerHTML += `<div class="flex justify-end"><div class="bg-sky-700/90 text-white rounded-xl p-2.5 max-w-[85%] leading-relaxed">${escapeHtml(text)}</div></div>`;
 
             const loadingId = 'chat-loading-' + Date.now();
-            box.innerHTML += `<div id="${loadingId}" class="bg-slate-800/80 text-emerald-300 rounded-xl p-2.5 max-w-[75%] border border-emerald-500/20 italic">AI đang suy nghĩ...</div>`;
+            box.innerHTML += `<div id="${loadingId}" class="bg-slate-800/80 text-emerald-300 rounded-xl p-2.5 max-w-[75%] border border-emerald-500/20 italic">AI đang suy nghĩ & tra cứu...</div>`;
             box.scrollTop = box.scrollHeight;
 
-            const reply = await callGeminiChat(text);
+            const replyObj = await callGeminiChat(text);
+            const replyText = typeof replyObj === 'string' ? replyObj : replyObj.text;
+            const sources = (typeof replyObj === 'object' && Array.isArray(replyObj.sources)) ? replyObj.sources : [];
 
             const loadingEl = document.getElementById(loadingId);
             if (loadingEl) loadingEl.remove();
 
-            box.innerHTML += `<div class="bg-slate-800/90 text-slate-200 rounded-xl p-2.5 max-w-[92%] border border-emerald-500/20 leading-relaxed">${formatChatText(reply)}</div>`;
+            let sourcesHtml = '';
+            if (sources.length > 0) {
+                sourcesHtml = `<div class="mt-2 pt-1.5 border-t border-white/10 text-[10px] text-slate-400">Nguồn: ` +
+                    sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener" class="text-sky-300 hover:underline mr-2">${escapeHtml(s.title)}</a>`).join('') +
+                    `</div>`;
+            }
+
+            box.innerHTML += `<div class="bg-slate-800/90 text-slate-200 rounded-xl p-2.5 max-w-[92%] border border-emerald-500/20 leading-relaxed">${formatChatText(replyText)}${sourcesHtml}</div>`;
             box.scrollTop = box.scrollHeight;
 
             isChatLoading = false;
