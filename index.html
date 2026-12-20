@@ -1158,26 +1158,12 @@ YÊU CẦU BẮT BUỘC: Trả lời NGẮN GỌN (3–5 ý súc tích), ĐÚNG 
 Cấu trúc trả lời:
 1. Trả lời trực diện câu hỏi (mức phạt/quy tắc cụ thể).
 2. Căn cứ pháp lý (bám sát VBHN 55/VBHN-VPQH ngày 23/3/2026, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP).
-3. Lời khuyên an toàn ngắn gọn.
+3. Lời khuyên an toàn ngắn gọn.`;
 
-DỮ LIỆU PHÁP LÝ CHUẨN BẮT BUỘC TUÂN THỦ:
-- Không đội mũ bảo hiểm hoặc đội nhưng không cài quai đúng quy cách (xe máy, xe gắn máy, xe máy điện, xe đạp điện — áp dụng cho cả người lái và người ngồi sau): phạt 400.000đ – 600.000đ (Nghị định 168/2024/NĐ-CP).
-- Vượt đèn đỏ: xe máy phạt 4 – 6 triệu đồng và trừ điểm GPLX (NĐ 168/2024/NĐ-CP). Đèn vàng phải dừng trước vạch dừng; chỉ được đi tiếp nếu đã đi trên hoặc quá vạch dừng.
-- Chở quá số người quy định trên xe máy (chở 3 trở lên, trừ trường hợp chở người bệnh đi cấp cứu, áp giải tội phạm, trẻ em dưới 12 tuổi): phạt 400.000đ – 600.000đ (gây TNGT phạt nặng hơn).
-- Nồng độ cồn: mức 0 tuyệt đối đối với người điều khiển phương tiện (Khoản 2 Điều 9 VBHN 55/VBHN-VPQH).
-- Độ tuổi lái xe (Điều 59 VBHN 55/VBHN-VPQH): đủ 16 tuổi trở lên được lái xe gắn máy dưới 50cm³/xe máy điện; đủ 18 tuổi trở lên được lái xe mô tô trên 50cm³ khi có GPLX phù hợp.
-- Thiết bị âm thanh/điện thoại/ô dù (Điều 31 & 33 VBHN 55/VBHN-VPQH): cấm người lái xe đạp điện, xe máy dùng điện thoại, đeo tai nghe (trừ trợ thính) hoặc dùng ô (dù); người ngồi sau cũng bị cấm cầm ô (dù).
-- Điểm GPLX (Điều 58 VBHN 55/VBHN-VPQH): mỗi GPLX có 12 điểm/năm; không bị trừ điểm trong 12 tháng liên tục được tự động phục hồi đủ 12 điểm.
-- Giấy tờ điện tử (Điều 56 VBHN 55/VBHN-VPQH): được phép xuất trình GPLX và đăng ký xe qua tài khoản định danh điện tử VNeID.
-- Trẻ em trên ô tô (từ 01/7/2026): trẻ dưới 10 tuổi và cao dưới 1,35m không được ngồi cùng hàng ghế với người lái xe.
-- Che, dán, làm sai lệch biển số: nghiêm cấm, bị phạt nặng theo NĐ 168/2024 & NĐ 238/2026.
-- Thứ tự ưu tiên chấp hành (Điều 11 VBHN 55/VBHN-VPQH): 1. Hiệu lệnh người điều khiển giao thông (CSGT) → 2. Đèn tín hiệu → 3. Biển báo → 4. Vạch kẻ đường.
-- Xử lý sự cố: Nổ lốp (giữ chặt tay lái, giảm ga từ từ, không phanh gấp, tấp lề phải); Mất phanh (giảm ga, về số thấp hãm động cơ); Chết máy trên đường sắt (rời khỏi xe ngay); Gọi cấp cứu y tế 115, CSGT/Cảnh sát 113, Cứu hỏa 114.`;
-
-            // Ưu tiên gemini-3.8-flash (chính xác cao) và dự phòng nhanh gemini-3.5-flash-lite
+            // Ưu tiên gemini-3.8-flash có Google Search Grounding để tra cứu luật mới nhất, dự phòng nhanh gemini-3.5-flash-lite
             const attempts = [
-                { model: 'gemini-3.8-flash' },
-                { model: 'gemini-3.5-flash-lite' }
+                { model: 'gemini-3.8-flash', useSearch: true },
+                { model: 'gemini-3.5-flash-lite', useSearch: false }
             ];
 
             let lastError = 'Không thể kết nối tới Gemini API.';
@@ -1188,12 +1174,15 @@ DỮ LIỆU PHÁP LÝ CHUẨN BẮT BUỘC TUÂN THỦ:
                     systemInstruction: { parts: [{ text: systemPrompt }] },
                     generationConfig: {
                         temperature: 0.1,
-                        maxOutputTokens: 600
+                        maxOutputTokens: 650
                     }
                 };
+                if (att.useSearch) {
+                    payload.tools = [{ "google_search": {} }];
+                }
 
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 8000);
+                const timeoutId = setTimeout(() => controller.abort(), att.useSearch ? 12000 : 8000);
 
                 try {
                     const response = await fetch(apiUrl, {
@@ -1211,12 +1200,24 @@ DỮ LIỆU PHÁP LÝ CHUẨN BẮT BUỘC TUÂN THỦ:
                     const candidate = result?.candidates?.[0];
                     const reply = candidate?.content?.parts?.[0]?.text;
                     if (reply) {
+                        // Trích xuất nguồn tham khảo từ Google Search Grounding (nếu có)
+                        let sources = [];
+                        const gm = candidate?.groundingMetadata;
+                        if (gm?.groundingAttributions?.length) {
+                            sources = gm.groundingAttributions
+                                .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+                                .filter(s => s.uri && s.title);
+                        } else if (gm?.groundingChunks?.length) {
+                            sources = gm.groundingChunks
+                                .map(c => ({ uri: c.web?.uri, title: c.web?.title }))
+                                .filter(s => s.uri && s.title);
+                        }
                         chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-                        return { text: reply, sources: [], modelUsed: att.model };
+                        return { text: reply, sources: sources.slice(0, 5), modelUsed: att.useSearch ? `${att.model} + Search` : att.model };
                     }
                 } catch (e) {
                     clearTimeout(timeoutId);
-                    lastError = e?.name === 'AbortError' ? 'Hết thời gian chờ (quá 8 giây).' : (e?.message || 'Lỗi mạng khi gọi Gemini API.');
+                    lastError = e?.name === 'AbortError' ? 'Hết thời gian chờ.' : (e?.message || 'Lỗi mạng khi gọi Gemini API.');
                 }
             }
             return { error: lastError };
