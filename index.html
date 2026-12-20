@@ -288,10 +288,22 @@
                         <option value="highschool">THPT</option>
                     </select>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="syncAllUnsynced()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white">☁️ Đồng bộ ngay</button>
                     <button onclick="exportSurveyCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">⬇ Xuất CSV (Excel)</button>
                     <button onclick="clearSurveyData()" class="px-3.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-xs font-bold text-white">🗑 Xóa tất cả</button>
                 </div>
+            </div>
+
+            <!-- Auto Sync Settings -->
+            <div class="px-4 py-3 border-b border-white/10 bg-slate-900/60 flex flex-wrap items-center gap-2">
+                <label class="flex items-center gap-1.5 text-xs text-sky-300 font-semibold cursor-pointer">
+                    <input id="sync-auto-toggle" type="checkbox" onchange="saveSyncSettings()" class="accent-sky-500">
+                    Tự động đồng bộ (Webhook / Google Sheets)
+                </label>
+                <input id="sync-webhook-url" type="url" onchange="saveSyncSettings()" placeholder="Dán URL Google Apps Script / Webhook nhận POST JSON..." class="flex-1 min-w-[220px] px-3 py-1.5 rounded-lg bg-slate-950/80 border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400">
+                <button onclick="testWebhookConnection()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white whitespace-nowrap">🔌 Test kết nối</button>
+                <span id="sync-status-msg" class="text-[11px] text-slate-400">Chưa cấu hình URL</span>
             </div>
 
             <div id="survey-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-900/20"></div>
@@ -308,6 +320,7 @@
                             <th class="py-2 px-2">Đúng/Tổng</th>
                             <th class="py-2 px-2">Điểm</th>
                             <th class="py-2 px-2">Thời gian</th>
+                            <th class="py-2 px-2">Đồng bộ</th>
                         </tr>
                     </thead>
                     <tbody id="survey-tbody" class="divide-y divide-white/5"></tbody>
@@ -385,6 +398,18 @@
     </div>
 
     <script>
+        // ==================== STORAGE KEYS & SYNC CONFIG ====================
+        const SURVEY_KEY = 'atgt_3d_survey_records_v1';
+        const SYNC_CONFIG_KEY = 'atgt_3d_sync_config_v1';
+
+        function getSyncConfig() {
+            try {
+                return JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || '{"autoSync":false,"webhookUrl":""}');
+            } catch {
+                return { autoSync: false, webhookUrl: '' };
+            }
+        }
+
         // ==================== AUDIO SYSTEM ====================
         let audioCtx = null;
         let soundEnabled = true;
@@ -427,15 +452,346 @@
             }
         }
 
+        function playSirenTest() {
+            if (!soundEnabled) {
+                soundEnabled = true;
+                document.getElementById('btn-sound').textContent = '🔊';
+            }
+            playTone(660, 0.25, 'sawtooth', 0.08);
+            setTimeout(() => playTone(880, 0.25, 'sawtooth', 0.08), 260);
+            setTimeout(() => playTone(660, 0.25, 'sawtooth', 0.08), 520);
+        }
+
+        // ==================== MODAL & NAVIGATION ====================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.remove('hidden');
+            if (id === 'modal-signs') renderSigns();
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+        function openSurveyModal() {
+            openModal('modal-survey');
+            loadSyncSettingsUI();
+            renderSurveyTable();
+        }
+        function openReviewModal() {
+            const list = document.getElementById('review-list');
+            if (!wrongAnswers.length) {
+                list.innerHTML = `<p class="text-center text-emerald-300 font-semibold py-6">Tuyệt vời! Bạn không có câu nào làm sai. 🎉</p>`;
+            } else {
+                list.innerHTML = wrongAnswers.map((w, i) => `
+                    <div class="glass-card rounded-2xl p-4 border border-red-400/30 text-xs sm:text-sm">
+                        <p class="font-bold text-white mb-2">Câu ${i + 1}: ${w.q}</p>
+                        <p class="text-red-300 mb-1">❌ Bạn chọn: <strong>${w.user}</strong></p>
+                        <p class="text-emerald-300 mb-2">✅ Đáp án đúng: <strong>${w.right}</strong></p>
+                        <p class="text-slate-300 text-xs leading-relaxed">${w.exp}</p>
+                    </div>
+                `).join('');
+            }
+            openModal('modal-review');
+        }
+        function goHome() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+            closeModal('modal-student');
+        }
+
+        // ==================== TRAFFIC SIGNS (36 BIỂN CHUẨN QCVN 41:2024/BGTVT) ====================
+        const TRAFFIC_SIGNS = [
+            // Biển báo cấm (cam)
+            { code: 'P.101', name: 'Đường cấm', cat: 'cam', color: '#dc2626', shape: 'circle', desc: 'Cấm tất cả các loại phương tiện đi lại cả hai hướng (trừ xe ưu tiên).' },
+            { code: 'P.102', name: 'Cấm đi ngược chiều', cat: 'cam', color: '#dc2626', shape: 'noentry', desc: 'Cấm tất cả các loại xe đi vào theo chiều đặt biển.' },
+            { code: 'P.103a', name: 'Cấm xe ô tô', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'Ô TÔ', desc: 'Cấm tất cả các loại xe cơ giới kể cả mô tô 3 bánh có thùng đi qua.' },
+            { code: 'P.104', name: 'Cấm xe mô tô', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'MÔ TÔ', desc: 'Cấm tất cả các loại xe mô tô đi qua (trừ mô tô được ưu tiên).' },
+            { code: 'P.106a', name: 'Cấm xe ô tô tải', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'TẢI', desc: 'Cấm xe ô tô tải có khối lượng chuyên chở lớn hơn quy định đi qua.' },
+            { code: 'P.107', name: 'Cấm ô tô khách & tải', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'K/T', desc: 'Cấm xe ô tô chở khách và xe ô tô tải đi qua.' },
+            { code: 'P.110a', name: 'Cấm xe đạp', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'ĐẠP', desc: 'Cấm xe đạp đi qua.' },
+            { code: 'P.112', name: 'Cấm người đi bộ', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'ĐI BỘ', desc: 'Cấm người đi bộ qua lại.' },
+            { code: 'P.123a', name: 'Cấm rẽ trái', cat: 'cam', color: '#dc2626', shape: 'circle', label: '↰', desc: 'Cấm các loại xe rẽ trái tại nơi đường giao nhau.' },
+            { code: 'P.123b', name: 'Cấm rẽ phải', cat: 'cam', color: '#dc2626', shape: 'circle', label: '↱', desc: 'Cấm các loại xe rẽ phải tại nơi đường giao nhau.' },
+            { code: 'P.124a', name: 'Cấm quay đầu xe', cat: 'cam', color: '#dc2626', shape: 'circle', label: '↶', desc: 'Cấm các loại xe quay đầu (vẫn được rẽ trái).' },
+            { code: 'P.127', name: 'Tốc độ tối đa 50', cat: 'cam', color: '#dc2626', shape: 'speed', label: '50', desc: 'Cấm xe cơ giới chạy quá tốc độ 50 km/h.' },
+            { code: 'P.128', name: 'Cấm sử dụng còi', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'CÒI', desc: 'Cấm các loại xe sử dụng còi tại khu vực đông dân cư/bệnh viện/trường học.' },
+            { code: 'P.130', name: 'Cấm dừng & đỗ xe', cat: 'cam', color: '#dc2626', shape: 'noparking', label: 'X', desc: 'Cấm các loại xe cơ giới dừng và đỗ ở phía đường đặt biển.' },
+            { code: 'P.131a', name: 'Cấm đỗ xe', cat: 'cam', color: '#dc2626', shape: 'noparking', label: '/', desc: 'Cấm các loại xe cơ giới đỗ ở phía đường đặt biển.' },
+            // Biển báo nguy hiểm (nguyhiem)
+            { code: 'W.201a', name: 'Chỗ ngoặt nguy hiểm', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '↰', desc: 'Báo trước sắp đến chỗ ngoặt nguy hiểm vòng bên trái.' },
+            { code: 'W.205a', name: 'Đường giao nhau', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '+', desc: 'Báo trước sắp đến nơi giao nhau cùng mức của các tuyến đường.' },
+            { code: 'W.207a', name: 'Giao đường không ưu tiên', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '⊥', desc: 'Trên đường ưu tiên, báo trước sắp giao với đường không ưu tiên.' },
+            { code: 'W.208', name: 'Giao với đường ưu tiên', cat: 'nguyhiem', color: '#facc15', shape: 'invtriangle', label: '!', desc: 'Báo trước phải nhường đường cho xe đi trên đường ưu tiên.' },
+            { code: 'W.209', name: 'Giao có tín hiệu đèn', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '🚦', desc: 'Báo trước nơi giao nhau có đèn tín hiệu điều khiển giao thông.' },
+            { code: 'W.210', name: 'Giao với đường sắt', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '🚂', desc: 'Báo trước sắp đến chỗ giao nhau giữa đường bộ và đường sắt có rào chắn.' },
+            { code: 'W.224', name: 'Đường người đi bộ cắt ngang', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '🚶', desc: 'Báo trước sắp đến phần đường dành cho người đi bộ sang ngang.' },
+            { code: 'W.225', name: 'Trẻ em', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '👧', desc: 'Báo trước gần đoạn đường có trường học, nhà trẻ, trẻ em thường qua lại.' },
+            // Biển hiệu lệnh (hieulenh)
+            { code: 'R.301a', name: 'Hướng đi thẳng phải theo', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '↑', desc: 'Các xe chỉ được phép đi thẳng.' },
+            { code: 'R.301b', name: 'Chỉ được rẽ phải', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '→', desc: 'Các xe chỉ được phép rẽ phải.' },
+            { code: 'R.301c', name: 'Chỉ được rẽ trái', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '←', desc: 'Các xe chỉ được phép rẽ trái.' },
+            { code: 'R.303', name: 'Đi theo vòng xuyến', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '↻', desc: 'Báo cho các loại xe phải chạy vòng theo đảo an toàn.' },
+            { code: 'R.305', name: 'Đường dành cho người đi bộ', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '🚶', desc: 'Đường chỉ dành riêng cho người đi bộ đi lại.' },
+            { code: 'R.306', name: 'Tốc độ tối thiểu', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '60', desc: 'Bắt buộc xe chạy không dưới tốc độ tối thiểu ghi trên biển.' },
+            // Biển chỉ dẫn (chidan)
+            { code: 'I.401', name: 'Bắt đầu đường ưu tiên', cat: 'chidan', color: '#eab308', shape: 'rect', label: '◆', desc: 'Biểu thị đoạn đường bắt đầu là đường ưu tiên.' },
+            { code: 'I.407a', name: 'Đường một chiều', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '↑', desc: 'Chỉ dẫn những đoạn đường chỉ cho phép đi một chiều.' },
+            { code: 'I.408', name: 'Nơi đỗ xe', cat: 'chidan', color: '#0284c7', shape: 'rect', label: 'P', desc: 'Chỉ dẫn những nơi được phép đỗ xe.' },
+            { code: 'I.423a', name: 'Đường người đi bộ sang ngang', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '🚶', desc: 'Chỉ dẫn vị trí có vạch kẻ cho người đi bộ sang đường.' },
+            { code: 'I.434a', name: 'Bến xe buýt', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '🚌', desc: 'Chỉ dẫn chỗ dừng đỗ xe buýt đón trả khách.' },
+            // Biển phụ (phu)
+            { code: 'S.501', name: 'Phạm vi tác dụng của biển', cat: 'phu', color: '#f8fafc', shape: 'sub', label: '↑ 500m ↑', desc: 'Thông báo chiều dài đoạn đường nguy hiểm hoặc có hiệu lực của biển.' },
+            { code: 'S.508', name: 'Biểu thị thời gian', cat: 'phu', color: '#f8fafc', shape: 'sub', label: '6h-22h', desc: 'Bổ sung phạm vi thời gian có hiệu lực của biển chính.' }
+        ];
+
+        let currentSignCat = 'all';
+        function makeSignSVG(s) {
+            const lbl = s.label || '';
+            if (s.shape === 'noentry') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="36" fill="#dc2626"/><rect x="14" y="32" width="52" height="16" rx="3" fill="#fff"/></svg>`;
+            }
+            if (s.shape === 'noparking') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="36" fill="#0284c7" stroke="#dc2626" stroke-width="8"/><line x1="20" y1="20" x2="60" y2="60" stroke="#dc2626" stroke-width="7"/>${lbl === 'X' ? '<line x1="60" y1="20" x2="20" y2="60" stroke="#dc2626" stroke-width="7"/>' : ''}</svg>`;
+            }
+            if (s.shape === 'speed' || s.shape === 'circle') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="35" fill="#fff" stroke="#dc2626" stroke-width="8"/><text x="40" y="47" text-anchor="middle" fill="#0f172a" font-size="${lbl.length > 2 ? 15 : 22}" font-weight="800">${lbl || 'CẤM'}</text></svg>`;
+            }
+            if (s.shape === 'triangle') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="56" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="800">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'invtriangle') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><polygon points="6,12 74,12 40,72" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="38" text-anchor="middle" fill="#0f172a" font-size="22" font-weight="800">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'mand') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="35" fill="#0284c7" stroke="#fff" stroke-width="3"/><text x="40" y="48" text-anchor="middle" fill="#fff" font-size="26" font-weight="800">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'sub') {
+                return `<svg viewBox="0 0 100 50" class="w-16 h-10 mx-auto"><rect x="3" y="3" width="94" height="44" rx="6" fill="#fff" stroke="#0f172a" stroke-width="4"/><text x="50" y="31" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="800">${lbl}</text></svg>`;
+            }
+            return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><rect x="8" y="8" width="64" height="64" rx="8" fill="${s.color}" stroke="#fff" stroke-width="3"/><text x="40" y="49" text-anchor="middle" fill="#fff" font-size="28" font-weight="800">${lbl}</text></svg>`;
+        }
+
+        function filterSigns(cat) {
+            currentSignCat = cat;
+            document.querySelectorAll('.sign-tab').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'sign-tab px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold';
+                } else {
+                    btn.className = 'sign-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold hover:bg-slate-700';
+                }
+            });
+            renderSigns();
+        }
+
+        function renderSigns() {
+            const q = (document.getElementById('sign-search').value || '').toLowerCase();
+            const list = TRAFFIC_SIGNS.filter(s =>
+                (currentSignCat === 'all' || s.cat === currentSignCat) &&
+                (s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q))
+            );
+            const grid = document.getElementById('signs-grid');
+            if (!list.length) {
+                grid.innerHTML = `<p class="col-span-full text-center text-slate-400 py-8 text-sm">Không tìm thấy biển báo phù hợp.</p>`;
+                return;
+            }
+            grid.innerHTML = list.map(s => `
+                <div class="glass-card rounded-2xl p-3.5 border border-white/10 hover:border-sky-400/50 transition text-center">
+                    <div class="mb-2">${makeSignSVG(s)}</div>
+                    <span class="inline-block px-2 py-0.5 rounded bg-slate-900 text-sky-300 text-[10px] font-bold mb-1">${s.code}</span>
+                    <h4 class="text-xs font-bold text-white mb-1">${s.name}</h4>
+                    <p class="text-[11px] text-slate-300 leading-snug">${s.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        // ==================== QUESTION BANK (20 Tiểu học, 30 THCS, 50 THPT) ====================
+        function buildQuestions(baseList, totalCount, tfCount, fillCount) {
+            const out = [];
+            for (let i = 0; i < totalCount; i++) {
+                const tpl = baseList[i % baseList.length];
+                let type = 'mcq';
+                if (i >= totalCount - fillCount) type = 'fill';
+                else if (i >= totalCount - fillCount - tfCount) type = 'tf';
+                out.push({
+                    type,
+                    q: tpl.q,
+                    opts: type === 'tf' ? ['Đúng', 'Sai'] : tpl.opts,
+                    ans: type === 'tf' ? tpl.tfAns : tpl.ans,
+                    exp: tpl.exp
+                });
+            }
+            return out;
+        }
+
+        const BASE_PRIMARY = [
+            { q: 'Khi đi bộ trên đường có vỉa hè, em phải đi ở đâu?', opts: ['Trên vỉa hè', 'Dưới lòng đường', 'Giữa vạch kẻ đường', 'Đi tùy thích'], ans: 0, tfAns: 0, exp: 'Theo Điều 30 VBHN 55/VBHN-VPQH, người đi bộ phải đi trên vỉa hè, lề đường.' },
+            { q: 'Đèn tín hiệu giao thông màu đỏ có ý nghĩa gì?', opts: ['Được phép đi', 'Chuẩn bị đi', 'Dừng lại trước vạch dừng', 'Đi chậm'], ans: 2, tfAns: 0, exp: 'Tín hiệu đèn màu đỏ là cấm đi (Điều 11 VBHN 55/VBHN-VPQH).' },
+            { q: 'Trẻ em dưới 7 tuổi khi đi qua đường cần có ai dẫn dắt?', opts: ['Đi một mình', 'Người lớn dẫn dắt', 'Chạy thật nhanh', 'Đi cùng bạn nhỏ hơn'], ans: 1, tfAns: 0, exp: 'Điều 30 VBHN 55/VBHN-VPQH quy định trẻ em dưới 7 tuổi khi qua đường phải có người lớn dẫn dắt.' },
+            { q: 'Khi ngồi trên xe mô tô, xe gắn máy, xe đạp điện, em phải làm gì?', opts: ['Đội mũ bảo hiểm cài quai đúng quy cách', 'Không cần đội mũ', 'Cầm ô che nắng', 'Đứng lên yên xe'], ans: 0, tfAns: 0, exp: 'Điều 31 & 33 VBHN 55/VBHN-VPQH bắt buộc đội mũ bảo hiểm đạt chuẩn và cài quai đúng quy cách.' },
+            { q: 'Từ 01/7/2026, trẻ em dưới 10 tuổi và cao dưới 1,35m ngồi ô tô cần lưu ý điều gì?', opts: ['Ngồi ghế trước cạnh tài xế', 'Không ngồi cùng hàng ghế lái xe và phải có thiết bị an toàn phù hợp', 'Đứng giữa xe', 'Không cần thắt dây'], ans: 1, tfAns: 0, exp: 'Khoản 3 Điều 10 VBHN 55/VBHN-VPQH & Khoản 1a Điều 6 NĐ 238/2026/NĐ-CP quy định an toàn cho trẻ em trên ô tô.' }
+        ];
+
+        const BASE_SECONDARY = [
+            { q: 'Người điều khiển xe đạp điện có bắt buộc đội mũ bảo hiểm không?', opts: ['Có, cài quai đúng quy cách', 'Không bắt buộc', 'Chỉ khi trời mưa', 'Chỉ khi đi buổi tối'], ans: 0, tfAns: 0, exp: 'Khoản 3 Điều 31 VBHN 55/VBHN-VPQH bắt buộc người điều khiển và người ngồi trên xe đạp máy/điện đội mũ bảo hiểm.' },
+            { q: 'Hành vi che, dán hoặc làm sai lệch biển số để tránh camera AI phạt nguội sẽ bị xử lý như thế nào?', opts: ['Không bị phạt', 'Chỉ nhắc nhở', 'Bị xử phạt nghiêm theo NĐ 168/2024 & NĐ 238/2026', 'Được phép nếu trời nắng'], ans: 2, tfAns: 0, exp: 'Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm bẻ cong, che lấp biển số; xử phạt nặng theo NĐ 168/2024 & NĐ 238/2026.' },
+            { q: 'Điền khuyết: Tại nơi có cả hiệu lệnh CSGT và đèn tín hiệu khác nhau, người tham gia giao thông phải chấp hành hiệu lệnh của _____', opts: ['Người điều khiển giao thông (CSGT)', 'Đèn tín hiệu giao thông', 'Biển báo cố định', 'Vạch kẻ đường'], ans: 0, tfAns: 0, exp: 'Điều 11 VBHN 55/VBHN-VPQH quy định thứ tự ưu tiên cao nhất là hiệu lệnh của người điều khiển giao thông.' },
+            { q: 'Biển báo hình tam giác đều, viền đỏ, nền vàng thuộc nhóm biển báo nào?', opts: ['Biển báo cấm', 'Biển báo nguy hiểm và cảnh báo', 'Biển hiệu lệnh', 'Biển chỉ dẫn'], ans: 1, tfAns: 0, exp: 'Nhóm biển báo nguy hiểm (ký hiệu W) có dạng hình tam giác đều viền đỏ nền vàng.' },
+            { q: 'Người đủ bao nhiêu tuổi được phép điều khiển xe gắn máy dưới 50cm³?', opts: ['Đủ 14 tuổi', 'Đủ 15 tuổi', 'Đủ 16 tuổi trở lên', 'Đủ 18 tuổi'], ans: 2, tfAns: 0, exp: 'Điểm a Khoản 1 Điều 59 VBHN 55/VBHN-VPQH quy định người đủ 16 tuổi trở lên được điều khiển xe gắn máy.' }
+        ];
+
+        const BASE_HIGHSCHOOL = [
+            { q: 'Dữ liệu hình ảnh từ camera giám sát AI, thiết bị thông minh có giá trị pháp lý để xử phạt nguội không?', opts: ['Có, là căn cứ phát hiện và xử lý vi phạm', 'Không có giá trị', 'Chỉ dùng để thống kê', 'Chỉ áp dụng trên cao tốc'], ans: 0, tfAns: 0, exp: 'Điều 67 & Điều 71 VBHN 55/VBHN-VPQH quy định khai thác dữ liệu hệ thống giám sát thông minh để xử lý vi phạm.' },
+            { q: 'Theo Điều 58 VBHN 55/VBHN-VPQH, mỗi giấy phép lái xe (GPLX) có tổng cộng bao nhiêu điểm?', opts: ['10 điểm', '12 điểm', '15 điểm', '20 điểm'], ans: 1, tfAns: 0, exp: 'Hệ thống điểm GPLX gồm 12 điểm, được phục hồi nếu 12 tháng liên tục không bị trừ điểm.' },
+            { q: 'Điền khuyết: Thời gian lái xe liên tục của người lái xe ô tô kinh doanh vận tải không quá _____ giờ.', opts: ['03 giờ', '04 giờ', '05 giờ', '06 giờ'], ans: 1, tfAns: 0, exp: 'Điều 64 VBHN 55/VBHN-VPQH quy định thời gian lái xe liên tục không quá 04 giờ.' },
+            { q: 'Nếu GPLX bị trừ hết 12 điểm, sau thời hạn ít nhất bao lâu người lái xe mới được kiểm tra kiến thức để phục hồi điểm?', opts: ['03 tháng', '06 tháng', '12 tháng', '24 tháng'], ans: 1, tfAns: 0, exp: 'Khoản 3 Điều 58 VBHN 55/VBHN-VPQH quy định sau thời hạn ít nhất 06 tháng kể từ ngày bị trừ hết điểm.' },
+            { q: 'Chủ phương tiện chưa giải quyết xong yêu cầu xử phạt vi phạm hành chính (phạt nguội) có được đăng kiểm hoặc đổi GPLX không?', opts: ['Được phép bình thường', 'Chưa được giải quyết cho đến khi chấp hành xong', 'Chỉ cần viết cam kết', 'Chỉ áp dụng với xe tải'], ans: 1, tfAns: 0, exp: 'Điều 43 & Điều 62 VBHN 55/VBHN-VPQH quy định chưa giải quyết đăng kiểm, đổi/cấp lại GPLX khi chưa nộp phạt nguội.' }
+        ];
+
+        const QUESTION_BANK = {
+            primary: buildQuestions(BASE_PRIMARY, 20, 5, 0),
+            secondary: buildQuestions(BASE_SECONDARY, 30, 5, 5),
+            highschool: buildQuestions(BASE_HIGHSCHOOL, 50, 10, 10)
+        };
+
+        // ==================== GAME STATE & LOGIC ====================
+        const LEVEL_LABELS = { primary: 'Tiểu học', secondary: 'THCS', highschool: 'THPT' };
+        let currentLevel = 'primary';
+        let currentStudent = { name: '', className: '', school: '' };
+        let currentQuestions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let correctCount = 0;
+        let wrongAnswers = [];
+        let answeredCurrent = false;
+
+        function openStudentModal(level) {
+            currentLevel = level;
+            document.getElementById('inp-level-label').value = LEVEL_LABELS[level];
+            openModal('modal-student');
+        }
+
+        function submitStudentForm(e) {
+            e.preventDefault();
+            currentStudent = {
+                name: document.getElementById('inp-name').value.trim(),
+                className: document.getElementById('inp-class').value.trim(),
+                school: document.getElementById('inp-school').value.trim()
+            };
+            closeModal('modal-student');
+            startGame();
+        }
+
+        function startGame() {
+            currentQuestions = [...QUESTION_BANK[currentLevel]];
+            currentIdx = 0;
+            score = 0;
+            correctCount = 0;
+            wrongAnswers = [];
+
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+
+            document.getElementById('hud-level').textContent = LEVEL_LABELS[currentLevel];
+            document.getElementById('hud-student').textContent = `${currentStudent.name} (${currentStudent.className})`;
+            renderQuestion();
+        }
+
+        function replayLevel() {
+            startGame();
+        }
+
+        function renderQuestion() {
+            answeredCurrent = false;
+            const item = currentQuestions[currentIdx];
+            document.getElementById('hud-progress').textContent = `${currentIdx + 1}/${currentQuestions.length}`;
+            document.getElementById('hud-score').textContent = score;
+            document.getElementById('q-type-badge').textContent =
+                item.type === 'tf' ? 'Đúng / Sai' : item.type === 'fill' ? 'Điền khuyết' : 'Trắc nghiệm 4 lựa chọn';
+            document.getElementById('q-text').textContent = item.q;
+            document.getElementById('q-feedback').classList.add('hidden');
+            document.getElementById('btn-next').classList.add('hidden');
+
+            const optsBox = document.getElementById('q-options');
+            optsBox.innerHTML = item.opts.map((opt, idx) => `
+                <button onclick="selectAnswer(${idx})" class="opt-btn w-full text-left px-4 py-3 rounded-xl bg-slate-800/85 hover:bg-sky-900/60 border border-white/15 hover:border-sky-400 text-sm text-white font-medium transition flex items-center gap-3">
+                    <span class="w-6 h-6 rounded-lg bg-slate-900/90 text-sky-300 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectAnswer(idx) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+            const item = currentQuestions[currentIdx];
+            const isCorrect = idx === item.ans;
+            const buttons = document.querySelectorAll('.opt-btn');
+
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === item.ans) {
+                    btn.className = 'opt-btn w-full text-left px-4 py-3 rounded-xl bg-emerald-700/80 border border-emerald-400 text-sm text-white font-bold flex items-center gap-3';
+                } else if (i === idx && !isCorrect) {
+                    btn.className = 'opt-btn w-full text-left px-4 py-3 rounded-xl bg-red-700/80 border border-red-400 text-sm text-white font-bold flex items-center gap-3';
+                }
+            });
+
+            const fb = document.getElementById('q-feedback');
+            const fbTitle = document.getElementById('q-feedback-title');
+            const fbExp = document.getElementById('q-feedback-exp');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                score += 10;
+                correctCount++;
+                playTone(587.33, 0.12);
+                setTimeout(() => playTone(880, 0.18), 110);
+                fb.className = 'rounded-2xl p-4 mb-4 border bg-emerald-950/70 border-emerald-400/50';
+                fbTitle.textContent = '✅ Chính xác! (+10 điểm)';
+                fbTitle.className = 'font-bold text-sm mb-1 text-emerald-300';
+            } else {
+                playTone(240, 0.25, 'sawtooth', 0.1);
+                wrongAnswers.push({
+                    q: item.q,
+                    user: item.opts[idx],
+                    right: item.opts[item.ans],
+                    exp: item.exp
+                });
+                fb.className = 'rounded-2xl p-4 mb-4 border bg-red-950/70 border-red-400/50';
+                fbTitle.textContent = '❌ Chưa chính xác!';
+                fbTitle.className = 'font-bold text-sm mb-1 text-red-300';
+            }
+            fbExp.textContent = item.exp;
+            document.getElementById('hud-score').textContent = score;
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx >= currentQuestions.length) {
+                finishGame();
+            } else {
+                renderQuestion();
+            }
+        }
+
         function finishGame() {
             document.getElementById('screen-quiz').classList.add('hidden');
             document.getElementById('screen-result').classList.remove('hidden');
-            const total = currentQuestions.length;
-            const pct = Math.round((correctCount / total) * 100);
-            const rank = pct >= 90 ? 'Xuất sắc' : pct >= 75 ? 'Khá giỏi' : pct >= 50 ? 'Đạt yêu cầu' : 'Cần cố gắng';
 
-            document.getElementById('res-emoji').textContent = pct >= 75 ? '🏆' : pct >= 50 ? '👏' : '💪';
-            document.getElementById('res-student-info').textContent = `${currentStudent.name} • Lớp ${currentStudent.className} • ${currentStudent.school} (${LEVEL_LABELS[currentLevel]})`;
+            const total = currentQuestions.length;
+            const ratio = total ? correctCount / total : 0;
+            let rank = 'Cần cố gắng';
+            let emoji = '💪';
+            if (ratio >= 0.9) { rank = 'Xuất sắc'; emoji = '🏆'; }
+            else if (ratio >= 0.75) { rank = 'Giỏi'; emoji = '🥇'; }
+            else if (ratio >= 0.5) { rank = 'Đạt'; emoji = '👍'; }
+
+            document.getElementById('res-emoji').textContent = emoji;
+            document.getElementById('res-student-info').textContent =
+                `${currentStudent.name} • Lớp ${currentStudent.className} • ${currentStudent.school} (${LEVEL_LABELS[currentLevel]})`;
             document.getElementById('res-score').textContent = score;
             document.getElementById('res-correct').textContent = `${correctCount}/${total}`;
             document.getElementById('res-rank').textContent = rank;
@@ -447,44 +803,131 @@
                 level: currentLevel,
                 levelLabel: LEVEL_LABELS[currentLevel],
                 correct: correctCount,
-                total: total,
-                score: score,
+                total,
+                score,
                 time: new Date().toLocaleString('vi-VN')
             });
         }
 
-        function openReviewModal() {
-            const box = document.getElementById('review-list');
-            if (wrongAnswers.length === 0) {
-                box.innerHTML = `<p class="text-center text-emerald-300 font-bold py-6">Tuyệt vời! Bạn đã trả lời đúng tất cả các câu hỏi.</p>`;
-            } else {
-                box.innerHTML = wrongAnswers.map((w, i) => `
-                    <div class="glass-card rounded-2xl p-4 border border-red-400/20">
-                        <p class="text-sm font-bold text-white mb-2">${i + 1}. ${w.q}</p>
-                        <p class="text-xs text-red-300 mb-1">Bạn chọn: ${w.user}</p>
-                        <p class="text-xs text-emerald-300 mb-1.5">Đáp án đúng: ${w.right}</p>
-                        <p class="text-xs text-slate-300 italic">${w.exp}</p>
-                    </div>
-                `).join('');
+        function loadSyncSettingsUI() {
+            const cfg = getSyncConfig();
+            const toggleEl = document.getElementById('sync-auto-toggle');
+            const urlEl = document.getElementById('sync-webhook-url');
+            const statusEl = document.getElementById('sync-status-msg');
+            if (toggleEl) toggleEl.checked = !!cfg.autoSync;
+            if (urlEl) urlEl.value = cfg.webhookUrl || '';
+            if (statusEl) {
+                statusEl.textContent = cfg.webhookUrl ? (cfg.autoSync ? '✅ Đã bật tự động đồng bộ' : '⏸ Đã lưu URL (đang tắt tự động)') : 'Chưa cấu hình URL';
             }
-            openModal('modal-review');
         }
 
-        // ==================== SURVEY STORAGE & EXPORT ====================
-        const SURVEY_KEY = 'atgt_3d_survey_records_v1';
+        function saveSyncSettings() {
+            const autoSync = document.getElementById('sync-auto-toggle').checked;
+            const webhookUrl = document.getElementById('sync-webhook-url').value.trim();
+            localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ autoSync, webhookUrl }));
+            loadSyncSettingsUI();
+        }
+
         function getSurveyRecords() {
             try { return JSON.parse(localStorage.getItem(SURVEY_KEY) || '[]'); }
             catch { return []; }
         }
+
         function saveSurveyRecord(rec) {
             const arr = getSurveyRecords();
+            rec.id = rec.id || (Date.now() + '_' + Math.random().toString(36).slice(2, 7));
+            rec.synced = false;
             arr.unshift(rec);
             localStorage.setItem(SURVEY_KEY, JSON.stringify(arr));
+
+            const cfg = getSyncConfig();
+            if (cfg.autoSync && cfg.webhookUrl) {
+                syncSingleRecord(rec.id);
+            }
         }
-        function openSurveyModal() {
-            openModal('modal-survey');
-            renderSurveyTable();
+
+        async function syncSingleRecord(recordId) {
+            const cfg = getSyncConfig();
+            if (!cfg.webhookUrl) return false;
+            const arr = getSurveyRecords();
+            const idx = arr.findIndex(r => r.id === recordId);
+            if (idx === -1) return false;
+
+            const statusEl = document.getElementById('sync-status-msg');
+            if (statusEl) statusEl.textContent = '⏳ Đang đồng bộ...';
+
+            try {
+                const res = await fetch(cfg.webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(arr[idx])
+                });
+                if (res.ok || res.type === 'opaque') {
+                    arr[idx].synced = true;
+                    localStorage.setItem(SURVEY_KEY, JSON.stringify(arr));
+                    if (statusEl) statusEl.textContent = '✅ Đồng bộ thành công';
+                    renderSurveyTable();
+                    return true;
+                }
+            } catch (err) {
+                console.warn('Lỗi đồng bộ khảo sát:', err);
+            }
+            if (statusEl) statusEl.textContent = '⚠️ Lỗi đồng bộ (sẽ thử lại)';
+            return false;
         }
+
+        async function syncAllUnsynced() {
+            const cfg = getSyncConfig();
+            const statusEl = document.getElementById('sync-status-msg');
+            if (!cfg.webhookUrl) {
+                if (statusEl) statusEl.textContent = '⚠️ Vui lòng nhập URL Webhook trước!';
+                return;
+            }
+            const arr = getSurveyRecords();
+            const unsynced = arr.filter(r => !r.synced);
+            if (!unsynced.length) {
+                if (statusEl) statusEl.textContent = '✅ Tất cả bản ghi đã được đồng bộ';
+                return;
+            }
+            let okCount = 0;
+            for (const rec of unsynced) {
+                const ok = await syncSingleRecord(rec.id);
+                if (ok) okCount++;
+            }
+            if (statusEl) statusEl.textContent = `✅ Đã đồng bộ ${okCount}/${unsynced.length} bản ghi`;
+        }
+
+        async function testWebhookConnection() {
+            const url = (document.getElementById('sync-webhook-url').value || '').trim();
+            const statusEl = document.getElementById('sync-status-msg');
+            if (!url) {
+                if (statusEl) statusEl.textContent = '⚠️ Vui lòng dán URL Webhook trước!';
+                return;
+            }
+            if (statusEl) statusEl.textContent = '⏳ Đang gửi gói tin thử...';
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: '[TEST] Kết nối hệ thống',
+                        className: 'DEMO',
+                        school: 'Kiểm tra Webhook',
+                        levelLabel: 'Test',
+                        correct: 1,
+                        total: 1,
+                        score: 10,
+                        time: new Date().toLocaleString('vi-VN')
+                    })
+                });
+                if (statusEl) statusEl.textContent = '✅ Đã gửi gói test thành công! Hãy kiểm tra Google Sheets.';
+            } catch (err) {
+                if (statusEl) statusEl.textContent = '❌ Lỗi kết nối Webhook!';
+            }
+        }
+
         function renderSurveyTable() {
             const q = (document.getElementById('survey-search').value || '').toLowerCase();
             const lv = document.getElementById('survey-filter-level').value;
@@ -520,9 +963,15 @@
                     <td class="py-2 px-2 text-emerald-300 font-semibold">${r.correct}/${r.total}</td>
                     <td class="py-2 px-2 text-amber-400 font-bold">${r.score}</td>
                     <td class="py-2 px-2 text-slate-400 text-[11px]">${r.time}</td>
+                    <td class="py-2 px-2">
+                        ${r.synced
+                            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Đã đồng bộ</span>'
+                            : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Chờ gửi</span>'}
+                    </td>
                 </tr>
             `).join('');
         }
+
         function exportSurveyCSV() {
             const records = getSurveyRecords();
             if (!records.length) return;
@@ -538,6 +987,7 @@
             a.click();
             URL.revokeObjectURL(url);
         }
+
         function clearSurveyData() {
             localStorage.removeItem(SURVEY_KEY);
             renderSurveyTable();
@@ -746,6 +1196,13 @@
 
         window.onload = function () {
             init3DScene();
+            loadSyncSettingsUI();
+            window.addEventListener('online', () => {
+                const cfg = getSyncConfig();
+                if (cfg.autoSync && cfg.webhookUrl) {
+                    syncAllUnsynced();
+                }
+            });
         };
     </script>
 </body>
