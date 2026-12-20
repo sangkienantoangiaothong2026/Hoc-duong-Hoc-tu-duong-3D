@@ -1,1 +1,2177 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D: Mô Phỏng Pháp Luật & Kỹ Năng Giao Thông An Toàn</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+            margin: 0;
+            overflow: hidden;
+            background-color: #0f172a;
+            color: #f8fafc;
+        }
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
+            transition: all 0.2s ease;
+        }
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(2, 132, 199, 0.6);
+        }
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 4px 14px rgba(16, 185, 129, 0.4);
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="select-none">
+    <!-- 3D Canvas Background -->
+    <div id="canvas-container"></div>
 
+    <!-- Top Navigation Bar -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-panel border-b border-white/10 px-4 py-2.5 pointer-events-auto">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-red-600 flex items-center justify-center shadow-lg">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-tight">HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D</h1>
+                    <p class="text-[10px] sm:text-xs text-sky-300 font-medium">Mô Phỏng Pháp Luật & Kỹ Năng Giao Thông An Toàn</p>
+                </div>
+            </div>
+
+            <nav class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button onclick="openModal('modal-signs')" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-sky-700/80 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+                    <span>🛑</span> <span class="hidden sm:inline">Hệ thống Biển báo VN</span><span class="sm:hidden">Biển báo</span>
+                </button>
+                <button onclick="toggleChatbot()" class="px-3 py-1.5 rounded-lg bg-emerald-800/90 hover:bg-emerald-700/90 border border-emerald-400/30 text-xs font-semibold text-emerald-100 flex items-center gap-1.5 transition shadow-sm">
+                    <span>✨</span> <span class="hidden sm:inline">Chatbot AI Luật ATGT</span><span class="sm:hidden">AI ATGT</span>
+                </button>
+                <button onclick="openSurveyModal()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-amber-700/80 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+                    <span>📊</span> <span class="hidden sm:inline">Tổng hợp Khảo sát</span><span class="sm:hidden">Khảo sát</span>
+                </button>
+                <button onclick="openAdminAuth()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-indigo-700/80 border border-indigo-400/30 text-xs font-semibold text-indigo-200 flex items-center gap-1.5 transition" title="Quản trị ngân hàng câu hỏi">
+                    <span>🔐</span> <span class="hidden sm:inline">Admin</span>
+                </button>
+                <button id="btn-sound" onclick="toggleSound()" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-white/15 text-sm" title="Bật/Tắt âm thanh">
+                    🔊
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main UI Overlay -->
+    <main class="relative z-10 w-full h-screen flex flex-col items-center justify-center pt-16 px-4 pointer-events-none">
+
+        <!-- HOME SCREEN -->
+        <section id="screen-home" class="w-full max-w-4xl text-center pointer-events-auto">
+            <div class="glass-panel rounded-3xl p-6 sm:p-10 shadow-2xl border border-white/15">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-semibold mb-4">
+                    <span>⚖️</span> Cập nhật VBHN 55/VBHN-VPQH (23/3/2026) • NĐ 168/2024 & NĐ 238/2026
+                </div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-white mb-3 leading-tight">
+                    HỌC ĐƯỜNG - <span class="text-amber-400">HỌC TỪ ĐƯỜNG 3D</span>
+                </h2>
+                <div class="inline-block max-w-3xl mx-auto mb-8 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-amber-500/15 to-sky-500/15 border border-amber-400/35 shadow-lg shadow-amber-500/10">
+                    <p class="text-xs sm:text-base font-extrabold tracking-wider uppercase bg-gradient-to-r from-emerald-300 via-amber-300 to-sky-300 bg-clip-text text-transparent drop-shadow-sm">
+                        AN TOÀN TRÊN MỌI NẺO ĐƯỜNG – HẠNH PHÚC TRÊN MỌI HÀNH TRÌNH
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <!-- Tiểu học -->
+                    <button onclick="openStudentModal('primary')" class="group glass-card hover:bg-emerald-900/40 rounded-2xl p-5 text-left border border-emerald-400/30 hover:border-emerald-400 transition-all hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">🎒</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold">20 Câu hỏi</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-1 group-hover:text-emerald-300">Tiểu học</h3>
+                        <p class="text-xs text-slate-300">15 Trắc nghiệm 4 lựa chọn & 5 Đúng/Sai. Kỹ năng đi bộ, đội mũ bảo hiểm, đèn tín hiệu.</p>
+                    </button>
+
+                    <!-- THCS -->
+                    <button onclick="openStudentModal('secondary')" class="group glass-card hover:bg-sky-900/40 rounded-2xl p-5 text-left border border-sky-400/30 hover:border-sky-400 transition-all hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">🚲</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 text-xs font-bold">30 Câu hỏi</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-1 group-hover:text-sky-300">THCS</h3>
+                        <p class="text-xs text-slate-300">20 Trắc nghiệm, 5 Đúng/Sai & 5 Điền khuyết. Xe đạp điện, biển báo & camera AI.</p>
+                    </button>
+
+                    <!-- THPT -->
+                    <button onclick="openStudentModal('highschool')" class="group glass-card hover:bg-amber-900/40 rounded-2xl p-5 text-left border border-amber-400/30 hover:border-amber-400 transition-all hover:-translate-y-1">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-3xl">🛵</span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold">50 Câu hỏi</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-1 group-hover:text-amber-300">THPT</h3>
+                        <p class="text-xs text-slate-300">30 Trắc nghiệm, 10 Đúng/Sai & 10 Điền khuyết. Luật mới, phạt nguội AI & trừ điểm GPLX.</p>
+                    </button>
+                </div>
+
+                <div class="flex items-center justify-center">
+                    <button onclick="playSirenTest()" class="px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-xs font-semibold text-slate-200 flex items-center gap-2 transition">
+                        <span>🚨</span> Thử còi cảnh báo giao thông
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUIZ SCREEN -->
+        <section id="screen-quiz" class="hidden w-full max-w-3xl pointer-events-auto">
+            <div class="glass-panel rounded-3xl p-5 sm:p-7 shadow-2xl border border-white/15">
+                <!-- HUD -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-white/10">
+                    <div class="flex items-center gap-2">
+                        <span id="hud-level" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/30 text-sky-300 text-xs font-bold">Tiểu học</span>
+                        <span id="hud-student" class="text-xs text-slate-300 font-medium"></span>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs font-bold">
+                        <span class="text-amber-400">Câu: <span id="hud-progress">1/20</span></span>
+                        <span class="text-emerald-400">Điểm: <span id="hud-score">0</span></span>
+                        <button onclick="goHome()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-red-900/60 border border-white/10 text-slate-300">Thoát</button>
+                    </div>
+                </div>
+
+                <!-- Question Badge & Text -->
+                <div class="mb-5">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span id="q-type-badge" class="px-2.5 py-0.5 rounded-full bg-indigo-500/25 text-indigo-300 text-[11px] font-bold">Trắc nghiệm</span>
+                        <span id="q-category-badge" class="text-[11px] text-slate-400 font-medium">VBHN 55/VBHN-VPQH • NĐ 168 & NĐ 238/2026</span>
+                    </div>
+                    <h3 id="q-text" class="text-base sm:text-xl font-bold text-white leading-snug">Đang tải câu hỏi...</h3>
+                </div>
+
+                <!-- Options -->
+                <div id="q-options" class="grid grid-cols-1 gap-2.5 mb-5"></div>
+
+                <!-- Feedback & Explanation -->
+                <div id="q-feedback" class="hidden rounded-2xl p-4 mb-4 border">
+                    <p id="q-feedback-title" class="font-bold text-sm mb-1"></p>
+                    <p id="q-feedback-exp" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+                </div>
+
+                <!-- Action Button -->
+                <div class="flex justify-end">
+                    <button id="btn-next" onclick="nextQuestion()" class="hidden btn-primary px-6 py-2.5 rounded-xl text-sm font-bold text-white">
+                        Câu tiếp theo →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULT SCREEN -->
+        <section id="screen-result" class="hidden w-full max-w-2xl pointer-events-auto">
+            <div class="glass-panel rounded-3xl p-6 sm:p-8 shadow-2xl border border-white/15 text-center">
+                <div class="text-5xl mb-3" id="res-emoji">🏆</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-1">Hoàn thành thử thách!</h2>
+                <p id="res-student-info" class="text-sm text-sky-300 font-medium mb-6"></p>
+
+                <div class="grid grid-cols-3 gap-3 mb-6">
+                    <div class="glass-card rounded-2xl p-3">
+                        <p class="text-xs text-slate-400 mb-1">Điểm số</p>
+                        <p id="res-score" class="text-2xl font-extrabold text-amber-400">0</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3">
+                        <p class="text-xs text-slate-400 mb-1">Đúng / Tổng</p>
+                        <p id="res-correct" class="text-2xl font-extrabold text-emerald-400">0/0</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3">
+                        <p class="text-xs text-slate-400 mb-1">Xếp loại</p>
+                        <p id="res-rank" class="text-base sm:text-lg font-extrabold text-sky-300">Xuất sắc</p>
+                    </div>
+                </div>
+
+                <p class="text-xs text-slate-300 mb-6">Kết quả đã được tự động lưu vào <strong>Tổng hợp Khảo sát</strong> trên thiết bị này.</p>
+
+                <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button id="btn-certificate" onclick="openCertificateModal()" class="hidden px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 text-sm font-extrabold shadow-lg transition">
+                        🎓 Nhận Giấy chứng nhận
+                    </button>
+                    <button onclick="openReviewModal()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold transition">
+                        🔍 Xem lại câu làm sai
+                    </button>
+                    <button onclick="replayLevel()" class="btn-primary px-5 py-2.5 rounded-xl text-white text-sm font-bold">
+                        🔄 Làm lại
+                    </button>
+                    <button onclick="goHome()" class="px-4 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-sm font-bold transition">
+                        🏠 Về trang chủ
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: STUDENT INFO -->
+    <div id="modal-student" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="glass-panel rounded-3xl w-full max-w-md p-6 border border-white/15 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <span>📝</span> Thông tin học sinh
+                </h3>
+                <button onclick="closeModal('modal-student')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-slate-300 mb-4">Vui lòng nhập thông tin để ghi nhận và tổng hợp kết quả khảo sát giáo dục ATGT.</p>
+            <form onsubmit="submitStudentForm(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Họ và tên <span class="text-red-400">*</span></label>
+                    <input id="inp-name" type="text" required placeholder="Ví dụ: Nguyễn Văn An" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-sky-400">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Lớp <span class="text-red-400">*</span></label>
+                        <input id="inp-class" type="text" required placeholder="VD: 8A2" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-sky-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-200 mb-1">Cấp học</label>
+                        <input id="inp-level-label" type="text" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-800/70 border border-white/10 text-sm text-sky-300 font-semibold">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-200 mb-1">Trường học <span class="text-red-400">*</span></label>
+                    <input id="inp-school" type="text" required placeholder="Ví dụ: THCS Chu Văn An" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-sky-400">
+                </div>
+                <div class="flex justify-end gap-2 pt-3">
+                    <button type="button" onclick="closeModal('modal-student')" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white">Hủy</button>
+                    <button type="submit" class="btn-success px-5 py-2 rounded-xl text-xs font-bold text-white">Bắt đầu ngay →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: SURVEY RESULTS -->
+    <div id="modal-survey" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="glass-panel rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col border border-white/15 shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2"><span>📊</span> Tổng hợp Kết quả Khảo sát Học sinh</h3>
+                    <p class="text-xs text-slate-300">Dữ liệu được lưu trữ cục bộ (localStorage) và có thể xuất ra file Excel (CSV UTF-8).</p>
+                </div>
+                <button onclick="closeModal('modal-survey')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+            </div>
+
+            <div class="p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-slate-900/40">
+                <div class="flex flex-wrap items-center gap-2">
+                    <input id="survey-search" oninput="renderSurveyTable()" type="text" placeholder="Tìm tên, lớp, trường..." class="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400">
+                    <select id="survey-filter-level" onchange="renderSurveyTable()" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white focus:outline-none">
+                        <option value="all">Tất cả cấp học</option>
+                        <option value="primary">Tiểu học</option>
+                        <option value="secondary">THCS</option>
+                        <option value="highschool">THPT</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="syncAllUnsynced()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white">☁️ Đồng bộ ngay</button>
+                    <button onclick="exportSurveyCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">⬇ Xuất CSV (Excel)</button>
+                    <button onclick="clearSurveyData()" class="px-3.5 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-xs font-bold text-white">🗑 Xóa tất cả</button>
+                </div>
+            </div>
+
+            <!-- Auto Sync Settings -->
+            <div class="px-4 py-3 border-b border-white/10 bg-slate-900/60 flex flex-wrap items-center gap-2">
+                <label class="flex items-center gap-1.5 text-xs text-sky-300 font-semibold cursor-pointer">
+                    <input id="sync-auto-toggle" type="checkbox" onchange="saveSyncSettings()" class="accent-sky-500">
+                    Tự động đồng bộ (Webhook / Google Sheets)
+                </label>
+                <input id="sync-webhook-url" type="url" onchange="saveSyncSettings()" placeholder="Dán URL Google Apps Script / Webhook nhận POST JSON..." class="flex-1 min-w-[220px] px-3 py-1.5 rounded-lg bg-slate-950/80 border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400">
+                <button onclick="testWebhookConnection()" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-bold text-white whitespace-nowrap">🔌 Test kết nối</button>
+                <span id="sync-status-msg" class="text-[11px] text-slate-400">Chưa cấu hình URL</span>
+            </div>
+
+            <div id="survey-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 bg-slate-900/20"></div>
+
+            <div class="overflow-y-auto custom-scrollbar flex-1 p-4">
+                <table class="w-full text-left text-xs text-slate-200 border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/15 text-slate-400 uppercase">
+                            <th class="py-2 px-2">STT</th>
+                            <th class="py-2 px-2">Họ và tên</th>
+                            <th class="py-2 px-2">Lớp</th>
+                            <th class="py-2 px-2">Trường học</th>
+                            <th class="py-2 px-2">Cấp học</th>
+                            <th class="py-2 px-2">Đúng/Tổng</th>
+                            <th class="py-2 px-2">Điểm</th>
+                            <th class="py-2 px-2">Thời gian</th>
+                            <th class="py-2 px-2">Đồng bộ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="survey-tbody" class="divide-y divide-white/5"></tbody>
+                </table>
+                <p id="survey-empty" class="hidden text-center text-slate-400 text-sm py-8">Chưa có dữ liệu khảo sát nào.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: TRAFFIC SIGNS -->
+    <div id="modal-signs" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="glass-panel rounded-3xl w-full max-w-6xl max-h-[90vh] flex flex-col border border-white/15 shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-white/10 flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2"><span>🛑</span> Hệ thống Biển báo Giao thông Việt Nam</h3>
+                    <p class="text-xs text-slate-300">Thư viện 36 biển báo chuẩn QCVN 41:2024/BGTVT chia thành 5 nhóm</p>
+                </div>
+                <button onclick="closeModal('modal-signs')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+            </div>
+
+            <div class="p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-3 bg-slate-900/40">
+                <div class="flex flex-wrap gap-1.5" id="sign-tabs">
+                    <button onclick="filterSigns('all')" data-cat="all" class="sign-tab px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">Tất cả (36)</button>
+                    <button onclick="filterSigns('cam')" data-cat="cam" class="sign-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Biển báo cấm</button>
+                    <button onclick="filterSigns('nguyhiem')" data-cat="nguyhiem" class="sign-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Biển nguy hiểm</button>
+                    <button onclick="filterSigns('hieulenh')" data-cat="hieulenh" class="sign-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Biển hiệu lệnh</button>
+                    <button onclick="filterSigns('chidan')" data-cat="chidan" class="sign-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Biển chỉ dẫn</button>
+                    <button onclick="filterSigns('phu')" data-cat="phu" class="sign-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">Biển phụ</button>
+                </div>
+                <input id="sign-search" oninput="renderSigns()" type="text" placeholder="Tìm mã hoặc tên biển báo..." class="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-sky-400">
+            </div>
+
+            <div id="signs-grid" class="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 overflow-y-auto custom-scrollbar flex-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: REVIEW WRONG ANSWERS -->
+    <div id="modal-review" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="glass-panel rounded-3xl w-full max-w-3xl max-h-[85vh] flex flex-col border border-white/15 shadow-2xl overflow-hidden">
+            <div class="p-5 border-b border-white/10 flex items-center justify-between">
+                <h3 class="text-lg font-bold text-white">🔍 Xem lại các câu trả lời chưa đúng</h3>
+                <button onclick="closeModal('modal-review')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+            </div>
+            <div id="review-list" class="p-5 overflow-y-auto custom-scrollbar space-y-3 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: TRAFFIC SAFETY CERTIFICATE -->
+    <div id="modal-certificate" class="hidden fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="w-full max-w-2xl bg-gradient-to-br from-amber-50 via-white to-amber-50 text-slate-900 rounded-3xl p-6 sm:p-10 shadow-2xl border-8 border-double border-amber-600 relative overflow-hidden">
+            <button onclick="closeModal('modal-certificate')" class="print:hidden absolute top-4 right-5 text-slate-500 hover:text-red-600 text-2xl font-bold">&times;</button>
+            <div class="text-center border-2 border-amber-500/40 rounded-2xl p-5 sm:p-7">
+                <div class="text-4xl mb-2">🏅</div>
+                <p class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-red-700 mb-1">Chương trình Giáo dục Pháp luật Trật tự An toàn Giao thông</p>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-amber-800 uppercase tracking-wide mb-1">GIẤY CHỨNG NHẬN</h3>
+                <p class="text-xs sm:text-sm font-bold text-slate-600 uppercase mb-4">Hoàn thành Xuất sắc / Đạt Kiến thức An toàn Giao thông</p>
+
+                <p class="text-xs sm:text-sm text-slate-600 mb-1">Chứng nhận học sinh:</p>
+                <p id="cert-name" class="text-xl sm:text-3xl font-extrabold text-sky-900 mb-2">Nguyễn Văn An</p>
+                <p id="cert-meta" class="text-xs sm:text-sm font-semibold text-slate-700 mb-4">Lớp 8A2 • Trường THCS Chu Văn An • Cấp học: THCS</p>
+
+                <div class="inline-block px-4 py-2 rounded-xl bg-amber-100 border border-amber-400 text-xs sm:text-sm font-bold text-amber-900 mb-4">
+                    Kết quả: <span id="cert-score-text">28/30 câu đúng (93%)</span> — Đạt chuẩn cấp chứng nhận (≥ 83%)
+                </div>
+
+                <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed mb-5">
+                    Đã hoàn thành bài kiểm tra kiến thức pháp luật và kỹ năng tham gia giao thông an toàn trên phần mềm <strong>HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D</strong>.
+                </p>
+
+                <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-600 pt-2 border-t border-amber-300/60">
+                    <span id="cert-date">Ngày cấp: 20/12/2026</span>
+                    <span class="font-bold text-amber-800">Mã CN: <span id="cert-code">ATGT-2026</span></span>
+                </div>
+            </div>
+
+            <div class="print:hidden flex flex-wrap justify-center gap-3 mt-5">
+                <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold shadow">
+                    🖨 In / Lưu PDF Giấy chứng nhận
+                </button>
+                <button onclick="closeModal('modal-certificate')" class="px-5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold">
+                    Đóng
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADMIN LOGIN -->
+    <div id="modal-admin-login" class="hidden fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="glass-panel rounded-3xl w-full max-w-sm p-6 border border-indigo-400/30 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2"><span>🔐</span> Đăng nhập Admin</h3>
+                <button onclick="closeModal('modal-admin-login')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-slate-300 mb-4">Nhập mật khẩu quản trị để thêm, sửa, xóa câu hỏi và đáp án. (Mặc định: <strong class="text-amber-300">admin123</strong>)</p>
+            <form onsubmit="submitAdminLogin(event)" class="space-y-3">
+                <input id="admin-pass-input" type="password" required placeholder="Nhập mật khẩu Admin..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-indigo-400">
+                <p id="admin-login-err" class="hidden text-xs text-red-400 font-medium">Mật khẩu chưa chính xác!</p>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeModal('modal-admin-login')" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Đăng nhập</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: ADMIN QUESTION MANAGER -->
+    <div id="modal-admin" class="hidden fixed inset-0 z-[105] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="glass-panel rounded-3xl w-full max-w-6xl max-h-[92vh] flex flex-col border border-indigo-400/30 shadow-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h3 class="text-lg font-bold text-white flex items-center gap-2"><span>🛠️</span> Quản trị Câu hỏi & Đáp án (Admin)</h3>
+                    <p class="text-xs text-slate-300">Mọi thay đổi được lưu tự động trên trình duyệt và áp dụng ngay khi học sinh làm bài.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="openChangePasswordModal()" class="px-3 py-1.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/30 text-xs font-semibold text-white">🔑 Đổi mật khẩu</button>
+                    <button onclick="adminLogout()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-red-900/60 border border-white/10 text-xs font-semibold text-slate-200">Đăng xuất</button>
+                    <button onclick="closeModal('modal-admin')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
+                </div>
+            </div>
+
+            <div class="p-4 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-slate-900/50">
+                <div class="flex flex-wrap items-center gap-1.5" id="admin-level-tabs">
+                    <button onclick="switchAdminLevel('primary')" data-lv="primary" class="admin-lv-tab px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Tiểu học</button>
+                    <button onclick="switchAdminLevel('secondary')" data-lv="secondary" class="admin-lv-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">THCS</button>
+                    <button onclick="switchAdminLevel('highschool')" data-lv="highschool" class="admin-lv-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold">THPT</button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input id="admin-search" oninput="renderAdminList()" type="text" placeholder="Tìm nội dung câu hỏi..." class="px-3 py-1.5 rounded-lg bg-slate-900 border border-white/15 text-xs text-white focus:outline-none focus:border-indigo-400">
+                    <button onclick="openAdminEditForm(-1)" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">➕ Thêm câu hỏi</button>
+                    <button onclick="resetQuestionsToDefault()" class="px-3 py-1.5 rounded-lg bg-amber-600/80 hover:bg-amber-600 text-xs font-bold text-white">↺ Khôi phục gốc</button>
+                </div>
+            </div>
+
+            <!-- Inline Add/Edit Form -->
+            <div id="admin-edit-box" class="hidden p-4 border-b border-white/10 bg-slate-900/80">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 id="admin-form-title" class="text-sm font-bold text-amber-300">Chỉnh sửa câu hỏi</h4>
+                    <button onclick="closeAdminEditForm()" class="text-xs text-slate-400 hover:text-white">Đóng</button>
+                </div>
+                <form onsubmit="saveAdminQuestion(event)" class="space-y-2.5 text-xs">
+                    <input type="hidden" id="edit-q-index" value="-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <div>
+                            <label class="block text-slate-300 font-semibold mb-1">Loại câu hỏi</label>
+                            <select id="edit-q-type" onchange="handleAdminTypeChange()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-white">
+                                <option value="mcq">Trắc nghiệm 4 lựa chọn</option>
+                                <option value="tf">Đúng / Sai</option>
+                                <option value="fill">Điền khuyết (4 lựa chọn)</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-slate-300 font-semibold mb-1">Đáp án đúng</label>
+                            <select id="edit-q-ans" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-emerald-400/40 text-emerald-300 font-bold">
+                                <option value="0">Phương án A</option>
+                                <option value="1">Phương án B</option>
+                                <option value="2">Phương án C</option>
+                                <option value="3">Phương án D</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Nội dung câu hỏi <span class="text-red-400">*</span></label>
+                        <textarea id="edit-q-text" rows="2" required class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-white focus:outline-none focus:border-indigo-400"></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="edit-opts-wrap">
+                        <input id="edit-opt-0" type="text" required placeholder="Phương án A" class="px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-white">
+                        <input id="edit-opt-1" type="text" required placeholder="Phương án B" class="px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-white">
+                        <input id="edit-opt-2" type="text" placeholder="Phương án C" class="px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-white">
+                        <input id="edit-opt-3" type="text" placeholder="Phương án D" class="px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-slate-300 font-semibold mb-1">Giải thích pháp luật / kỹ năng an toàn</label>
+                        <textarea id="edit-q-exp" rows="2" placeholder="Nhập căn cứ pháp lý hoặc giải thích..." class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-white/15 text-white focus:outline-none focus:border-indigo-400"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button type="button" onclick="closeAdminEditForm()" class="px-4 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-bold">Hủy</button>
+                        <button type="submit" class="px-5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold">💾 Lưu câu hỏi</button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="admin-questions-list" class="p-4 overflow-y-auto custom-scrollbar space-y-2.5 flex-1"></div>
+
+            <!-- Change Password Bar -->
+            <div class="px-4 py-2.5 border-t border-white/10 bg-slate-900/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span class="text-slate-400" id="admin-status-msg">Tổng số câu hỏi đang lưu.</span>
+                <button onclick="openChangePasswordModal()" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-indigo-600 text-white font-semibold text-[11px]">🔑 Đổi mật khẩu Admin</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CHANGE ADMIN PASSWORD -->
+    <div id="modal-admin-changepass" class="hidden fixed inset-0 z-[115] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="glass-panel rounded-3xl w-full max-w-sm p-6 border border-indigo-400/30 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2"><span>🔑</span> Đổi mật khẩu Admin</h3>
+                <button onclick="closeModal('modal-admin-changepass')" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <p class="text-xs text-slate-300 mb-4">Nhập mật khẩu hiện tại và mật khẩu mới (ít nhất 4 ký tự) để cập nhật.</p>
+            <form onsubmit="submitChangeAdminPassword(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">Mật khẩu hiện tại</label>
+                    <input id="admin-old-pass" type="password" required placeholder="Nhập mật khẩu hiện tại..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-indigo-400">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">Mật khẩu mới</label>
+                    <input id="admin-new-pass" type="password" required placeholder="Ít nhất 4 ký tự..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-indigo-400">
+                </div>
+                <div>
+                    <label class="block text-slate-300 font-semibold mb-1">Xác nhận mật khẩu mới</label>
+                    <input id="admin-confirm-pass" type="password" required placeholder="Nhập lại mật khẩu mới..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/15 text-sm text-white focus:outline-none focus:border-indigo-400">
+                </div>
+                <p id="admin-changepass-msg" class="hidden text-xs font-medium"></p>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-admin-changepass')" class="px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white">Hủy</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-bold text-white">Cập nhật mật khẩu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- CHATBOT WIDGET (Toggled from Header) -->
+    <div id="chatbot-panel" class="hidden fixed top-16 right-4 z-40 w-[92vw] sm:w-96 max-h-[75vh] glass-panel rounded-2xl shadow-2xl border border-emerald-400/30 flex flex-col overflow-hidden">
+        <div class="p-3.5 bg-gradient-to-r from-emerald-700 to-teal-700 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🤖</span>
+                <div>
+                    <h4 class="text-sm font-bold text-white leading-tight">Chatbot AI Luật ATGT</h4>
+                    <p class="text-[10px] text-emerald-100">Hỏi đáp thông minh • VBHN 55 • NĐ 168 & NĐ 238</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button onclick="clearChatHistory()" class="text-[10px] px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-white font-medium" title="Làm mới cuộc trò chuyện">Làm mới</button>
+                <button onclick="toggleChatbot()" class="text-white/80 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+        </div>
+        <div id="chat-messages" class="p-3 space-y-2.5 overflow-y-auto custom-scrollbar flex-1 min-h-[240px] max-h-[360px] text-xs">
+            <div class="bg-slate-800/90 rounded-xl p-2.5 text-slate-200 border border-white/10">
+                Xin chào! Tôi là <strong>Chatbot AI về Luật ATGT</strong>. Em có thể hỏi bất kỳ câu hỏi hay tình huống giao thông nào (ví dụ: <em>"Học sinh 16 tuổi đi xe máy điện cần lưu ý gì?"</em>, <em>"Gặp đèn vàng khi qua ngã tư xử lý sao?"</em>, <em>"Phạt nguội camera AI hoạt động thế nào?"</em>...).
+            </div>
+        </div>
+        <div class="px-3 py-2 border-t border-white/10 flex flex-wrap gap-1.5 bg-slate-900/50">
+            <button onclick="askQuick('Các quy định pháp luật ATGT mới nhất hiện nay là gì?')" class="px-2 py-1 rounded-md bg-sky-900/80 hover:bg-sky-700 text-[10px] text-sky-200 border border-sky-400/40 font-semibold">✨ Luật mới nhất</button>
+            <button onclick="askQuick('Phạt nguội camera AI')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Phạt nguội AI</button>
+            <button onclick="askQuick('Nồng độ cồn mức 0')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Nồng độ cồn</button>
+            <button onclick="askQuick('Ghế an toàn trẻ em ô tô')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Ghế trẻ em</button>
+            <button onclick="askQuick('Học sinh đi xe điện không đội mũ phạt sao?')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Xe điện & mũ BH</button>
+        </div>
+        <form onsubmit="sendChat(event)" class="p-2.5 border-t border-white/10 flex gap-2 bg-slate-900/80">
+            <input id="chat-input" type="text" placeholder="Hỏi AI về luật, tình huống giao thông..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-800 border border-white/15 text-xs text-white focus:outline-none focus:border-emerald-400">
+            <button id="chat-send-btn" type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold">Gửi</button>
+        </form>
+    </div>
+
+    <script>
+        // ==================== STORAGE KEYS & CONFIG ====================
+        const SURVEY_KEY = 'atgt_3d_survey_records_v1';
+        const SYNC_CONFIG_KEY = 'atgt_3d_sync_config_v1';
+        const CUSTOM_QB_KEY = 'atgt_3d_custom_questions_v1';
+        const ADMIN_PASS_KEY = 'atgt_3d_admin_pass_v1';
+
+        function getSyncConfig() {
+            try {
+                const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+                return raw ? JSON.parse(raw) : { autoSync: false, webhookUrl: '' };
+            } catch {
+                return { autoSync: false, webhookUrl: '' };
+            }
+        }
+
+        // ==================== CHATBOT AI LOGIC (GEMINI API) ====================
+        let chatHistory = [];
+        let isChatLoading = false;
+
+        function toggleChatbot() {
+            document.getElementById('chatbot-panel').classList.toggle('hidden');
+        }
+
+        function clearChatHistory() {
+            chatHistory = [];
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = `
+                <div class="bg-slate-800/90 rounded-xl p-2.5 text-slate-200 border border-white/10">
+                    Cuộc trò chuyện đã được làm mới! Em hãy đặt câu hỏi hoặc tình huống về <strong>Luật Trật tự, an toàn giao thông đường bộ</strong> nhé.
+                </div>`;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function formatChatText(text) {
+            let html = escapeHtml(text);
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        function getOfflineFallbackReply(text) {
+            const q = text.toLowerCase();
+            if (q.includes('mũ') || q.includes('nón bảo hiểm') || q.includes('không đội mũ')) {
+                if (q.includes('phạt') || q.includes('tiền') || q.includes('bao nhiêu')) {
+                    return 'Theo **Nghị định 168/2024/NĐ-CP** (áp dụng từ 2025, cập nhật **NĐ 238/2026/NĐ-CP**):\n• **Người điều khiển hoặc người ngồi trên xe mô tô, xe gắn máy, xe đạp máy/điện** không đội mũ bảo hiểm hoặc đội nhưng không cài quai đúng quy cách bị phạt tiền từ **400.000đ đến 600.000đ**.\n• *(Trừ trường hợp chở người bệnh đi cấp cứu, trẻ em dưới 6 tuổi hoặc áp giải người vi phạm).*';
+                }
+                return 'Người điều khiển và người ngồi trên xe đạp điện, xe máy điện, xe gắn máy **bắt buộc đội mũ bảo hiểm có cài quai đúng quy cách**. Nếu vi phạm bị phạt tiền từ **400.000đ – 600.000đ** theo **NĐ 168/2024/NĐ-CP**.';
+            }
+            if (q.includes('phạt nguội') || q.includes('ai') || q.includes('camera') || q.includes('biển số')) {
+                return 'Theo **Điều 67 & 71 VBHN số 55/VBHN-VPQH**, dữ liệu từ camera AI và thiết bị thông minh là căn cứ pháp lý để xử phạt nguội và trừ điểm GPLX. Hành vi che/dán khẩu trang lên biển số để né phạt nguội bị phạt rất nặng (có thể từ **4.000.000đ – 6.000.000đ** đối với xe máy và trừ điểm GPLX theo **NĐ 168/2024 & NĐ 238/2026**).';
+            }
+            if (q.includes('cồn') || q.includes('rượu') || q.includes('bia')) {
+                return '**Điều 9 VBHN số 55/VBHN-VPQH** nghiêm cấm tuyệt đối điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn (mức 0). Xử phạt rất nặng (xe máy từ **2.000.000đ – 10.000.000đ**, trừ điểm hoặc tước GPLX tùy mức vi phạm) theo **NĐ 168/2024/NĐ-CP** và **NĐ 238/2026/NĐ-CP**.';
+            }
+            if (q.includes('vượt đèn đỏ') || q.includes('đèn đỏ')) {
+                return 'Hành vi **vượt đèn đỏ** đối với người điều khiển xe mô tô, xe gắn máy bị phạt tiền từ **4.000.000đ – 6.000.000đ** và **trừ 4 điểm GPLX** theo **Nghị định 168/2024/NĐ-CP** (nếu gây tai nạn sẽ bị phạt nặng hơn và trừ 10 điểm GPLX).';
+            }
+            if (q.includes('chở 3') || q.includes('chở ba') || q.includes('quá số người')) {
+                return 'Xe mô tô, xe gắn máy **chở 3 người** (trừ trường hợp chở người bệnh đi cấp cứu, trẻ dưới 12 tuổi, người già yếu/khuyết tật hoặc áp giải) bị phạt tiền từ **400.000đ – 600.000đ** (nếu chở 3 trở lên hoặc gây tai nạn mức phạt tăng cao hơn) theo **NĐ 168/2024/NĐ-CP**.';
+            }
+            if (q.includes('trẻ em') || q.includes('ghế') || q.includes('1,35') || q.includes('10 tuổi')) {
+                return 'Từ **01/7/2026**, **Khoản 3 Điều 10 VBHN số 55/VBHN-VPQH** quy định không cho trẻ em dưới 10 tuổi và cao dưới 1,35m ngồi cùng hàng ghế với người lái xe ô tô (trừ xe 1 hàng ghế) và phải dùng thiết bị an toàn phù hợp.';
+            }
+            if (q.includes('trừ điểm') || q.includes('gplx') || q.includes('điểm') || q.includes('vneid')) {
+                return 'Theo **Điều 58 VBHN số 55/VBHN-VPQH**, mỗi GPLX có **12 điểm** (12 tháng không vi phạm sẽ phục hồi đủ; trừ hết 12 điểm phải chờ ít nhất **06 tháng** để kiểm tra phục hồi). Ngoài ra, em có thể xuất trình GPLX và đăng ký xe qua ứng dụng **VNeID** (Điều 56).';
+            }
+            if (q.includes('xe điện') || q.includes('xe đạp điện') || q.includes('tuổi')) {
+                return 'Về độ tuổi (**Điều 59 VBHN 55/VBHN-VPQH**): đủ **16 tuổi** được đi xe gắn máy (<50cm³ hoặc điện ≤4kW); đủ **18 tuổi** mới được thi GPLX hạng A1 đi xe mô tô. Cả người lái và người ngồi trên xe đạp điện, xe máy điện đều phải đội mũ bảo hiểm cài quai đúng quy cách.';
+            }
+            if (q.includes('đèn vàng') || q.includes('vòng xuyến') || q.includes('nhường đường')) {
+                return '• **Đèn vàng:** Phải dừng trước vạch dừng, trừ khi đã đi trên vạch hoặc qua vạch dừng thì được đi tiếp (**Điều 11**).\n• **Nhường đường:** Tại ngã tư *có vòng xuyến* → nhường xe **bên trái**; *không có vòng xuyến* → nhường xe **bên phải** (**Điều 22**).';
+            }
+            if (q.includes('điện thoại') || q.includes('tai nghe') || q.includes('ô') || q.includes('dù')) {
+                return '**Điều 31 & 33 VBHN 55/VBHN-VPQH** nghiêm cấm vừa lái xe vừa dùng tay cầm điện thoại, đeo tai nghe nghe nhạc (trừ thiết bị trợ thính) hoặc dùng ô (dù) cho cả người lái lẫn người ngồi sau. Người lái xe máy dùng tay cầm điện thoại bị phạt từ **800.000đ – 1.000.000đ** và **trừ 4 điểm GPLX** theo **NĐ 168/2024/NĐ-CP**.';
+            }
+            if (q.includes('điểm mù') || q.includes('xe tải') || q.includes('xe buýt') || q.includes('sự cố') || q.includes('115')) {
+                return '• **Điểm mù xe lớn:** Tuyệt đối không đi sát đầu, đuôi và hai bên hông xe tải/xe buýt, nhất là khi xe đang bật xi-nhan rẽ phải.\n• **Tai nạn khẩn cấp:** Đặt cảnh báo an toàn từ xa và gọi ngay **115** (cấp cứu y tế), **113** (cảnh sát) hoặc **114** (cứu nạn).';
+            }
+            if (q.includes('lạng lách') || q.includes('đánh võng') || q.includes('bốc đầu')) {
+                return 'Hành vi lạng lách, đánh võng, buông cả hai tay hoặc đi xe bằng một bánh (bốc đầu) bị **nghiêm cấm tuyệt đối** (**Điều 9 & 33**), bị phạt tiền rất nặng (có thể từ **8.000.000đ – 10.000.000đ**, tịch thu phương tiện nếu tái phạm hoặc truy cứu hình sự nếu gây tai nạn).';
+            }
+            if (q.includes('ngược chiều')) {
+                return 'Hành vi **đi ngược chiều** của đường một chiều hoặc nơi có biển **"Cấm đi ngược chiều" (P.102)** bị phạt tiền từ **4.000.000đ – 6.000.000đ** và **trừ 2 điểm GPLX** đối với xe mô tô, xe gắn máy theo **Nghị định 168/2024/NĐ-CP** (cập nhật NĐ 238/2026/NĐ-CP).';
+            }
+            if (q.includes('giao xe') || q.includes('chưa đủ tuổi') || q.includes('trên 50')) {
+                return 'Theo **Khoản 7 Điều 9 & Điều 59 VBHN 55/VBHN-VPQH**:\n• Học sinh chưa đủ 16 tuổi không được lái xe gắn máy/xe máy điện; chưa đủ 18 tuổi không được lái xe mô tô trên 50cm³.\n• **Người giao xe** cho người không đủ điều kiện điều khiển cũng bị xử phạt rất nặng theo **Nghị định 168/2024/NĐ-CP**.';
+            }
+            if (q.includes('gương') || q.includes('độ pô') || q.includes('pô')) {
+                return 'Xe mô tô, xe gắn máy tham gia giao thông phải đảm bảo tiêu chuẩn an toàn kỹ thuật (**không tự ý tháo gương chiếu hậu trái, không độ pô gây tiếng ồn lớn**). Hành vi vi phạm sẽ bị xử phạt hành chính theo **Nghị định 168/2024/NĐ-CP**.';
+            }
+            if (q.includes('nổ lốp') || q.includes('mất phanh') || q.includes('đường sắt')) {
+                return '• **Nổ lốp:** Giữ chặt tay lái, giảm ga từ từ, tránh bóp phanh gấp và đưa xe sát lề phải.\n• **Mất phanh xuống dốc:** Bình tĩnh giảm ga, về số thấp (xe số) để hãm động cơ, tìm lề đất trống giảm tốc.\n• **Chết máy trên đường sắt:** Rời khỏi xe ngay lập tức để bảo toàn tính mạng khi sắp có tàu đến.';
+            }
+            return 'Hiện kết nối AI đang gián đoạn nên tôi phản hồi từ dữ liệu ngoại tuyến. Em có thể hỏi rõ hơn về: **mức phạt không đội mũ bảo hiểm, vượt đèn đỏ, chở 3, đi ngược chiều, độ tuổi lái xe/giao xe, đèn vàng, vòng xuyến, điểm mù, nồng độ cồn, phạt nguội AI, VNeID, 12 điểm GPLX, điện thoại/tai nghe/ô dù, tháo gương/độ pô, xử lý nổ lốp/mất phanh, hoặc gọi cấp cứu 115**.';
+        }
+
+        function askQuick(text) {
+            document.getElementById('chat-input').value = text;
+            handleChatReply(text);
+        }
+
+        function sendChat(e) {
+            e.preventDefault();
+            const inp = document.getElementById('chat-input');
+            const text = inp.value.trim();
+            if (!text || isChatLoading) return;
+            inp.value = '';
+            handleChatReply(text);
+        }
+
+        async function callGeminiChat(userText) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const currentDateStr = new Date().toLocaleDateString('vi-VN');
+            const systemPrompt = `Bạn là "Chatbot AI Luật ATGT" thông minh, chuyên cập nhật và tra cứu văn bản pháp luật mới nhất trong phần mềm giáo dục "HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D" dành cho học sinh Việt Nam (Tiểu học, THCS, THPT).
+Hôm nay là ngày ${currentDateStr}.
+Nhiệm vụ của bạn:
+- **CHỦ ĐỘNG TRA CỨU CẬP NHẬT MỚI NHẤT:** Sử dụng công cụ Google Search để kiểm tra, đối chiếu các văn bản quy phạm pháp luật mới nhất và đang có hiệu lực tại Việt Nam về trật tự, an toàn giao thông đường bộ (bao gồm VBHN số 55/VBHN-VPQH ngày 23/3/2026, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP, QCVN 41:2024/BGTVT và bất kỳ Nghị định/Thông tư sửa đổi, bổ sung mới nhất nào khác nếu có).
+- **TRÍCH DẪN RÕ RÀNG CĂN CỨ PHÁP LÝ:** Khi trả lời, luôn ghi rõ tên văn bản, số hiệu, điều/khoản (nếu có) và ngày/năm hiệu lực để học sinh, giáo viên yên tâm đối chiếu.
+- Khi người dùng hỏi về **mức phạt tiền** (ví dụ: không đội mũ bảo hiểm khi lái/ngồi trên xe máy, vượt đèn đỏ, chở 3, dùng điện thoại, che biển số, chưa đủ tuổi...), hãy trả lời rõ ràng:
+  (1) **Mức phạt tiền cụ thể** theo quy định mới nhất đang có hiệu lực,
+  (2) **Trừ điểm GPLX / hình thức phạt bổ sung** (nếu có),
+  (3) **Các trường hợp ngoại lệ** (nếu có) và **lời khuyên an toàn**.
+- Khi học sinh hỏi tình huống thực tế, hãy nêu rõ Đúng/Sai, cách xử lý an toàn và căn cứ điều luật ngắn gọn.
+- Trình bày súc tích, dễ hiểu (gạch đầu dòng và dùng **in đậm** cho điểm quan trọng), thân thiện, xưng "tôi" và gọi người dùng là "em" hoặc "bạn".`;
+            const payload = {
+                contents: chatHistory.slice(-20),
+                tools: [{ "google_search": {} }],
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        if (attempt < delays.length) {
+                            await new Promise(r => setTimeout(r, delays[attempt]));
+                            continue;
+                        }
+                        throw new Error('API response not ok');
+                    }
+                    const result = await response.json();
+                    const candidate = result?.candidates?.[0];
+                    const reply = candidate?.content?.parts?.[0]?.text;
+                    if (reply) {
+                        let sources = [];
+                        const groundingAttributions = candidate?.groundingMetadata?.groundingAttributions;
+                        if (Array.isArray(groundingAttributions)) {
+                            sources = groundingAttributions
+                                .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
+                                .filter(s => s.uri && s.title)
+                                .slice(0, 5);
+                        }
+                        chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+                        return { text: reply, sources };
+                    }
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                        continue;
+                    }
+                }
+            }
+            // Remove failed turn and use offline fallback
+            chatHistory.pop();
+            return { text: getOfflineFallbackReply(userText), sources: [] };
+        }
+
+        async function handleChatReply(text) {
+            if (isChatLoading) return;
+            isChatLoading = true;
+
+            const box = document.getElementById('chat-messages');
+            const sendBtn = document.getElementById('chat-send-btn');
+            const inp = document.getElementById('chat-input');
+            if (sendBtn) sendBtn.disabled = true;
+            if (inp) inp.disabled = true;
+
+            box.innerHTML += `<div class="flex justify-end"><div class="bg-sky-700/90 text-white rounded-xl p-2.5 max-w-[85%] leading-relaxed">${escapeHtml(text)}</div></div>`;
+
+            const loadingId = 'chat-loading-' + Date.now();
+            box.innerHTML += `<div id="${loadingId}" class="bg-slate-800/80 text-emerald-300 rounded-xl p-2.5 max-w-[75%] border border-emerald-500/20 italic">AI đang suy nghĩ & tra cứu...</div>`;
+            box.scrollTop = box.scrollHeight;
+
+            // Lưu tin nhắn của người dùng vào lịch sử hội thoại trước khi gọi Gemini API
+            chatHistory.push({ role: 'user', parts: [{ text }] });
+
+            const replyObj = await callGeminiChat(text);
+            const replyText = typeof replyObj === 'string' ? replyObj : replyObj.text;
+            const sources = (typeof replyObj === 'object' && Array.isArray(replyObj.sources)) ? replyObj.sources : [];
+
+            const loadingEl = document.getElementById(loadingId);
+            if (loadingEl) loadingEl.remove();
+
+            let sourcesHtml = '';
+            if (sources.length > 0) {
+                sourcesHtml = `<div class="mt-2 pt-1.5 border-t border-white/10 text-[10px] text-slate-400"><span class="text-emerald-300 font-semibold">📚 Nguồn văn bản & tra cứu mới nhất:</span><br>` +
+                    sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener" class="text-sky-300 hover:underline mr-2 inline-block">• ${escapeHtml(s.title)}</a>`).join('') +
+                    `</div>`;
+            }
+
+            box.innerHTML += `<div class="bg-slate-800/90 text-slate-200 rounded-xl p-2.5 max-w-[92%] border border-emerald-500/20 leading-relaxed">${formatChatText(replyText)}${sourcesHtml}</div>`;
+            box.scrollTop = box.scrollHeight;
+
+            isChatLoading = false;
+            if (sendBtn) sendBtn.disabled = false;
+            if (inp) {
+                inp.disabled = false;
+                inp.focus();
+            }
+        }
+
+        // ==================== AUDIO SYSTEM ====================
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function ensureAudio() {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+            } catch (err) {
+                console.warn('AudioContext không khả dụng:', err);
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        function playTone(freq, duration = 0.15, type = 'sine', vol = 0.15) {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                if (!audioCtx) return;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.value = freq;
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (err) {
+                console.warn('Lỗi phát âm thanh:', err);
+            }
+        }
+
+        function playSirenTest() {
+            if (!soundEnabled) {
+                soundEnabled = true;
+                document.getElementById('btn-sound').textContent = '🔊';
+            }
+            playTone(660, 0.25, 'sawtooth', 0.08);
+            setTimeout(() => playTone(880, 0.25, 'sawtooth', 0.08), 260);
+            setTimeout(() => playTone(660, 0.25, 'sawtooth', 0.08), 520);
+        }
+
+        // ==================== MODAL & NAVIGATION ====================
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            if (id === 'modal-signs') {
+                try { renderSigns(); } catch (err) { console.error('Lỗi hiển thị biển báo:', err); }
+            }
+        }
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+        function openSurveyModal() {
+            openModal('modal-survey');
+            try { loadSyncSettingsUI(); } catch (err) { console.warn('Lỗi tải cấu hình đồng bộ:', err); }
+            try { renderSurveyTable(); } catch (err) { console.error('Lỗi hiển thị bảng khảo sát:', err); }
+        }
+        function openReviewModal() {
+            const list = document.getElementById('review-list');
+            if (!wrongAnswers.length) {
+                list.innerHTML = `<p class="text-center text-emerald-300 font-semibold py-6">Tuyệt vời! Bạn không có câu nào làm sai. 🎉</p>`;
+            } else {
+                list.innerHTML = wrongAnswers.map((w, i) => `
+                    <div class="glass-card rounded-2xl p-4 border border-red-400/30 text-xs sm:text-sm">
+                        <p class="font-bold text-white mb-2">Câu ${i + 1}: ${w.q}</p>
+                        <p class="text-red-300 mb-1">❌ Bạn chọn: <strong>${w.user}</strong></p>
+                        <p class="text-emerald-300 mb-2">✅ Đáp án đúng: <strong>${w.right}</strong></p>
+                        <p class="text-slate-300 text-xs leading-relaxed">${w.exp}</p>
+                    </div>
+                `).join('');
+            }
+            openModal('modal-review');
+        }
+        function openCertificateModal() {
+            const total = currentQuestions.length || 1;
+            const pct = Math.round((correctCount / total) * 100);
+            if (pct < 83) return;
+            document.getElementById('cert-name').textContent = currentStudent.name || 'Học sinh';
+            document.getElementById('cert-meta').textContent =
+                `Lớp ${currentStudent.className || '---'} • ${currentStudent.school || '---'} • Cấp học: ${LEVEL_LABELS[currentLevel]}`;
+            document.getElementById('cert-score-text').textContent = `${correctCount}/${total} câu đúng (${pct}%)`;
+            document.getElementById('cert-date').textContent = `Ngày cấp: ${new Date().toLocaleDateString('vi-VN')}`;
+            document.getElementById('cert-code').textContent = `ATGT-${Date.now().toString().slice(-6)}`;
+            openModal('modal-certificate');
+        }
+        function goHome() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+            closeModal('modal-student');
+        }
+
+        // ==================== TRAFFIC SIGNS (36 BIỂN CHUẨN QCVN 41:2024/BGTVT) ====================
+        const TRAFFIC_SIGNS = [
+            // Biển báo cấm (cam)
+            { code: 'P.101', name: 'Đường cấm', cat: 'cam', color: '#dc2626', shape: 'circle', desc: 'Cấm tất cả các loại phương tiện đi lại cả hai hướng (trừ xe ưu tiên).' },
+            { code: 'P.102', name: 'Cấm đi ngược chiều', cat: 'cam', color: '#dc2626', shape: 'noentry', desc: 'Cấm tất cả các loại xe đi vào theo chiều đặt biển.' },
+            { code: 'P.103a', name: 'Cấm xe ô tô', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'Ô TÔ', desc: 'Cấm tất cả các loại xe cơ giới kể cả mô tô 3 bánh có thùng đi qua.' },
+            { code: 'P.104', name: 'Cấm xe mô tô', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'MÔ TÔ', desc: 'Cấm tất cả các loại xe mô tô đi qua (trừ mô tô được ưu tiên).' },
+            { code: 'P.106a', name: 'Cấm xe ô tô tải', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'TẢI', desc: 'Cấm xe ô tô tải có khối lượng chuyên chở lớn hơn quy định đi qua.' },
+            { code: 'P.107', name: 'Cấm ô tô khách & tải', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'K/T', desc: 'Cấm xe ô tô chở khách và xe ô tô tải đi qua.' },
+            { code: 'P.110a', name: 'Cấm xe đạp', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'ĐẠP', desc: 'Cấm xe đạp đi qua.' },
+            { code: 'P.112', name: 'Cấm người đi bộ', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'ĐI BỘ', desc: 'Cấm người đi bộ qua lại.' },
+            { code: 'P.123a', name: 'Cấm rẽ trái', cat: 'cam', color: '#dc2626', shape: 'circle', label: '↰', desc: 'Cấm các loại xe rẽ trái tại nơi đường giao nhau.' },
+            { code: 'P.123b', name: 'Cấm rẽ phải', cat: 'cam', color: '#dc2626', shape: 'circle', label: '↱', desc: 'Cấm các loại xe rẽ phải tại nơi đường giao nhau.' },
+            { code: 'P.124a', name: 'Cấm quay đầu xe', cat: 'cam', color: '#dc2626', shape: 'circle', label: '↶', desc: 'Cấm các loại xe quay đầu (vẫn được rẽ trái).' },
+            { code: 'P.127', name: 'Tốc độ tối đa 50', cat: 'cam', color: '#dc2626', shape: 'speed', label: '50', desc: 'Cấm xe cơ giới chạy quá tốc độ 50 km/h.' },
+            { code: 'P.128', name: 'Cấm sử dụng còi', cat: 'cam', color: '#dc2626', shape: 'circle', label: 'CÒI', desc: 'Cấm các loại xe sử dụng còi tại khu vực đông dân cư/bệnh viện/trường học.' },
+            { code: 'P.130', name: 'Cấm dừng & đỗ xe', cat: 'cam', color: '#dc2626', shape: 'noparking', label: 'X', desc: 'Cấm các loại xe cơ giới dừng và đỗ ở phía đường đặt biển.' },
+            { code: 'P.131a', name: 'Cấm đỗ xe', cat: 'cam', color: '#dc2626', shape: 'noparking', label: '/', desc: 'Cấm các loại xe cơ giới đỗ ở phía đường đặt biển.' },
+            // Biển báo nguy hiểm (nguyhiem)
+            { code: 'W.201a', name: 'Chỗ ngoặt nguy hiểm', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '↰', desc: 'Báo trước sắp đến chỗ ngoặt nguy hiểm vòng bên trái.' },
+            { code: 'W.205a', name: 'Đường giao nhau', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '+', desc: 'Báo trước sắp đến nơi giao nhau cùng mức của các tuyến đường.' },
+            { code: 'W.207a', name: 'Giao đường không ưu tiên', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '⊥', desc: 'Trên đường ưu tiên, báo trước sắp giao với đường không ưu tiên.' },
+            { code: 'W.208', name: 'Giao với đường ưu tiên', cat: 'nguyhiem', color: '#facc15', shape: 'invtriangle', label: '!', desc: 'Báo trước phải nhường đường cho xe đi trên đường ưu tiên.' },
+            { code: 'W.209', name: 'Giao có tín hiệu đèn', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '🚦', desc: 'Báo trước nơi giao nhau có đèn tín hiệu điều khiển giao thông.' },
+            { code: 'W.210', name: 'Giao với đường sắt', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '🚂', desc: 'Báo trước sắp đến chỗ giao nhau giữa đường bộ và đường sắt có rào chắn.' },
+            { code: 'W.224', name: 'Đường người đi bộ cắt ngang', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '🚶', desc: 'Báo trước sắp đến phần đường dành cho người đi bộ sang ngang.' },
+            { code: 'W.225', name: 'Trẻ em', cat: 'nguyhiem', color: '#facc15', shape: 'triangle', label: '👧', desc: 'Báo trước gần đoạn đường có trường học, nhà trẻ, trẻ em thường qua lại.' },
+            // Biển hiệu lệnh (hieulenh)
+            { code: 'R.301a', name: 'Hướng đi thẳng phải theo', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '↑', desc: 'Các xe chỉ được phép đi thẳng.' },
+            { code: 'R.301b', name: 'Chỉ được rẽ phải', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '→', desc: 'Các xe chỉ được phép rẽ phải.' },
+            { code: 'R.301c', name: 'Chỉ được rẽ trái', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '←', desc: 'Các xe chỉ được phép rẽ trái.' },
+            { code: 'R.303', name: 'Đi theo vòng xuyến', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '↻', desc: 'Báo cho các loại xe phải chạy vòng theo đảo an toàn.' },
+            { code: 'R.305', name: 'Đường dành cho người đi bộ', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '🚶', desc: 'Đường chỉ dành riêng cho người đi bộ đi lại.' },
+            { code: 'R.306', name: 'Tốc độ tối thiểu', cat: 'hieulenh', color: '#0284c7', shape: 'mand', label: '60', desc: 'Bắt buộc xe chạy không dưới tốc độ tối thiểu ghi trên biển.' },
+            // Biển chỉ dẫn (chidan)
+            { code: 'I.401', name: 'Bắt đầu đường ưu tiên', cat: 'chidan', color: '#eab308', shape: 'rect', label: '◆', desc: 'Biểu thị đoạn đường bắt đầu là đường ưu tiên.' },
+            { code: 'I.402', name: 'Hết đoạn đường ưu tiên', cat: 'chidan', color: '#eab308', shape: 'rect', label: '◇', desc: 'Biểu thị hết đoạn đường ưu tiên.' },
+            { code: 'I.407a', name: 'Đường một chiều', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '↑', desc: 'Chỉ dẫn những đoạn đường chỉ cho phép phương tiện đi một chiều.' },
+            { code: 'I.423a', name: 'Đường người đi bộ sang ngang', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '🚶', desc: 'Chỉ dẫn vị trí có vạch kẻ cho người đi bộ qua đường.' },
+            { code: 'I.427a', name: 'Cầu vượt qua đường cho người đi bộ', cat: 'chidan', color: '#0284c7', shape: 'rect', label: '🌉', desc: 'Chỉ dẫn vị trí có cầu vượt dành cho người đi bộ.' },
+            { code: 'I.408', name: 'Nơi đỗ xe', cat: 'chidan', color: '#0284c7', shape: 'rect', label: 'P', desc: 'Chỉ dẫn những nơi được phép đỗ xe.' },
+            // Biển phụ (phu)
+            { code: 'S.501', name: 'Phạm vi tác dụng của biển', cat: 'phu', color: '#ffffff', shape: 'sub', label: '500m', desc: 'Thông báo chiều dài đoạn đường nguy hiểm hoặc có hiệu lực.' },
+            { code: 'S.502', name: 'Khoảng cách đến đối tượng', cat: 'phu', color: '#ffffff', shape: 'sub', label: '200m', desc: 'Cho biết khoảng cách thực tế từ vị trí đặt biển đến đối tượng báo hiệu.' }
+        ];
+
+        let currentSignCat = 'all';
+
+        function filterSigns(cat) {
+            currentSignCat = cat;
+            document.querySelectorAll('.sign-tab').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'sign-tab px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold';
+                } else {
+                    btn.className = 'sign-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold';
+                }
+            });
+            renderSigns();
+        }
+
+        function makeSignSVG(s) {
+            const lbl = s.label || '';
+            if (s.shape === 'noentry') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><circle cx="40" cy="40" r="36" fill="#dc2626" stroke="#fff" stroke-width="2"/><rect x="14" y="33" width="52" height="14" rx="2" fill="#fff"/></svg>`;
+            }
+            if (s.shape === 'noparking') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><circle cx="40" cy="40" r="35" fill="#1d4ed8" stroke="#dc2626" stroke-width="7"/>${lbl === 'X'
+                    ? `<line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/><line x1="62" y1="18" x2="18" y2="62" stroke="#dc2626" stroke-width="7"/>`
+                    : `<line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/>`}</svg>`;
+            }
+            if (s.shape === 'speed') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><circle cx="40" cy="40" r="35" fill="#fff" stroke="#dc2626" stroke-width="7"/><text x="40" y="49" text-anchor="middle" font-size="26" font-weight="800" fill="#0f172a">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'circle') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><circle cx="40" cy="40" r="35" fill="#fff" stroke="#dc2626" stroke-width="7"/><line x1="18" y1="62" x2="62" y2="18" stroke="#dc2626" stroke-width="5"/><text x="40" y="46" text-anchor="middle" font-size="${lbl.length > 3 ? 11 : 18}" font-weight="800" fill="#0f172a">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'triangle') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="57" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'invtriangle') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><polygon points="6,12 74,12 40,72" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="38" text-anchor="middle" font-size="22" font-weight="800" fill="#0f172a">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'mand') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><circle cx="40" cy="40" r="35" fill="#0284c7" stroke="#fff" stroke-width="3"/><text x="40" y="48" text-anchor="middle" font-size="24" font-weight="800" fill="#fff">${lbl}</text></svg>`;
+            }
+            if (s.shape === 'sub') {
+                return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><rect x="6" y="20" width="68" height="40" rx="4" fill="#fff" stroke="#0f172a" stroke-width="3"/><text x="40" y="46" text-anchor="middle" font-size="16" font-weight="800" fill="#0f172a">${lbl}</text></svg>`;
+            }
+            return `<svg viewBox="0 0 80 80" class="w-14 h-14 shrink-0"><rect x="8" y="8" width="64" height="64" rx="8" fill="${s.color}" stroke="#fff" stroke-width="3"/><text x="40" y="49" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">${lbl}</text></svg>`;
+        }
+
+        function renderSigns() {
+            const grid = document.getElementById('signs-grid');
+            if (!grid) return;
+            const searchEl = document.getElementById('sign-search');
+            const q = ((searchEl && searchEl.value) || '').toLowerCase();
+            const list = TRAFFIC_SIGNS.filter(s =>
+                (currentSignCat === 'all' || s.cat === currentSignCat) &&
+                (s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q))
+            );
+            if (!list.length) {
+                grid.innerHTML = `<p class="col-span-full text-center text-slate-400 text-sm py-8">Không tìm thấy biển báo phù hợp.</p>`;
+                return;
+            }
+            grid.innerHTML = list.map(s => `
+                <div class="glass-card rounded-2xl p-3.5 border border-white/10 flex items-start gap-3 hover:border-sky-400/50 transition">
+                    ${makeSignSVG(s)}
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5 mb-0.5">
+                            <span class="px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 text-[10px] font-bold">${s.code}</span>
+                        </div>
+                        <h4 class="text-xs sm:text-sm font-bold text-white leading-snug mb-1">${s.name}</h4>
+                        <p class="text-[11px] text-slate-300 leading-relaxed">${s.desc}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== QUESTION BANK (100 CÂU HỎI SÁT THỰC TẾ, KHÔNG TRÙNG LẶP) ====================
+        const QUESTION_BANK = {
+            primary: [
+                // 15 câu Trắc nghiệm 4 lựa chọn (Tiểu học: Kỹ năng đi bộ, ngồi xe & tự bảo vệ an toàn)
+                { type: 'mcq', q: 'Khi đi bộ trên đường có vỉa hè, em phải đi ở đâu để an toàn?', opts: ['Trên vỉa hè', 'Dưới lòng đường', 'Giữa vạch kẻ đường', 'Đi tùy thích'], ans: 0, exp: 'Đi trên vỉa hè giúp em tránh xa xe cộ đang chạy dưới lòng đường (Điều 30 VBHN 55/VBHN-VPQH).' },
+                { type: 'mcq', q: 'Nếu đường KHÔNG có vỉa hè, em phải đi bộ ở phía nào?', opts: ['Đi giữa đường', 'Đi sát mép đường bên phải theo chiều đi', 'Đi sát mép đường bên trái', 'Đi dàn hàng ngang'], ans: 1, exp: 'Đi sát mép đường bên phải giúp em gọn gàng và an toàn hơn khi có xe đi qua.' },
+                { type: 'mcq', q: 'Đèn tín hiệu giao thông màu đỏ có ý nghĩa gì?', opts: ['Được phép đi', 'Chạy thật nhanh', 'Dừng lại trước vạch dừng', 'Đi chậm'], ans: 2, exp: 'Đèn đỏ là cấm đi, mọi người đều phải dừng lại trước vạch dừng để đảm bảo an toàn.' },
+                { type: 'mcq', q: 'Khi thấy đèn xanh dành cho người đi bộ bật sáng, em nên làm gì?', opts: ['Đứng yên trên vỉa hè', 'Quan sát nhanh hai bên rồi qua đường tại vạch kẻ', 'Chạy ngược lại', 'Đùa nghịch giữa đường'], ans: 1, exp: 'Dù đèn xanh, em vẫn cần quan sát nhanh xem xe đã dừng hẳn chưa rồi mới qua đường.' },
+                { type: 'mcq', q: 'Trẻ em dưới 7 tuổi khi đi qua đường cần có ai đi cùng?', opts: ['Đi một mình', 'Người lớn dẫn dắt', 'Đi cùng bạn nhỏ hơn', 'Chạy thật nhanh qua'], ans: 1, exp: 'Trẻ dưới 7 tuổi cần người lớn dắt tay khi qua đường để đảm bảo an toàn.' },
+                { type: 'mcq', q: 'Khi ngồi sau xe máy hoặc xe đạp điện của bố mẹ, em phải đội mũ bảo hiểm như thế nào?', opts: ['Chỉ đội cho có, không cần cài quai', 'Đội vừa đầu và cài quai chắc chắn', 'Đội ngược ra sau', 'Cầm mũ trên tay'], ans: 1, exp: 'Mũ bảo hiểm chỉ bảo vệ được đầu khi đội vừa vặn và cài quai đúng quy cách.' },
+                { type: 'mcq', q: 'Khi ngồi trên xe ô tô cùng gia đình, trẻ em dưới 10 tuổi và cao dưới 1,35m cần lưu ý điều gì?', opts: ['Ngồi ghế trước cạnh tài xế', 'Ngồi hàng ghế sau và dùng thiết bị an toàn phù hợp', 'Đứng lên ghế nhìn ra ngoài', 'Không cần thắt dây an toàn'], ans: 1, exp: 'Từ 01/7/2026, trẻ em dưới 10 tuổi và cao dưới 1,35m không được ngồi cùng hàng ghế với người lái xe.' },
+                { type: 'mcq', q: 'Khi muốn qua đường ở nơi KHÔNG có đèn tín hiệu và vạch kẻ, em nên làm gì?', opts: ['Chạy thẳng qua', 'Dừng lại quan sát hai phía, giơ tay xin đường và chỉ qua khi vắng xe', 'Vừa đi vừa nhìn điện thoại', 'Nhờ bạn đẩy qua'], ans: 1, exp: 'Quan sát kỹ hai bên và giơ tay xin đường giúp lái xe dễ nhìn thấy em để giảm tốc độ.' },
+                { type: 'mcq', q: 'Giờ tan học ở cổng trường rất đông, hành động nào sau đây là AN TOÀN?', opts: ['Đá bóng dưới lòng đường', 'Chạy ùa ra đường cùng bạn', 'Đứng gọn trên vỉa hè, chờ bố mẹ đón', 'Leo trèo lên dải phân cách'], ans: 2, exp: 'Đứng gọn trên vỉa hè giúp em không bị va chạm với xe cộ đang lưu thông.' },
+                { type: 'mcq', q: 'Khi đi xe buýt, em nên bước lên và xuống xe như thế nào?', opts: ['Chen lấn, xô đẩy', 'Chờ xe dừng hẳn mới lên/xuống theo thứ tự', 'Nhảy xuống khi xe đang chạy chậm', 'Bám vào cửa xe'], ans: 1, exp: 'Chờ xe dừng hẳn giúp em không bị trượt ngã hoặc kẹp cửa xe.' },
+                { type: 'mcq', q: 'Biển báo hình tam giác vàng, viền đỏ có hình hai bạn nhỏ (W.225) nhắc nhở điều gì?', opts: ['Cấm trẻ em đi vào', 'Gần trường học, có trẻ em thường qua lại', 'Sân chơi bóng đá', 'Bến xe buýt'], ans: 1, exp: 'Biển W.225 báo cho lái xe giảm tốc độ vì gần trường học có trẻ em qua đường.' },
+                { type: 'mcq', q: 'Trước khi mở cửa xe ô tô để bước xuống đường, em cần làm gì?', opts: ['Mở mạnh cửa ra ngay', 'Quan sát phía trước, phía sau xem có xe đi tới không', 'Nhảy thẳng ra ngoài', 'Không cần quan sát'], ans: 1, exp: 'Quan sát trước khi mở cửa giúp tránh va chạm với người đi xe máy, xe đạp phía sau.' },
+                { type: 'mcq', q: 'Khi thấy xe cứu hỏa hoặc xe cứu thương bật đèn, còi ưu tiên, em cần làm gì?', opts: ['Chạy ra giữa đường xem', 'Nhanh chóng đứng gọn vào lề đường nhường đường', 'Đứng trước đầu xe', 'Chụp ảnh'], ans: 1, exp: 'Nhường đường cho xe ưu tiên giúp các chú kịp thời cứu người và chữa cháy.' },
+                { type: 'mcq', q: 'Vì sao em KHÔNG nên đứng hoặc chơi gần ngay trước đầu, sau đuôi xe ô tô tải/xe buýt?', opts: ['Vì xe có nhiều bụi', 'Vì đó là "điểm mù", bác tài không nhìn thấy em', 'Vì xe chạy chậm', 'Vì không có bóng mát'], ans: 1, exp: 'Bác tài xe lớn không thể nhìn thấy người đứng sát đầu, đuôi hoặc ngay hông xe (điểm mù).' },
+                { type: 'mcq', q: 'Khi đến đường giao với đường sắt, thấy rào chắn đang hạ và chuông kêu, em phải làm gì?', opts: ['Chui qua rào chắn đi nhanh', 'Dừng lại trước vạch dừng, chờ tàu đi qua hết', 'Đứng sát đường ray', 'Cố gắng chạy qua'], ans: 1, exp: 'Tàu hỏa chạy rất nhanh và không thể phanh gấp, tuyệt đối không vượt qua rào chắn.' },
+                // 5 câu Đúng/Sai (Tiểu học)
+                { type: 'tf', q: 'Em được phép trèo qua dải phân cách để qua đường cho nhanh.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Trèo qua dải phân cách rất dễ bị ô tô, xe máy tông phải vì lái xe không kịp phanh.' },
+                { type: 'tf', q: 'Khi ngồi sau xe máy, em không được đứng lên yên xe hay quay ngược mặt lại.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Ngồi ngay ngắn, ôm chắc người lái giúp em không bị ngã khi xe phanh gấp.' },
+                { type: 'tf', q: 'Đi xe đạp dàn hàng ba, hàng bốn trên đường để nói chuyện với bạn là an toàn.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Đi dàn hàng ngang chắn hết đường của xe khác và rất dễ xảy ra va chạm.' },
+                { type: 'tf', q: 'Khi đi trên ô tô có dây đai an toàn, mọi người đều phải thắt dây đai.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Thắt dây đai an toàn giúp bảo vệ em không bị văng ra khi xe phanh gấp.' },
+                { type: 'tf', q: 'Nếu quả bóng lăn ra giữa đường, em nên chạy vội ra nhặt ngay.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Em phải dừng lại quan sát xe hoặc nhờ người lớn lấy giúp, không bao giờ chạy đột ngột ra đường.' }
+            ],
+            secondary: [
+                // 20 câu Trắc nghiệm 4 lựa chọn (THCS: Hành vi vi phạm phổ biến của học sinh cấp 2)
+                { type: 'mcq', q: 'Khi đi xe đạp điện đến trường, việc nào sau đây là BẮT BUỘC để đảm bảo an toàn?', opts: ['Đội mũ bảo hiểm cài quai đúng quy cách', 'Đeo tai nghe nghe nhạc', 'Đi dàn hàng đôi', 'Không cần đội mũ nếu nhà gần'], ans: 0, exp: 'Rất nhiều học sinh THCS quên hoặc ngại đội mũ bảo hiểm, nhưng luật bắt buộc đội mũ và cài quai khi đi xe đạp điện.' },
+                { type: 'mcq', q: 'Học sinh dưới 16 tuổi có được phép tự lái xe máy điện (công suất > 0,25kW) hoặc xe gắn máy dưới 50cm³ không?', opts: ['Được nếu đi gần', 'Không được phép', 'Được nếu có bố mẹ cho phép', 'Được nếu đội mũ bảo hiểm'], ans: 1, exp: 'Theo Điều 59 VBHN 55/VBHN-VPQH, phải đủ 16 tuổi trở lên mới được điều khiển xe gắn máy/xe máy điện.' },
+                { type: 'mcq', q: 'Hành vi nào sau đây là vi phạm phổ biến của học sinh khi đi xe đạp, xe đạp điện giờ tan học?', opts: ['Đi hàng một sát lề phải', 'Dàn hàng ba, hàng bốn cười đùa dưới lòng đường', 'Dắt xe qua vạch người đi bộ', 'Dừng trước vạch đèn đỏ'], ans: 1, exp: 'Đi dàn hàng ngang gây cản trở giao thông và rất dễ dẫn đến tai nạn dây chuyền.' },
+                { type: 'mcq', q: 'Theo quy định, người đi xe đạp hoặc xe đạp điện chỉ được chở tối đa mấy người phía sau?', opts: ['1 người (trừ thêm 1 trẻ dưới 7 tuổi)', '2 người cùng lớp', '3 người', 'Tùy sức của xe'], ans: 0, exp: 'Chở 3 trên xe đạp điện làm xe mất cân bằng, khó phanh và là hành vi vi phạm phổ biến.' },
+                { type: 'mcq', q: 'Hành vi vừa đạp xe/lái xe đạp điện vừa cầm điện thoại xem tin nhắn hoặc đeo tai nghe hai bên nguy hiểm vì sao?', opts: ['Làm hao pin điện thoại', 'Mất tập trung, không nghe thấy còi xe cảnh báo nguy hiểm', 'Không có hại gì', 'Chỉ bị thầy cô nhắc'], ans: 1, exp: 'Dùng điện thoại và đeo tai nghe làm em phản xạ chậm trước tình huống bất ngờ trên đường.' },
+                { type: 'mcq', q: 'Khi muốn rẽ trái hoặc rẽ phải bằng xe đạp (không có đèn xi-nhan), em phải làm gì?', opts: ['Rẽ thật nhanh qua đầu xe khác', 'Giảm tốc độ, quan sát và giơ tay báo hiệu hướng rẽ', 'Bấm còi thật to', 'Vừa rẽ vừa ngoái lại nói chuyện'], ans: 1, exp: 'Chuyển hướng đột ngột không báo hiệu là nguyên nhân hàng đầu gây tai nạn cho học sinh.' },
+                { type: 'mcq', q: 'Học sinh đi ngược chiều một đoạn ngắn để "tiện đường về nhà" là hành vi như thế nào?', opts: ['Bình thường vì đường gần', 'Vi phạm luật và rất dễ đâm trực diện xe đi đúng chiều', 'Được phép nếu đi sát lề', 'Chỉ cấm ô tô'], ans: 1, exp: 'Đi ngược chiều gây bất ngờ cho người đi đúng luật và có nguy cơ va chạm trực diện rất cao.' },
+                { type: 'mcq', q: 'Khi đi xe đạp điện vào buổi tối (từ 18h đến 06h sáng hôm sau), em phải làm gì?', opts: ['Bật đèn chiếu sáng phía trước và kiểm tra đèn hậu', 'Tắt đèn để đỡ tốn pin', 'Đi sát giữa đường', 'Không cần bật đèn nếu có đèn đường'], ans: 0, exp: 'Bật đèn giúp các phương tiện khác sớm nhận diện được em từ xa trong điều kiện thiếu sáng.' },
+                { type: 'mcq', q: 'Thấy một bạn khác bám tay vào yên xe mình hoặc kéo theo xe khác đang chạy, em nên xử lý thế nào?', opts: ['Cứ để bạn bám cho vui', 'Tăng tốc thật nhanh', 'Dừng lại nhắc nhở vì bám, kéo xe khác rất dễ ngã và bị cấm', 'Lạng lách trêu bạn'], ans: 2, exp: 'Bám, kéo hoặc đẩy xe khác đang chạy là hành vi bị nghiêm cấm (Điều 31 VBHN 55/VBHN-VPQH).' },
+                { type: 'mcq', q: 'Biển báo hình tròn đỏ, ở giữa có vạch ngang màu trắng (P.102) báo hiệu điều gì?', opts: ['Cấm đi ngược chiều', 'Đường ưu tiên', 'Cho phép rẽ trái', 'Đường dành cho xe đạp'], ans: 0, exp: 'Thấy biển P.102 tuyệt đối không được đi vào theo chiều đặt biển.' },
+                { type: 'mcq', q: 'Biển báo hình tam giác đều, viền đỏ, nền vàng (nhóm W) nhắc nhở điều gì?', opts: ['Đoạn đường cấm xe', 'Cảnh báo nguy hiểm phía trước, cần giảm tốc độ', 'Chỉ dẫn đường đi', 'Bắt buộc rẽ phải'], ans: 1, exp: 'Gặp biển cảnh báo nguy hiểm, em cần chủ động giảm tốc độ và chú ý quan sát.' },
+                { type: 'mcq', q: 'Tại ngã tư KHÔNG có đèn tín hiệu và vòng xuyến, em phải nhường đường cho xe đi đến từ hướng nào?', opts: ['Bên phải', 'Bên trái', 'Xe đi nhanh hơn', 'Không cần nhường'], ans: 0, exp: 'Quy tắc cơ bản: không có vòng xuyến thì nhường đường cho xe đến từ bên phải.' },
+                { type: 'mcq', q: 'Tại vòng xuyến (bùng binh), em phải nhường đường cho xe đi đến từ hướng nào?', opts: ['Bên trái', 'Bên phải', 'Phía sau', 'Xe màu đỏ'], ans: 0, exp: 'Có báo hiệu đi theo vòng xuyến thì nhường đường cho xe đang đi trong vòng xuyến đến từ bên trái.' },
+                { type: 'mcq', q: 'Khi thấy xe ô tô buýt hoặc xe tải lớn bật xi-nhan rẽ phải ở ngã tư, em đi xe đạp cần làm gì?', opts: ['Cố vượt lên bên phải sát hông xe tải', 'Chủ động dừng lại/đi chậm lại phía sau nhường xe lớn rẽ xong', 'Bấm chuông liên tục', 'Đi song song ngay cạnh bánh xe'], ans: 1, exp: 'Không bao giờ chen vào bên phải xe lớn đang rẽ vì em sẽ rơi vào điểm mù và rất dễ bị cuốn vào gầm xe.' },
+                { type: 'mcq', q: 'Hành vi che, dán khẩu trang lên biển số xe để tránh camera AI phạt nguội sẽ bị xử lý thế nào?', opts: ['Không bị phạt', 'Chỉ nhắc nhở', 'Bị xử phạt nghiêm theo NĐ 168/2024 & NĐ 238/2026', 'Được phép nếu trời nắng'], ans: 2, exp: 'Che lấp hoặc làm sai lệch biển số là hành vi bị nghiêm cấm và xử phạt nặng.' },
+                { type: 'mcq', q: 'Khi điều khiển xe đạp điện trên đường phố có trời mưa, em có được một tay cầm ô (dù), một tay lái xe không?', opts: ['Được phép', 'Không được phép vì mất an toàn và dễ bị gió thổi ngã', 'Được phép nếu đi chậm', 'Được phép trong ngõ'], ans: 1, exp: 'Trời mưa nên mặc áo mưa gọn gàng; cầm ô khi lái xe cực kỳ nguy hiểm và bị luật cấm.' },
+                { type: 'mcq', q: 'Em cần đi xe đạp ở làn nào trên đường có nhiều làn xe?', opts: ['Làn bên trái trong cùng', 'Làn giữa', 'Làn bên phải trong cùng dành cho xe thô sơ', 'Làn nào vắng thì đi'], ans: 2, exp: 'Xe đạp, xe đạp điện đi ở làn bên phải trong cùng để không cản trở ô tô, xe máy đi nhanh hơn.' },
+                { type: 'mcq', q: 'Thấy bạn mình lạng lách, đánh võng trên đường để quay clip đăng mạng xã hội, em nên làm gì?', opts: ['Cổ vũ và quay giúp bạn', 'Chạy theo cổ vũ', 'Khuyên can bạn dừng lại vì cực kỳ nguy hiểm cho bản thân và người khác', 'Không quan tâm'], ans: 2, exp: 'Lạng lách, đánh võng là hành vi bị nghiêm cấm, rất dễ gây tai nạn nghiêm trọng.' },
+                { type: 'mcq', q: 'Biển báo P.128 (hình cái còi bị gạch chéo đỏ) thường đặt ở bệnh viện, trường học có ý nghĩa gì?', opts: ['Cấm sử dụng còi xe', 'Bắt buộc bấm còi', 'Khu vực được bấm còi', 'Bán phụ tùng xe'], ans: 0, exp: 'Biển P.128 yêu cầu giữ yên tĩnh, không bấm còi gây ồn ào ảnh hưởng học tập và người bệnh.' },
+                { type: 'mcq', q: 'Ý nghĩa của biển báo P.128 (hình cái còi bị gạch chéo đỏ) là gì?', opts: ['Cấm bóp còi', 'Bắt buộc bấm còi', 'Cấm nghe nhạc', 'Khu vực bán còi'], ans: 0, exp: 'Biển P.128 cấm sử dụng còi tại khu vực cần yên tĩnh như bệnh viện, trường học, khu dân cư.' },
+                { type: 'mcq', q: 'Xe nào sau đây KHÔNG được phép đi vào đường cao tốc?', opts: ['Xe ô tô con', 'Xe khách', 'Xe đạp, xe đạp điện, xe gắn máy, người đi bộ', 'Xe tải'], ans: 2, exp: 'Khoản 3 Điều 25 VBHN 55/VBHN-VPQH cấm xe thô sơ, mô tô, xe gắn máy và người đi bộ đi vào đường cao tốc.' },
+                // 5 câu Đúng/Sai (THCS)
+                { type: 'tf', q: 'Học sinh THCS (dưới 16 tuổi) được phép tự điều khiển xe máy điện công suất lớn đi học.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Người chưa đủ 16 tuổi không được phép điều khiển xe gắn máy hoặc xe máy điện.' },
+                { type: 'tf', q: 'Người ngồi sau xe đạp điện bám, kéo hoặc đẩy xe khác đang chạy là hành vi bị nghiêm cấm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Điều 31 & 33 VBHN 55/VBHN-VPQH nghiêm cấm bám, kéo, đẩy phương tiện khác.' },
+                { type: 'tf', q: 'Khi thấy đèn vàng đang bật và em đã đi qua vạch dừng, em được phép đi tiếp.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Điểm b Khoản 4 Điều 11 VBHN 55/VBHN-VPQH cho phép đi tiếp nếu đã đi trên vạch hoặc qua vạch dừng.' },
+                { type: 'tf', q: 'Phụ huynh chở con đi xe đạp điện thì con không cần đội mũ bảo hiểm.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Cả người lái và người được chở trên xe đạp máy/điện đều bắt buộc đội mũ bảo hiểm.' },
+                // 5 câu Điền khuyết (THCS)
+                { type: 'fill', q: 'Điền khuyết: Tại nơi có cả hiệu lệnh CSGT và đèn tín hiệu khác nhau, người tham gia giao thông phải chấp hành hiệu lệnh của _____.', opts: ['Người điều khiển giao thông (CSGT)', 'Đèn tín hiệu giao thông', 'Biển báo cố định', 'Vạch kẻ đường'], ans: 0, exp: 'Điều 11 VBHN 55/VBHN-VPQH quy định thứ tự ưu tiên cao nhất là hiệu lệnh của người điều khiển giao thông.' },
+                { type: 'fill', q: 'Điền khuyết: Khi tại một vị trí vừa có biển báo cố định vừa có biển báo tạm thời trái ngược nhau, phải chấp hành _____.', opts: ['Biển báo tạm thời', 'Biển báo cố định', 'Cả hai biển', 'Không cần chấp hành'], ans: 0, exp: 'Khoản 12 Điều 11 VBHN 55/VBHN-VPQH quy định phải chấp hành hiệu lệnh của biển báo hiệu tạm thời.' },
+                { type: 'fill', q: 'Điền khuyết: Biển báo có dạng hình chữ nhật/vuông nền xanh, hướng dẫn đường đi được gọi là biển _____.', opts: ['Biển báo cấm', 'Biển nguy hiểm', 'Biển chỉ dẫn', 'Biển phụ'], ans: 2, exp: 'Biển chỉ dẫn (ký hiệu I) dùng để chỉ dẫn hướng đi và các điều cần biết.' },
+                { type: 'fill', q: 'Điền khuyết: Xe ưu tiên theo thứ tự cao nhất khi qua nơi giao nhau là _____.', opts: ['Xe cứu thương', 'Xe chữa cháy đi làm nhiệm vụ', 'Xe hộ đê', 'Đoàn xe tang'], ans: 1, exp: 'Khoản 2 Điều 27 VBHN 55/VBHN-VPQH xếp xe chữa cháy ở thứ tự ưu tiên cao nhất.' },
+                { type: 'fill', q: 'Điền khuyết: Người điều khiển xe đạp điện chỉ được đi theo hàng _____.', opts: ['Hàng một', 'Hàng hai', 'Hàng ba', 'Hàng bốn'], ans: 0, exp: 'Khoản 4 Điều 31 VBHN 55/VBHN-VPQH quy định xe thô sơ chỉ được đi hàng một.' },
+                // Bổ sung hành vi dùng thiết bị khi điều khiển / ngồi trên phương tiện (THCS)
+                { type: 'mcq', q: 'Học sinh THCS đeo tai nghe để nghe nhạc khi đang điều khiển xe đạp điện trên đường có đúng quy định không?', opts: ['Được phép nếu mở âm lượng nhỏ', 'Không được phép vì mất khả năng nghe cảnh báo giao thông', 'Chỉ cấm vào ban đêm', 'Được phép trên đường thẳng'], ans: 1, exp: 'Điều 31 VBHN 55/VBHN-VPQH nghiêm cấm người điều khiển xe đạp, xe đạp điện sử dụng thiết bị âm thanh (trừ thiết bị trợ thính).' },
+                { type: 'tf', q: 'Người ngồi sau xe đạp điện hoặc xe máy cầm ô (dù) che nắng cho người lái xe là hành vi bị cấm và rất nguy hiểm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Điều 31 & 33 VBHN 55/VBHN-VPQH cấm cả người lái và người ngồi sau sử dụng ô (dù) khi đang di chuyển.' }
+            ],
+            highschool: [
+                { type: 'fill', q: 'Điền khuyết: Người điều khiển xe đạp điện chỉ được đi theo hàng _____.', opts: ['Hàng một', 'Hàng hai', 'Hàng ba', 'Hàng bốn'], ans: 0, exp: 'Khoản 4 Điều 31 VBHN 55/VBHN-VPQH quy định xe thô sơ chỉ được đi hàng một.' }
+            ],
+            highschool: [
+                // 30 câu Trắc nghiệm 4 lựa chọn (THPT) - Thực tiễn, an toàn, lỗi phổ biến & xử lý sự cố
+                { type: 'mcq', q: 'Người đủ bao nhiêu tuổi trở lên được phép điều khiển xe gắn máy (dung tích dưới 50cm³ hoặc công suất điện đến 4kW)?', opts: ['Đủ 15 tuổi', 'Đủ 16 tuổi trở lên', 'Đủ 17 tuổi', 'Đủ 18 tuổi'], ans: 1, exp: 'Điểm a Khoản 1 Điều 59 VBHN 55/VBHN-VPQH quy định người đủ 16 tuổi trở lên được điều khiển xe gắn máy.' },
+                { type: 'mcq', q: 'Học sinh đủ 16 tuổi nhưng chưa đủ 18 tuổi tự ý điều khiển xe mô tô trên 50cm³ đi học sẽ bị xử lý như thế nào?', opts: ['Không bị xử lý', 'Chỉ nhắc nhở', 'Bị xử phạt hành chính và chủ xe giao xe cũng bị xử phạt nghiêm', 'Được phép nếu đi gần nhà'], ans: 2, exp: 'Điều 9 & Điều 59 VBHN 55/VBHN-VPQH cấm người chưa đủ tuổi lái mô tô trên 50cm³ và cấm giao xe cho người không đủ điều kiện.' },
+                { type: 'mcq', q: 'Hành vi phụ huynh hoặc bạn bè giao xe mô tô trên 50cm³ cho học sinh chưa đủ điều kiện điều khiển là:', opts: ['Bình thường nếu người đó biết chạy xe', 'Hành vi bị nghiêm cấm theo Khoản 7 Điều 9 VBHN 55/VBHN-VPQH', 'Chỉ cấm vào ban đêm', 'Chỉ cấm trên quốc lộ'], ans: 1, exp: 'Khoản 7 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm giao xe cơ giới cho người không đủ điều kiện điều khiển.' },
+                { type: 'mcq', q: 'Theo Điều 9 VBHN 55/VBHN-VPQH, mức nồng độ cồn cho phép đối với người điều khiển xe mô tô, xe gắn máy là:', opts: ['Không vượt quá 0,25 mg/lít khí thở', 'Không vượt quá 50 mg/100ml máu', 'Tuyệt đối không có nồng độ cồn (mức 0)', 'Tùy theo độ tuổi'], ans: 2, exp: 'Khoản 2 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn.' },
+                { type: 'mcq', q: 'Khi điều khiển xe gắn máy, xe mô tô, hành vi sử dụng tay cầm và sử dụng điện thoại hoặc đeo tai nghe (trừ thiết bị trợ thính) có được phép không?', opts: ['Được phép khi đi chậm', 'Bị nghiêm cấm vì làm mất tập trung, dễ gây tai nạn', 'Được phép khi nghe nhạc nhỏ', 'Chỉ cấm khi trời mưa'], ans: 1, exp: 'Điều 9 & Điều 33 VBHN 55/VBHN-VPQH nghiêm cấm dùng tay cầm điện thoại, thiết bị âm thanh khi đang lái xe.' },
+                { type: 'mcq', q: 'Khi đang lái xe gắn máy gặp trời nắng hoặc mưa, hành vi cầm ô (dù) hoặc để người ngồi sau che ô gây nguy hiểm gì?', opts: ['Cản trở tầm nhìn, mất cân bằng tay lái và dễ gây tai nạn', 'Hoàn toàn an toàn', 'Giúp đi nhanh hơn', 'Không có rủi ro'], ans: 0, exp: 'Điều 33 VBHN 55/VBHN-VPQH nghiêm cấm người lái xe và người ngồi sau sử dụng ô (dù) khi đang di chuyển.' },
+                { type: 'mcq', q: 'Lỗi nào sau đây của học sinh THPT thường bị camera AI tại các nút giao ghi hình và xử phạt nguội?', opts: ['Dừng đúng vạch đèn đỏ', 'Vượt đèn đỏ, không đội mũ bảo hiểm, chở 3 người, đi ngược chiều', 'Đi đúng làn đường bên phải', 'Bật xi-nhan trước khi rẽ'], ans: 1, exp: 'Điều 67 & 71 VBHN 55/VBHN-VPQH quy định dùng dữ liệu camera AI để phát hiện, xử phạt nguội các vi phạm.' },
+                { type: 'mcq', q: 'Hành vi dùng khẩu trang, băng dính che hoặc bẻ cong biển số để tránh camera AI phạt nguội sẽ:', opts: ['Không bị phạt', 'Chỉ nhắc nhở', 'Bị xử phạt rất nặng theo NĐ 168/2024 & NĐ 238/2026', 'Được phép khi trời nắng'], ans: 2, exp: 'Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm che lấp, làm sai lệch biển số phương tiện.' },
+                { type: 'mcq', q: 'Học sinh tự ý tháo gương chiếu hậu, độ pô gây tiếng ồn lớn hoặc thay đổi kết cấu xe máy có vi phạm pháp luật không?', opts: ['Không, vì là xe cá nhân', 'Có, bị nghiêm cấm và xử phạt theo quy định', 'Chỉ cấm trong giờ hành chính', 'Chỉ cấm ở nội thành'], ans: 1, exp: 'Xe cơ giới khi tham gia giao thông phải đảm bảo tiêu chuẩn an toàn kỹ thuật và không tự ý thay đổi kết cấu.' },
+                { type: 'mcq', q: 'Theo Điều 58 VBHN 55/VBHN-VPQH, mỗi giấy phép lái xe (GPLX) có tổng cộng bao nhiêu điểm?', opts: ['10 điểm', '12 điểm', '15 điểm', '20 điểm'], ans: 1, exp: 'Hệ thống điểm GPLX gồm 12 điểm, phục hồi đủ nếu 12 tháng liên tục không bị trừ điểm.' },
+                { type: 'mcq', q: 'Nếu GPLX bị trừ hết 12 điểm, sau ít nhất bao lâu người lái xe mới được kiểm tra kiến thức để phục hồi điểm?', opts: ['03 tháng', '06 tháng', '12 tháng', '24 tháng'], ans: 1, exp: 'Khoản 3 Điều 58 VBHN 55/VBHN-VPQH quy định sau thời hạn ít nhất 06 tháng kể từ ngày bị trừ hết điểm.' },
+                { type: 'mcq', q: 'Khi bị CSGT kiểm tra, học sinh đã tích hợp GPLX và đăng ký xe trên ứng dụng VNeID có được xuất trình để kiểm tra không?', opts: ['Không hợp lệ', 'Hợp lệ theo Khoản 3 Điều 56 VBHN 55/VBHN-VPQH', 'Chỉ hợp lệ ở Hà Nội', 'Chỉ áp dụng cho ô tô'], ans: 1, exp: 'Khoản 3 Điều 56 VBHN 55/VBHN-VPQH cho phép xuất trình, kiểm tra giấy tờ qua tài khoản định danh điện tử.' },
+                { type: 'mcq', q: 'Vị trí nào sau đây là "điểm mù" nguy hiểm nhất của xe tải, xe buýt, xe container mà học sinh tuyệt đối KHÔNG nên đi sát vào?', opts: ['Cách xa phía sau xe 30m', 'Sát hai bên hông, ngay trước đầu xe và ngay sát đuôi xe', 'Đi trên vỉa hè rộng', 'Chờ ở sau vạch dừng xa'], ans: 1, exp: 'Tài xế xe lớn không thể quan sát thấy xe máy/xe đạp đi sát đầu, đuôi hoặc hông xe qua gương chiếu hậu.' },
+                { type: 'mcq', q: 'Khi thấy xe tải lớn hoặc xe buýt bật xi-nhan chuẩn bị rẽ phải tại ngã tư, em đang đi xe máy bên phải xe đó cần làm gì?', opts: ['Tăng ga vượt lên trước đầu xe', 'Giảm tốc độ, giữ khoảng cách và nhường cho xe lớn rẽ xong', 'Đi song song sát hông xe', 'Bóp còi liên tục'], ans: 1, exp: 'Xe lớn khi rẽ có góc quét rộng, nếu cố vượt sẽ rơi vào điểm mù và bị cuốn vào gầm xe.' },
+                { type: 'mcq', q: 'Khi trời mưa lớn, đường trơn trượt và tầm nhìn hạn chế, kỹ năng lái xe an toàn nhất là gì?', opts: ['Chạy nhanh để về sớm', 'Giảm tốc độ, tăng khoảng cách với xe trước, bật đèn chiếu gần và phanh đều hai phanh', 'Bóp cứng phanh trước đột ngột', 'Đi vào vùng nước ngập sâu'], ans: 1, exp: 'Đi chậm, bật đèn chiếu gần và phanh nhẹ giúp lốp xe bám đường và tránh trượt ngã.' },
+                { type: 'mcq', q: 'Khi gặp đoạn đường bị ngập nước sâu không rõ độ sâu và chướng ngại vật, em nên xử lý thế nào?', opts: ['Lao nhanh qua cho khỏi tắt máy', 'Dừng lại quan sát, tìm đường vòng an toàn hoặc dắt xe khi nước ngập quá pô/bánh', 'Bám theo xe tải lớn lao vào sóng nước', 'Đi sát mép cống hở'], ans: 1, exp: 'Nước ngập sâu có thể ẩn hố ga mất nắp, gây chết máy hoặc ngã xe nguy hiểm.' },
+                { type: 'mcq', q: 'Khi đang đi xe máy mà gặp sự cố NỔ LỐP đột ngột, em nên xử lý thế nào để giữ an toàn?', opts: ['Bóp mạnh phanh trước ngay lập tức', 'Giữ chặt tay lái, bình tĩnh giảm ga từ từ, tránh phanh gấp và đưa xe sát lề phải', 'Nhảy khỏi xe ngay', 'Đánh lái mạnh sang trái'], ans: 1, exp: 'Bóp phanh gấp khi nổ lốp sẽ làm xe mất lái và văng ngã; cần giữ thẳng lái và giảm tốc từ từ.' },
+                { type: 'mcq', q: 'Khi xe máy đang xuống dốc mà có dấu hiệu MẤT PHANH (tay phanh hụt hoặc không ăn), em cần làm gì?', opts: ['Tắt khóa điện ngay và buông tay lái', 'Giữ bình tĩnh, giảm ga hết cỡ, về số thấp (xe số) để hãm bằng động cơ và tìm chỗ đất trống/lề đường giảm tốc', 'Tăng ga vượt dốc', 'Nhảy khỏi xe khi đang chạy nhanh'], ans: 1, exp: 'Về số thấp giúp động cơ hãm tốc độ tự nhiên an toàn hơn so với việc nhảy khỏi xe.' },
+                { type: 'mcq', q: 'Nếu xe máy hoặc xe đạp điện bị chết máy ngay trên đường ray tàu hỏa khi sắp có tàu đến, việc đầu tiên em phải làm là:', opts: ['Cố gắng sửa xe tại chỗ', 'Đề máy liên tục đến khi nổ', 'Nhanh chóng rời khỏi xe và chạy ra xa đường ray để bảo toàn tính mạng', 'Đứng trước đầu tàu vẫy tay'], ans: 2, exp: 'Tính mạng là trên hết; tàu hỏa không thể dừng ngay lập tức nên phải rời khỏi khu vực nguy hiểm ngay.' },
+                { type: 'mcq', q: 'Khi chứng kiến một vụ tai nạn giao thông có người bị thương nặng, em cần làm gì trước tiên?', opts: ['Quay video đăng mạng xã hội', 'Tự ý bế xốc nạn nhân lên xe máy chở đi ngay', 'Đặt cảnh báo an toàn tránh tai nạn thứ cấp, gọi cấp cứu 115 / CSGT và sơ cứu trong khả năng', 'Đứng tụ tập vây kín hiện trường'], ans: 2, exp: 'Gọi 115 và đảm bảo an toàn hiện trường giúp nạn nhân được cấp cứu đúng chuyên môn, tránh tổn thương cột sống.' },
+                { type: 'mcq', q: 'Khi đi ban đêm trên đường không có dải phân cách chống chói, gặp xe đi ngược chiều thì em phải làm gì?', opts: ['Bật đèn chiếu xa (pha) để nhìn rõ hơn', 'Chuyển từ đèn chiếu xa sang đèn chiếu gần (cốt)', 'Tắt toàn bộ đèn', 'Đi sang giữa đường'], ans: 1, exp: 'Điểm c Khoản 2 Điều 20 VBHN 55/VBHN-VPQH bắt buộc chuyển đèn chiếu gần để tránh làm chói mắt người đối diện.' },
+                { type: 'mcq', q: 'Trong hầm đường bộ, người điều khiển xe cơ giới bắt buộc phải bật loại đèn nào?', opts: ['Đèn chiếu xa (pha)', 'Đèn chiếu gần (cốt)', 'Tắt đèn', 'Chỉ bật đèn xi-nhan'], ans: 1, exp: 'Khoản 1 Điều 26 VBHN 55/VBHN-VPQH bắt buộc bật đèn chiếu gần trong hầm đường bộ.' },
+                { type: 'mcq', q: 'Trên đường dốc khi hai xe đi ngược chiều tránh nhau, xe nào phải nhường đường?', opts: ['Xe lên dốc nhường xe xuống dốc', 'Xe xuống dốc phải nhường xe đang lên dốc', 'Xe nhỏ hơn nhường', 'Xe màu sáng nhường'], ans: 1, exp: 'Điểm b Khoản 2 Điều 17 VBHN 55/VBHN-VPQH quy định xe xuống dốc phải nhường đường cho xe đang lên dốc.' },
+                { type: 'mcq', q: 'Hành vi vượt xe nào sau đây là ĐÚNG quy định an toàn?', opts: ['Vượt trên cầu hẹp có 1 làn đường', 'Vượt ở phần đường dành cho người đi bộ', 'Vượt bên trái khi đủ điều kiện an toàn, có báo hiệu trước', 'Vượt trong hầm đường bộ'], ans: 2, exp: 'Điều 14 VBHN 55/VBHN-VPQH quy định vượt bên trái khi không có chướng ngại vật và đảm bảo an toàn.' },
+                { type: 'mcq', q: 'Khi muốn chuyển hướng (rẽ trái/rẽ phải) bằng xe gắn máy, kỹ năng an toàn bắt buộc là:', opts: ['Rẽ đột ngột rồi mới bật xi-nhan', 'Quan sát gương chiếu hậu, giảm tốc độ, bật đèn xi-nhan trước khi rẽ và chỉ rẽ khi an toàn', 'Vừa rẽ vừa bấm còi', 'Lấn sang làn ngược chiều từ xa'], ans: 1, exp: 'Điều 15 VBHN 55/VBHN-VPQH yêu cầu phải giảm tốc độ, quan sát và có tín hiệu báo hướng rẽ.' },
+                { type: 'mcq', q: 'Khi bị tai nạn giao thông, hành vi bỏ trốn để trốn tránh trách nhiệm bị xem là:', opts: ['Hành vi bị nghiêm cấm theo Điều 9 VBHN 55/VBHN-VPQH', 'Bình thường nếu không bị thương', 'Được phép nếu sợ hãi', 'Chỉ nhắc nhở'], ans: 0, exp: 'Khoản 26 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm bỏ trốn sau khi gây tai nạn để trốn tránh trách nhiệm.' },
+                { type: 'mcq', q: 'Xe mô tô hai bánh, xe gắn máy chỉ được phép chở tối đa 2 người (ngoài người lái) trong trường hợp nào?', opts: ['Chở bạn thân đi học cho vui', 'Chở người bệnh đi cấp cứu, trẻ dưới 12 tuổi, người già yếu/khuyết tật hoặc áp giải', 'Đi trong ngõ nhỏ', 'Không có CSGT'], ans: 1, exp: 'Khoản 1 Điều 33 VBHN 55/VBHN-VPQH chỉ cho phép chở thêm người thứ 2 trong 4 trường hợp đặc biệt.' },
+                { type: 'mcq', q: 'Khoảng cách an toàn tối thiểu khi dừng/đỗ xe cách mép đường giao nhau là bao nhiêu mét?', opts: ['03 mét', '05 mét', '10 mét', '15 mét'], ans: 1, exp: 'Điểm h Khoản 4 Điều 18 VBHN 55/VBHN-VPQH cấm dừng, đỗ xe trong phạm vi 05 mét từ mép đường giao nhau.' },
+                { type: 'mcq', q: 'Khi gặp sự cố trên đường cao tốc không thể đưa xe vào làn dừng khẩn cấp, phải đặt biển/đèn cảnh báo phía sau xe cách tối thiểu bao nhiêu mét?', opts: ['50 mét', '100 mét', '150 mét', '200 mét'], ans: 2, exp: 'Khoản 2 Điều 25 VBHN 55/VBHN-VPQH quy định đặt cảnh báo phía sau xe khoảng cách tối thiểu 150 mét.' },
+                { type: 'mcq', q: 'Hành vi điều khiển xe mô tô, xe gắn máy lạng lách, đánh võng hoặc chạy bằng một bánh (bốc đầu) trên đường bộ sẽ bị xử lý như thế nào?', opts: ['Chỉ bị nhắc nhở nếu đường vắng', 'Bị nghiêm cấm, xử phạt tiền rất nặng, có thể bị tịch thu phương tiện và truy cứu trách nhiệm hình sự nếu gây tai nạn', 'Được phép biểu diễn để quay video', 'Chỉ phạt nhẹ đối với học sinh'], ans: 1, exp: 'Điều 9 & Điều 33 VBHN 55/VBHN-VPQH nghiêm cấm buông cả hai tay, đi xe bằng một bánh, lạng lách, đánh võng; hành vi này bị xử phạt nghiêm khắc theo NĐ 168/2024/NĐ-CP & NĐ 238/2026/NĐ-CP.' },
+                // 10 câu Đúng/Sai (THPT)
+                { type: 'tf', q: 'Học sinh đủ 18 tuổi nhưng chưa có GPLX hạng A1 vẫn được phép điều khiển xe mô tô 110cm³ đi học.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Điều 9 & 56 VBHN 55/VBHN-VPQH nghiêm cấm điều khiển xe cơ giới khi không có GPLX phù hợp.' },
+                { type: 'tf', q: 'Cơ quan CSGT được quyền sử dụng hình ảnh, video do camera hành trình hoặc người dân cung cấp để xác minh xử phạt vi phạm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Khoản 6 Điều 67 VBHN 55/VBHN-VPQH cho phép tiếp nhận, xử lý dữ liệu phản ánh vi phạm từ cá nhân, tổ chức.' },
+                { type: 'tf', q: 'Khi thấy xe đi ngược chiều bật đèn pha gây chói mắt, em nên bật lại đèn pha để "đáp trả".', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Việc này làm cả hai người đều bị lóa mắt, rất dễ đâm trực diện. Em nên giảm tốc độ và hướng mắt chếch sang lề phải.' },
+                { type: 'tf', q: 'Người ngồi sau xe máy bám, kéo, đẩy xe khác đang chạy hoặc đứng lên yên xe là hành vi bị nghiêm cấm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Điều 33 VBHN 55/VBHN-VPQH nghiêm cấm các hành vi gây mất an toàn này.' },
+                { type: 'tf', q: 'Trong hầm đường bộ, lái xe được phép dừng xe, đỗ xe để nghe điện thoại hoặc nghỉ ngơi nếu thấy mệt.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Khoản 2 Điều 26 VBHN 55/VBHN-VPQH cấm dừng, đỗ xe trong hầm đường bộ trừ sự cố bất khả kháng.' },
+                { type: 'tf', q: 'Đeo tai nghe nghe nhạc khi lái xe máy chỉ vi phạm nếu bật âm lượng quá lớn.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Điểm c Khoản 3 Điều 33 VBHN 55/VBHN-VPQH nghiêm cấm sử dụng thiết bị âm thanh khi lái xe (trừ thiết bị trợ thính).' },
+                { type: 'tf', q: 'Khi xe bị sự cố trên đường vào ban đêm, em nên bật đèn cảnh báo/đèn hậu và đặt vật cảnh báo từ xa rồi đứng gọn ngoài lề đường an toàn.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Việc báo hiệu từ xa giúp các xe khác kịp thời tránh, ngăn ngừa va chạm liên hoàn.' },
+                { type: 'tf', q: 'Tài khoản định danh điện tử (VNeID) tích hợp GPLX và đăng ký xe có thể dùng để kiểm tra khi CSGT yêu cầu.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Khoản 3 Điều 56 VBHN 55/VBHN-VPQH công nhận việc xuất trình giấy tờ qua tài khoản định danh điện tử.' },
+                { type: 'tf', q: 'Khi muốn quay đầu xe trên phần đường dành cho người đi bộ qua đường, chỉ cần không có ai đi bộ là được phép quay đầu.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Khoản 4 Điều 15 VBHN 55/VBHN-VPQH cấm tuyệt đối quay đầu xe tại phần đường dành cho người đi bộ.' },
+                { type: 'tf', q: 'Người giao xe mô tô cho học sinh chưa đủ điều kiện điều khiển sẽ không phải chịu trách nhiệm pháp lý nếu học sinh đó đi chậm.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Khoản 7 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm giao xe cơ giới cho người không đủ điều kiện điều khiển.' },
+                // 10 câu Điền khuyết (THPT)
+                { type: 'fill', q: 'Điền khuyết: Theo Khoản 1 Điều 20 VBHN 55/VBHN-VPQH, phải bật đèn chiếu sáng phía trước từ _____ ngày hôm trước đến 06 giờ sáng hôm sau.', opts: ['17 giờ', '18 giờ', '19 giờ', '20 giờ'], ans: 1, exp: 'Bắt buộc bật đèn từ 18 giờ ngày hôm trước đến 06 giờ ngày hôm sau hoặc khi thời tiết xấu hạn chế tầm nhìn.' },
+                { type: 'fill', q: 'Điền khuyết: GPLX chưa bị trừ hết điểm và không bị trừ điểm trong _____ tháng liên tục thì được phục hồi đủ 12 điểm.', opts: ['06 tháng', '09 tháng', '12 tháng', '24 tháng'], ans: 2, exp: 'Khoản 2 Điều 58 VBHN 55/VBHN-VPQH quy định thời hạn 12 tháng không bị trừ điểm.' },
+                { type: 'fill', q: 'Điền khuyết: Khi chuyển làn đường, mỗi lần chỉ được phép chuyển sang _____ làn đường liền kề.', opts: ['Một', 'Hai', 'Ba', 'Tùy ý'], ans: 0, exp: 'Khoản 2 Điều 13 VBHN 55/VBHN-VPQH quy định mỗi lần chuyển làn chỉ được chuyển sang một làn liền kề.' },
+                { type: 'fill', q: 'Điền khuyết: Tại nơi giao nhau KHÔNG có báo hiệu đi theo vòng xuyến, phải nhường đường cho xe đi đến từ phía _____.', opts: ['Bên trái', 'Bên phải', 'Phía sau', 'Xe đi nhanh hơn'], ans: 1, exp: 'Khoản 2 Điều 22 VBHN 55/VBHN-VPQH: không có vòng xuyến thì nhường đường cho xe đến từ bên phải.' },
+                { type: 'fill', q: 'Điền khuyết: Tại nơi giao nhau CÓ báo hiệu đi theo vòng xuyến, phải nhường đường cho xe đi đến từ phía _____.', opts: ['Bên trái', 'Bên phải', 'Phía sau', 'Không phải nhường'], ans: 0, exp: 'Khoản 3 Điều 22 VBHN 55/VBHN-VPQH: có vòng xuyến thì nhường đường cho xe đến từ bên trái.' },
+                { type: 'fill', q: 'Điền khuyết: Khi gặp sự cố trên đường cao tốc không thể đưa xe vào làn dừng khẩn cấp, phải đặt cảnh báo phía sau xe tối thiểu _____ mét.', opts: ['50 mét', '100 mét', '150 mét', '200 mét'], ans: 2, exp: 'Khoản 2 Điều 25 VBHN 55/VBHN-VPQH quy định đặt cảnh báo phía sau xe tối thiểu 150 mét.' },
+                { type: 'fill', q: 'Điền khuyết: Khi CSGT giơ tay bên phải thẳng đứng thì người tham gia giao thông ở _____ phải dừng lại.', opts: ['Chỉ phía trước', 'Chỉ phía sau', 'Tất cả các hướng', 'Bên trái'], ans: 2, exp: 'Điểm a Khoản 3 Điều 11 VBHN 55/VBHN-VPQH: tay phải giơ thẳng đứng báo tất cả các hướng phải dừng lại.' },
+                { type: 'fill', q: 'Điền khuyết: Người đủ _____ tuổi trở lên được cấp giấy phép lái xe hạng A1 (mô tô đến 125cm³ hoặc điện đến 11kW).', opts: ['16 tuổi', '17 tuổi', '18 tuổi', '21 tuổi'], ans: 2, exp: 'Điểm b Khoản 1 Điều 59 VBHN 55/VBHN-VPQH quy định đủ 18 tuổi trở lên.' },
+                { type: 'fill', q: 'Điền khuyết: Số điện thoại gọi cấp cứu y tế khẩn cấp khi gặp tai nạn giao thông tại Việt Nam là _____.', opts: ['113', '114', '115', '112'], ans: 2, exp: '115 là đầu số cấp cứu y tế khẩn cấp; 113 là Cảnh sát phản ứng nhanh; 114 là Cứu hỏa/Cứu nạn.' },
+                { type: 'fill', q: 'Điền khuyết: Khi muốn vượt xe khác trên đường, phải vượt về phía _____ (trừ các trường hợp đặc biệt pháp luật cho phép).', opts: ['Bên trái', 'Bên phải', 'Làn dừng khẩn cấp', 'Vỉa hè'], ans: 0, exp: 'Khoản 5 Điều 14 VBHN 55/VBHN-VPQH quy định khi vượt các xe phải vượt bên trái.' }
+            ]
+        };
+
+        // ==================== GAME STATE & LOGIC ====================
+        const LEVEL_LABELS = { primary: 'Tiểu học', secondary: 'THCS', highschool: 'THPT' };
+        let currentLevel = 'primary';
+        let currentStudent = { name: '', className: '', school: '' };
+        let currentQuestions = [];
+        let currentIdx = 0;
+        let score = 0;
+        let correctCount = 0;
+        let wrongAnswers = [];
+        let answeredCurrent = false;
+
+        function openStudentModal(level) {
+            currentLevel = level;
+            document.getElementById('inp-level-label').value = LEVEL_LABELS[level];
+            openModal('modal-student');
+        }
+
+        function submitStudentForm(e) {
+            e.preventDefault();
+            currentStudent = {
+                name: document.getElementById('inp-name').value.trim(),
+                className: document.getElementById('inp-class').value.trim(),
+                school: document.getElementById('inp-school').value.trim()
+            };
+            closeModal('modal-student');
+            startGame();
+        }
+
+        function startGame() {
+            currentQuestions = [...QUESTION_BANK[currentLevel]];
+            currentIdx = 0;
+            score = 0;
+            correctCount = 0;
+            wrongAnswers = [];
+
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+
+            document.getElementById('hud-level').textContent = LEVEL_LABELS[currentLevel];
+            document.getElementById('hud-student').textContent = `${currentStudent.name} (${currentStudent.className})`;
+            renderQuestion();
+        }
+
+        function replayLevel() {
+            startGame();
+        }
+
+        function renderQuestion() {
+            answeredCurrent = false;
+            const item = currentQuestions[currentIdx];
+            document.getElementById('hud-progress').textContent = `${currentIdx + 1}/${currentQuestions.length}`;
+            document.getElementById('hud-score').textContent = score;
+            document.getElementById('q-type-badge').textContent =
+                item.type === 'tf' ? 'Đúng / Sai' : item.type === 'fill' ? 'Điền khuyết' : 'Trắc nghiệm 4 lựa chọn';
+            document.getElementById('q-text').textContent = item.q;
+            document.getElementById('q-feedback').classList.add('hidden');
+            document.getElementById('btn-next').classList.add('hidden');
+
+            const optsBox = document.getElementById('q-options');
+            optsBox.innerHTML = item.opts.map((opt, idx) => `
+                <button onclick="selectAnswer(${idx})" class="opt-btn w-full text-left px-4 py-3 rounded-xl bg-slate-800/85 hover:bg-sky-900/60 border border-white/15 hover:border-sky-400 text-sm text-white font-medium transition flex items-center gap-3">
+                    <span class="w-6 h-6 rounded-lg bg-slate-900/90 text-sky-300 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectAnswer(idx) {
+            if (answeredCurrent) return;
+            answeredCurrent = true;
+            const item = currentQuestions[currentIdx];
+            const isCorrect = idx === item.ans;
+            const buttons = document.querySelectorAll('.opt-btn');
+
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === item.ans) {
+                    btn.className = 'opt-btn w-full text-left px-4 py-3 rounded-xl bg-emerald-700/80 border border-emerald-400 text-sm text-white font-bold flex items-center gap-3';
+                } else if (i === idx && !isCorrect) {
+                    btn.className = 'opt-btn w-full text-left px-4 py-3 rounded-xl bg-red-700/80 border border-red-400 text-sm text-white font-bold flex items-center gap-3';
+                }
+            });
+
+            const fb = document.getElementById('q-feedback');
+            const fbTitle = document.getElementById('q-feedback-title');
+            const fbExp = document.getElementById('q-feedback-exp');
+            fb.classList.remove('hidden');
+
+            if (isCorrect) {
+                score += 10;
+                correctCount++;
+                playTone(587.33, 0.12);
+                setTimeout(() => playTone(880, 0.18), 110);
+                fb.className = 'rounded-2xl p-4 mb-4 border bg-emerald-950/70 border-emerald-400/50';
+                fbTitle.textContent = '✅ Chính xác! (+10 điểm)';
+                fbTitle.className = 'font-bold text-sm mb-1 text-emerald-300';
+            } else {
+                playTone(240, 0.25, 'sawtooth', 0.1);
+                wrongAnswers.push({
+                    q: item.q,
+                    user: item.opts[idx],
+                    right: item.opts[item.ans],
+                    exp: item.exp
+                });
+                fb.className = 'rounded-2xl p-4 mb-4 border bg-red-950/70 border-red-400/50';
+                fbTitle.textContent = '❌ Chưa chính xác!';
+                fbTitle.className = 'font-bold text-sm mb-1 text-red-300';
+            }
+            fbExp.textContent = item.exp;
+            document.getElementById('hud-score').textContent = score;
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx >= currentQuestions.length) {
+                finishGame();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function finishGame() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+
+            const total = currentQuestions.length;
+            const ratio = total ? correctCount / total : 0;
+            const pct = Math.round(ratio * 100);
+            const passed = pct >= 83;
+            let rank = 'Chưa đạt';
+            let emoji = '💪';
+            if (pct >= 90) { rank = 'Đạt (Xuất sắc)'; emoji = '🏆'; }
+            else if (passed) { rank = 'Đạt'; emoji = '🎓'; }
+
+            document.getElementById('res-emoji').textContent = emoji;
+            document.getElementById('res-student-info').textContent =
+                `${currentStudent.name} • Lớp ${currentStudent.className} • ${currentStudent.school} (${LEVEL_LABELS[currentLevel]})`;
+            document.getElementById('res-score').textContent = score;
+            document.getElementById('res-correct').textContent = `${correctCount}/${total} (${pct}%)`;
+            document.getElementById('res-rank').textContent = rank;
+
+            const certBtn = document.getElementById('btn-certificate');
+            if (certBtn) {
+                if (passed) certBtn.classList.remove('hidden');
+                else certBtn.classList.add('hidden');
+            }
+
+            saveSurveyRecord({
+                name: currentStudent.name,
+                className: currentStudent.className,
+                school: currentStudent.school,
+                level: currentLevel,
+                levelLabel: LEVEL_LABELS[currentLevel],
+                correct: correctCount,
+                total,
+                percent: pct,
+                passed,
+                score,
+                time: new Date().toLocaleString('vi-VN')
+            });
+        }
+
+        function loadSyncSettingsUI() {
+            const cfg = getSyncConfig();
+            const toggleEl = document.getElementById('sync-auto-toggle');
+            const urlEl = document.getElementById('sync-webhook-url');
+            const statusEl = document.getElementById('sync-status-msg');
+            if (toggleEl) toggleEl.checked = !!cfg.autoSync;
+            if (urlEl) urlEl.value = cfg.webhookUrl || '';
+            if (statusEl) {
+                statusEl.textContent = cfg.webhookUrl ? (cfg.autoSync ? '✅ Đã bật tự động đồng bộ' : '⏸ Đã lưu URL (đang tắt tự động)') : 'Chưa cấu hình URL';
+            }
+        }
+
+        function saveSyncSettings() {
+            const autoSync = document.getElementById('sync-auto-toggle').checked;
+            const webhookUrl = document.getElementById('sync-webhook-url').value.trim();
+            localStorage.setItem(SYNC_CONFIG_KEY, JSON.stringify({ autoSync, webhookUrl }));
+            loadSyncSettingsUI();
+        }
+
+        function getSurveyRecords() {
+            try {
+                const raw = localStorage.getItem(SURVEY_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveSurveyRecord(record) {
+            try {
+                const arr = getSurveyRecords();
+                const id = 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+                const newRec = { ...record, id, synced: false };
+                arr.unshift(newRec);
+                localStorage.setItem(SURVEY_KEY, JSON.stringify(arr));
+
+                const cfg = getSyncConfig();
+                if (cfg.autoSync && cfg.webhookUrl) {
+                    syncSingleRecord(id);
+                }
+            } catch (err) {
+                console.warn('Không thể lưu kết quả khảo sát:', err);
+            }
+        }
+
+        async function syncSingleRecord(recordId) {
+            const cfg = getSyncConfig();
+            if (!cfg.webhookUrl) return false;
+            const arr = getSurveyRecords();
+            const idx = arr.findIndex(r => r.id === recordId);
+            if (idx === -1) return false;
+
+            const statusEl = document.getElementById('sync-status-msg');
+            if (statusEl) statusEl.textContent = '⏳ Đang đồng bộ...';
+
+            try {
+                const res = await fetch(cfg.webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(arr[idx])
+                });
+                if (res.ok || res.type === 'opaque') {
+                    arr[idx].synced = true;
+                    localStorage.setItem(SURVEY_KEY, JSON.stringify(arr));
+                    if (statusEl) statusEl.textContent = '✅ Đồng bộ thành công';
+                    renderSurveyTable();
+                    return true;
+                }
+            } catch (err) {
+                console.warn('Lỗi đồng bộ khảo sát:', err);
+            }
+            if (statusEl) statusEl.textContent = '⚠️ Lỗi đồng bộ (sẽ thử lại)';
+            return false;
+        }
+
+        async function syncAllUnsynced() {
+            const cfg = getSyncConfig();
+            const statusEl = document.getElementById('sync-status-msg');
+            if (!cfg.webhookUrl) {
+                if (statusEl) statusEl.textContent = '⚠️ Vui lòng nhập URL Webhook trước!';
+                return;
+            }
+            const arr = getSurveyRecords();
+            const unsynced = arr.filter(r => !r.synced);
+            if (!unsynced.length) {
+                if (statusEl) statusEl.textContent = '✅ Tất cả bản ghi đã được đồng bộ';
+                return;
+            }
+            let okCount = 0;
+            for (const rec of unsynced) {
+                const ok = await syncSingleRecord(rec.id);
+                if (ok) okCount++;
+            }
+            if (statusEl) statusEl.textContent = `✅ Đã đồng bộ ${okCount}/${unsynced.length} bản ghi`;
+        }
+
+        async function testWebhookConnection() {
+            const url = (document.getElementById('sync-webhook-url').value || '').trim();
+            const statusEl = document.getElementById('sync-status-msg');
+            if (!url) {
+                if (statusEl) statusEl.textContent = '⚠️ Vui lòng dán URL Webhook trước!';
+                return;
+            }
+            if (statusEl) statusEl.textContent = '⏳ Đang gửi gói tin thử...';
+            try {
+                await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        name: '[TEST] Kết nối hệ thống',
+                        className: 'DEMO',
+                        school: 'Kiểm tra Webhook',
+                        levelLabel: 'Test',
+                        correct: 1,
+                        total: 1,
+                        score: 10,
+                        time: new Date().toLocaleString('vi-VN')
+                    })
+                });
+                if (statusEl) statusEl.textContent = '✅ Đã gửi gói test thành công! Hãy kiểm tra Google Sheets.';
+            } catch (err) {
+                if (statusEl) statusEl.textContent = '❌ Lỗi kết nối Webhook!';
+            }
+        }
+
+        function renderSurveyTable() {
+            const searchEl = document.getElementById('survey-search');
+            const filterEl = document.getElementById('survey-filter-level');
+            const q = ((searchEl && searchEl.value) || '').toLowerCase();
+            const lv = (filterEl && filterEl.value) || 'all';
+            const all = getSurveyRecords();
+            const filtered = all.filter(r =>
+                (lv === 'all' || r.level === lv) &&
+                ((r.name || '').toLowerCase().includes(q) || (r.className || '').toLowerCase().includes(q) || (r.school || '').toLowerCase().includes(q))
+            );
+
+            const avgScore = filtered.length ? Math.round(filtered.reduce((s, r) => s + r.score, 0) / filtered.length) : 0;
+            document.getElementById('survey-stats').innerHTML = `
+                <div class="glass-card rounded-xl p-3 text-center"><p class="text-[11px] text-slate-400">Tổng lượt thi</p><p class="text-xl font-bold text-white">${filtered.length}</p></div>
+                <div class="glass-card rounded-xl p-3 text-center"><p class="text-[11px] text-slate-400">Điểm TB</p><p class="text-xl font-bold text-amber-400">${avgScore}</p></div>
+                <div class="glass-card rounded-xl p-3 text-center"><p class="text-[11px] text-slate-400">Tiểu học</p><p class="text-xl font-bold text-emerald-400">${filtered.filter(r => r.level === 'primary').length}</p></div>
+                <div class="glass-card rounded-xl p-3 text-center"><p class="text-[11px] text-slate-400">THCS / THPT</p><p class="text-xl font-bold text-sky-400">${filtered.filter(r => r.level !== 'primary').length}</p></div>
+            `;
+
+            const tbody = document.getElementById('survey-tbody');
+            const empty = document.getElementById('survey-empty');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+            tbody.innerHTML = filtered.map((r, i) => `
+                <tr class="hover:bg-white/5">
+                    <td class="py-2 px-2">${i + 1}</td>
+                    <td class="py-2 px-2 font-semibold text-white">${r.name}</td>
+                    <td class="py-2 px-2">${r.className}</td>
+                    <td class="py-2 px-2">${r.school}</td>
+                    <td class="py-2 px-2"><span class="px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">${r.levelLabel}</span></td>
+                    <td class="py-2 px-2 text-emerald-300 font-semibold">${r.correct}/${r.total}</td>
+                    <td class="py-2 px-2 text-amber-400 font-bold">${r.score}</td>
+                    <td class="py-2 px-2 text-slate-400 text-[11px]">${r.time}</td>
+                    <td class="py-2 px-2">
+                        ${r.synced
+                            ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Đã đồng bộ</span>'
+                            : '<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">Chờ gửi</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function exportSurveyCSV() {
+            const records = getSurveyRecords();
+            if (!records.length) return;
+            let csv = '\uFEFFSTT,Ho va ten,Lop,Truong hoc,Cap hoc,So cau dung,Tong so cau,Diem,Thoi gian\n';
+            records.forEach((r, i) => {
+                csv += `${i + 1},"${r.name}","${r.className}","${r.school}","${r.levelLabel}",${r.correct},${r.total},${r.score},"${r.time}"\n`;
+            });
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'tong_hop_khao_sat_atgt_3d.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function clearSurveyData() {
+            localStorage.removeItem(SURVEY_KEY);
+            renderSurveyTable();
+        }
+
+        // ==================== ADMIN QUESTION MANAGER ====================
+        let isAdminLoggedIn = false;
+        let adminLevel = 'primary';
+        const DEFAULT_QUESTION_BANK_SNAPSHOT = JSON.parse(JSON.stringify(QUESTION_BANK));
+
+        function loadCustomQuestions() {
+            try {
+                const raw = localStorage.getItem(CUSTOM_QB_KEY);
+                if (!raw) return;
+                const saved = JSON.parse(raw);
+                ['primary', 'secondary', 'highschool'].forEach(lv => {
+                    if (Array.isArray(saved[lv]) && saved[lv].length > 0) {
+                        QUESTION_BANK[lv] = saved[lv];
+                    }
+                });
+            } catch (err) {
+                console.warn('Không thể tải câu hỏi tùy chỉnh:', err);
+            }
+        }
+
+        function persistQuestionBank() {
+            try {
+                localStorage.setItem(CUSTOM_QB_KEY, JSON.stringify(QUESTION_BANK));
+            } catch (err) {
+                console.warn('Không thể lưu ngân hàng câu hỏi:', err);
+            }
+        }
+
+        function getAdminPassword() {
+            try {
+                return localStorage.getItem(ADMIN_PASS_KEY) || 'admin123';
+            } catch {
+                return 'admin123';
+            }
+        }
+
+        function openAdminAuth() {
+            if (isAdminLoggedIn) {
+                openModal('modal-admin');
+                renderAdminList();
+                return;
+            }
+            document.getElementById('admin-pass-input').value = '';
+            document.getElementById('admin-login-err').classList.add('hidden');
+            openModal('modal-admin-login');
+        }
+
+        function submitAdminLogin(e) {
+            e.preventDefault();
+            const val = document.getElementById('admin-pass-input').value;
+            if (val === getAdminPassword()) {
+                isAdminLoggedIn = true;
+                closeModal('modal-admin-login');
+                openModal('modal-admin');
+                renderAdminList();
+            } else {
+                document.getElementById('admin-login-err').classList.remove('hidden');
+            }
+        }
+
+        function adminLogout() {
+            isAdminLoggedIn = false;
+            closeModal('modal-admin');
+        }
+
+        function openChangePasswordModal() {
+            document.getElementById('admin-old-pass').value = '';
+            document.getElementById('admin-new-pass').value = '';
+            document.getElementById('admin-confirm-pass').value = '';
+            const msg = document.getElementById('admin-changepass-msg');
+            msg.classList.add('hidden');
+            msg.textContent = '';
+            openModal('modal-admin-changepass');
+        }
+
+        function submitChangeAdminPassword(e) {
+            e.preventDefault();
+            const oldPass = document.getElementById('admin-old-pass').value;
+            const newPass = (document.getElementById('admin-new-pass').value || '').trim();
+            const confirmPass = (document.getElementById('admin-confirm-pass').value || '').trim();
+            const msg = document.getElementById('admin-changepass-msg');
+            const status = document.getElementById('admin-status-msg');
+            msg.classList.remove('hidden');
+
+            if (oldPass !== getAdminPassword()) {
+                msg.className = 'text-xs font-medium text-red-400';
+                msg.textContent = '❌ Mật khẩu hiện tại chưa chính xác!';
+                return;
+            }
+            if (newPass.length < 4) {
+                msg.className = 'text-xs font-medium text-amber-300';
+                msg.textContent = '⚠️ Mật khẩu mới cần ít nhất 4 ký tự.';
+                return;
+            }
+            if (newPass !== confirmPass) {
+                msg.className = 'text-xs font-medium text-red-400';
+                msg.textContent = '❌ Xác nhận mật khẩu mới không khớp!';
+                return;
+            }
+
+            try {
+                localStorage.setItem(ADMIN_PASS_KEY, newPass);
+                msg.className = 'text-xs font-medium text-emerald-400';
+                msg.textContent = '✅ Đã đổi mật khẩu Admin thành công!';
+                if (status) status.textContent = '✅ Đã cập nhật mật khẩu Admin mới!';
+                setTimeout(() => closeModal('modal-admin-changepass'), 900);
+            } catch {
+                msg.className = 'text-xs font-medium text-red-400';
+                msg.textContent = '⚠️ Không thể lưu mật khẩu mới vào trình duyệt.';
+            }
+        }
+
+        function switchAdminLevel(lv) {
+            adminLevel = lv;
+            document.querySelectorAll('.admin-lv-tab').forEach(btn => {
+                btn.className = btn.dataset.lv === lv
+                    ? 'admin-lv-tab px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold'
+                    : 'admin-lv-tab px-3 py-1.5 rounded-lg bg-slate-800 text-slate-300 text-xs font-semibold';
+            });
+            closeAdminEditForm();
+            renderAdminList();
+        }
+
+        function renderAdminList() {
+            const box = document.getElementById('admin-questions-list');
+            const status = document.getElementById('admin-status-msg');
+            const qSearch = ((document.getElementById('admin-search') && document.getElementById('admin-search').value) || '').toLowerCase();
+            const list = QUESTION_BANK[adminLevel] || [];
+            if (status) status.textContent = `Cấp ${LEVEL_LABELS[adminLevel]}: ${list.length} câu hỏi`;
+
+            const filtered = list
+                .map((item, idx) => ({ item, idx }))
+                .filter(({ item }) => (item.q || '').toLowerCase().includes(qSearch) || (item.exp || '').toLowerCase().includes(qSearch));
+
+            if (!filtered.length) {
+                box.innerHTML = `<p class="text-center text-slate-400 text-sm py-8">Không tìm thấy câu hỏi phù hợp.</p>`;
+                return;
+            }
+
+            box.innerHTML = filtered.map(({ item, idx }) => {
+                const typeLabel = item.type === 'tf' ? 'Đúng/Sai' : item.type === 'fill' ? 'Điền khuyết' : 'Trắc nghiệm';
+                return `
+                    <div class="glass-card rounded-2xl p-3.5 border border-white/10 text-xs flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="px-2 py-0.5 rounded bg-indigo-500/25 text-indigo-300 font-bold text-[10px]">Câu ${idx + 1}</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-900 text-slate-300 text-[10px]">${typeLabel}</span>
+                            </div>
+                            <p class="text-white font-semibold mb-1.5 leading-snug">${item.q}</p>
+                            <div class="flex flex-wrap gap-1.5 mb-1">
+                                ${item.opts.map((op, i) => `
+                                    <span class="px-2 py-0.5 rounded ${i === item.ans ? 'bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 font-bold' : 'bg-slate-900/70 text-slate-300'}">
+                                        ${String.fromCharCode(65 + i)}. ${op}
+                                    </span>
+                                `).join('')}
+                            </div>
+                            <p class="text-slate-400 text-[11px]">${item.exp || ''}</p>
+                        </div>
+                        <div class="flex sm:flex-col gap-1.5 shrink-0">
+                            <button onclick="openAdminEditForm(${idx})" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold">✏️ Sửa</button>
+                            <button onclick="deleteAdminQuestion(${idx})" class="px-3 py-1.5 rounded-lg bg-red-600/80 hover:bg-red-600 text-white font-bold">🗑 Xóa</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleAdminTypeChange() {
+            const type = document.getElementById('edit-q-type').value;
+            const opt2 = document.getElementById('edit-opt-2');
+            const opt3 = document.getElementById('edit-opt-3');
+            const ansSel = document.getElementById('edit-q-ans');
+            if (type === 'tf') {
+                document.getElementById('edit-opt-0').value = 'Đúng';
+                document.getElementById('edit-opt-1').value = 'Sai';
+                opt2.classList.add('hidden');
+                opt3.classList.add('hidden');
+                opt2.required = false;
+                opt3.required = false;
+                ansSel.innerHTML = `<option value="0">A - Đúng</option><option value="1">B - Sai</option>`;
+            } else {
+                opt2.classList.remove('hidden');
+                opt3.classList.remove('hidden');
+                opt2.required = true;
+                opt3.required = true;
+                const prev = ansSel.value;
+                ansSel.innerHTML = `
+                    <option value="0">Phương án A</option>
+                    <option value="1">Phương án B</option>
+                    <option value="2">Phương án C</option>
+                    <option value="3">Phương án D</option>
+                `;
+                ansSel.value = prev < 4 ? prev : '0';
+            }
+        }
+
+        function openAdminEditForm(idx) {
+            const box = document.getElementById('admin-edit-box');
+            box.classList.remove('hidden');
+            document.getElementById('edit-q-index').value = String(idx);
+            if (idx === -1) {
+                document.getElementById('admin-form-title').textContent = `➕ Thêm câu hỏi mới (${LEVEL_LABELS[adminLevel]})`;
+                document.getElementById('edit-q-type').value = 'mcq';
+                handleAdminTypeChange();
+                document.getElementById('edit-q-text').value = '';
+                document.getElementById('edit-opt-0').value = '';
+                document.getElementById('edit-opt-1').value = '';
+                document.getElementById('edit-opt-2').value = '';
+                document.getElementById('edit-opt-3').value = '';
+                document.getElementById('edit-q-ans').value = '0';
+                document.getElementById('edit-q-exp').value = '';
+            } else {
+                const item = QUESTION_BANK[adminLevel][idx];
+                document.getElementById('admin-form-title').textContent = `✏️ Chỉnh sửa câu ${idx + 1} (${LEVEL_LABELS[adminLevel]})`;
+                document.getElementById('edit-q-type').value = item.type || 'mcq';
+                handleAdminTypeChange();
+                document.getElementById('edit-q-text').value = item.q || '';
+                document.getElementById('edit-opt-0').value = item.opts[0] || '';
+                document.getElementById('edit-opt-1').value = item.opts[1] || '';
+                document.getElementById('edit-opt-2').value = item.opts[2] || '';
+                document.getElementById('edit-opt-3').value = item.opts[3] || '';
+                document.getElementById('edit-q-ans').value = String(item.ans || 0);
+                document.getElementById('edit-q-exp').value = item.exp || '';
+            }
+        }
+
+        function closeAdminEditForm() {
+            document.getElementById('admin-edit-box').classList.add('hidden');
+        }
+
+        function saveAdminQuestion(e) {
+            e.preventDefault();
+            const idx = parseInt(document.getElementById('edit-q-index').value, 10);
+            const type = document.getElementById('edit-q-type').value;
+            const q = document.getElementById('edit-q-text').value.trim();
+            const opts = type === 'tf'
+                ? [document.getElementById('edit-opt-0').value.trim() || 'Đúng', document.getElementById('edit-opt-1').value.trim() || 'Sai']
+                : [
+                    document.getElementById('edit-opt-0').value.trim(),
+                    document.getElementById('edit-opt-1').value.trim(),
+                    document.getElementById('edit-opt-2').value.trim(),
+                    document.getElementById('edit-opt-3').value.trim()
+                ];
+            const ans = Math.min(parseInt(document.getElementById('edit-q-ans').value, 10) || 0, opts.length - 1);
+            const exp = document.getElementById('edit-q-exp').value.trim();
+            const newObj = { type, q, opts, ans, exp };
+
+            if (idx === -1) {
+                QUESTION_BANK[adminLevel].push(newObj);
+            } else {
+                QUESTION_BANK[adminLevel][idx] = newObj;
+            }
+            persistQuestionBank();
+            closeAdminEditForm();
+            renderAdminList();
+            document.getElementById('admin-status-msg').textContent = '✅ Đã lưu thay đổi câu hỏi!';
+        }
+
+        function deleteAdminQuestion(idx) {
+            QUESTION_BANK[adminLevel].splice(idx, 1);
+            persistQuestionBank();
+            renderAdminList();
+            document.getElementById('admin-status-msg').textContent = '🗑 Đã xóa câu hỏi.';
+        }
+
+        function resetQuestionsToDefault() {
+            QUESTION_BANK.primary = JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK_SNAPSHOT.primary));
+            QUESTION_BANK.secondary = JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK_SNAPSHOT.secondary));
+            QUESTION_BANK.highschool = JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK_SNAPSHOT.highschool));
+            localStorage.removeItem(CUSTOM_QB_KEY);
+            renderAdminList();
+            document.getElementById('admin-status-msg').textContent = '↺ Đã khôi phục toàn bộ câu hỏi gốc!';
+        }
+
+        // ==================== THREE.JS 3D SCENE ====================
+        function init3DScene() {
+            const container = document.getElementById('canvas-container');
+            const scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0c192c);
+            scene.fog = new THREE.FogExp2(0x0c192c, 0.013);
+
+            const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 250);
+            camera.position.set(22, 14, 24);
+            camera.lookAt(0, 1, 0);
+
+            const renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            container.appendChild(renderer.domElement);
+
+            // Lights
+            const hemi = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 0.85);
+            scene.add(hemi);
+            const sun = new THREE.DirectionalLight(0xfffbeb, 1.25);
+            sun.position.set(24, 36, 20);
+            sun.castShadow = true;
+            sun.shadow.mapSize.width = 1024;
+            sun.shadow.mapSize.height = 1024;
+            sun.shadow.camera.near = 5;
+            sun.shadow.camera.far = 90;
+            const d = 28;
+            sun.shadow.camera.left = -d;
+            sun.shadow.camera.right = d;
+            sun.shadow.camera.top = d;
+            sun.shadow.camera.bottom = -d;
+            scene.add(sun);
+
+            // Ground
+            const ground = new THREE.Mesh(
+                new THREE.PlaneGeometry(140, 140),
+                new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.92 })
+            );
+            ground.rotation.x = -Math.PI / 2;
+            ground.receiveShadow = true;
+            scene.add(ground);
+
+            // Sidewalks (Vỉa hè 4 góc ngã tư)
+            const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.85 });
+            [[-18, -18], [18, -18], [-18, 18], [18, 18]].forEach(([x, z]) => {
+                const sw = new THREE.Mesh(new THREE.BoxGeometry(24, 0.25, 24), sidewalkMat);
+                sw.position.set(x, 0.125, z);
+                sw.receiveShadow = true;
+                scene.add(sw);
+            });
+
+            // Roads
+            const roadMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.82 });
+            const roadX = new THREE.Mesh(new THREE.PlaneGeometry(140, 11), roadMat);
+            roadX.rotation.x = -Math.PI / 2;
+            roadX.position.y = 0.02;
+            roadX.receiveShadow = true;
+            scene.add(roadX);
+
+            const roadZ = new THREE.Mesh(new THREE.PlaneGeometry(11, 140), roadMat);
+            roadZ.rotation.x = -Math.PI / 2;
+            roadZ.position.y = 0.03;
+            roadZ.receiveShadow = true;
+            scene.add(roadZ);
+
+            // Dashed Lane Markings (Vạch kẻ tim đường vàng)
+            const dashMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+            for (let p = -60; p <= 60; p += 5) {
+                if (Math.abs(p) < 8) continue;
+                const dx = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.22), dashMat);
+                dx.rotation.x = -Math.PI / 2;
+                dx.position.set(p, 0.05, 0);
+                scene.add(dx);
+
+                const dz = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 2.4), dashMat);
+                dz.rotation.x = -Math.PI / 2;
+                dz.position.set(0, 0.05, p);
+                scene.add(dz);
+            }
+
+            // Zebra Crossings (Vạch đi bộ qua đường)
+            const stripeMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+            for (let i = -4.2; i <= 4.2; i += 1.4) {
+                const s1 = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 2.6), stripeMat);
+                s1.rotation.x = -Math.PI / 2;
+                s1.position.set(i, 0.06, 7.2);
+                scene.add(s1);
+                const s2 = s1.clone();
+                s2.position.z = -7.2;
+                scene.add(s2);
+
+                const s3 = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.7), stripeMat);
+                s3.rotation.x = -Math.PI / 2;
+                s3.position.set(7.2, 0.06, i);
+                scene.add(s3);
+                const s4 = s3.clone();
+                s4.position.x = -7.2;
+                scene.add(s4);
+            }
+
+            // Helper: Build detailed Car
+            function createCar(bodyColor, isBus = false) {
+                const group = new THREE.Group();
+                const length = isBus ? 5.6 : 3.2;
+                const height = isBus ? 1.9 : 0.9;
+                const width = isBus ? 2.0 : 1.65;
+
+                const body = new THREE.Mesh(
+                    new THREE.BoxGeometry(length, height, width),
+                    new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.4, metalness: 0.2 })
+                );
+                body.position.y = isBus ? 1.35 : 0.75;
+                body.castShadow = true;
+                group.add(body);
+
+                if (!isBus) {
+                    const cabin = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.7, 0.72, 1.42),
+                        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2, metalness: 0.3 })
+                    );
+                    cabin.position.set(-0.2, 1.48, 0);
+                    cabin.castShadow = true;
+                    group.add(cabin);
+                } else {
+                    const winStrip = new THREE.Mesh(
+                        new THREE.BoxGeometry(length * 0.88, 0.65, width + 0.04),
+                        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.6 })
+                    );
+                    winStrip.position.y = 1.68;
+                    group.add(winStrip);
+                }
+
+                // Wheels
+                const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.28, 14);
+                const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
+                const wx = isBus ? 1.8 : 1.0;
+                const wz = width / 2;
+                [[-wx, -wz], [wx, -wz], [-wx, wz], [wx, wz]].forEach(([x, z]) => {
+                    const w = new THREE.Mesh(wheelGeo, wheelMat);
+                    w.rotation.x = Math.PI / 2;
+                    w.position.set(x, 0.38, z);
+                    w.castShadow = true;
+                    group.add(w);
+                });
+
+                // Headlights & Taillights
+                const hlMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+                const tlMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+                [-width * 0.32, width * 0.32].forEach(z => {
+                    const hl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.32), hlMat);
+                    hl.position.set(length / 2 + 0.02, 0.8, z);
+                    group.add(hl);
+                    const tl = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.32), tlMat);
+                    tl.position.set(-length / 2 - 0.02, 0.8, z);
+                    group.add(tl);
+                });
+                return group;
+            }
+
+            // School Building (Trường học có cửa sổ, cửa chính & cột cờ)
+            const schoolGroup = new THREE.Group();
+            const mainHall = new THREE.Mesh(
+                new THREE.BoxGeometry(12, 5.2, 6.5),
+                new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.75 })
+            );
+            mainHall.position.y = 2.6;
+            mainHall.castShadow = true;
+            mainHall.receiveShadow = true;
+            schoolGroup.add(mainHall);
+
+            const roof = new THREE.Mesh(
+                new THREE.ConeGeometry(8.8, 2.8, 4),
+                new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.7 })
+            );
+            roof.rotation.y = Math.PI / 4;
+            roof.position.y = 6.6;
+            roof.castShadow = true;
+            schoolGroup.add(roof);
+
+            const door = new THREE.Mesh(
+                new THREE.BoxGeometry(2.2, 2.4, 0.15),
+                new THREE.MeshStandardMaterial({ color: 0x78350f })
+            );
+            door.position.set(0, 1.2, 3.26);
+            schoolGroup.add(door);
+
+            const winMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0369a1, emissiveIntensity: 0.35 });
+            for (let row = 0; row < 2; row++) {
+                for (let col = -2; col <= 2; col++) {
+                    if (row === 0 && col === 0) continue;
+                    const win = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 0.12), winMat);
+                    win.position.set(col * 2.1, 1.8 + row * 1.9, 3.26);
+                    schoolGroup.add(win);
+                }
+            }
+            schoolGroup.position.set(-15, 0.25, -14);
+            scene.add(schoolGroup);
+
+            // Flagpole with Vietnam Flag
+            const flagPole = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.08, 0.1, 8.5, 10),
+                new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.6, roughness: 0.3 })
+            );
+            flagPole.position.set(-9.5, 4.5, -10.2);
+            scene.add(flagPole);
+            const flag = new THREE.Mesh(
+                new THREE.PlaneGeometry(2.2, 1.4),
+                new THREE.MeshBasicMaterial({ color: 0xda251d, side: THREE.DoubleSide })
+            );
+            flag.position.set(-8.4, 7.9, -10.2);
+            scene.add(flag);
+
+            // Trees (Hàng cây xanh quanh ngã tư)
+            function createTree(x, z) {
+                const t = new THREE.Group();
+                const trunk = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.22, 0.32, 2.2, 8),
+                    new THREE.MeshStandardMaterial({ color: 0x713f12 })
+                );
+                trunk.position.y = 1.1;
+                trunk.castShadow = true;
+                t.add(trunk);
+                const c1 = new THREE.Mesh(
+                    new THREE.DodecahedronGeometry(1.45, 0),
+                    new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.85 })
+                );
+                c1.position.y = 2.9;
+                c1.castShadow = true;
+                t.add(c1);
+                const c2 = new THREE.Mesh(
+                    new THREE.DodecahedronGeometry(1.0, 0),
+                    new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.85 })
+                );
+                c2.position.set(0.5, 3.8, 0.3);
+                c2.castShadow = true;
+                t.add(c2);
+                t.position.set(x, 0.25, z);
+                scene.add(t);
+            }
+            [[-8.5, 9], [-13, 9], [9, 9], [14, 9], [9, -9], [14, -9], [-22, -9], [-8, -20], [10, -18]].forEach(([x, z]) => createTree(x, z));
+
+            // Street Lamps (Cột đèn đường phát sáng)
+            const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
+            [[-6.8, 6.8], [6.8, -6.8]].forEach(([x, z]) => {
+                const lp = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 6.2), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+                lp.position.set(x, 3.1, z);
+                scene.add(lp);
+                const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28), lampGlowMat);
+                bulb.position.set(x, 6.2, z);
+                scene.add(bulb);
+                const pl = new THREE.PointLight(0xfde68a, 0.7, 14);
+                pl.position.set(x, 6.0, z);
+                scene.add(pl);
+            });
+
+            // Traffic Light Pole (Tự động chuyển màu Đỏ - Vàng - Xanh)
+            const pole = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.14, 0.16, 5.2),
+                new THREE.MeshStandardMaterial({ color: 0x475569 })
+            );
+            pole.position.set(6.6, 2.6, 6.6);
+            pole.castShadow = true;
+            scene.add(pole);
+            const lightBox = new THREE.Mesh(
+                new THREE.BoxGeometry(0.65, 1.75, 0.65),
+                new THREE.MeshStandardMaterial({ color: 0x0f172a })
+            );
+            lightBox.position.set(6.6, 5.2, 6.6);
+            scene.add(lightBox);
+
+            const redBulb = new THREE.Mesh(new THREE.SphereGeometry(0.19), new THREE.MeshBasicMaterial({ color: 0x450a0a }));
+            redBulb.position.set(6.6, 5.72, 6.95);
+            scene.add(redBulb);
+            const yellowBulb = new THREE.Mesh(new THREE.SphereGeometry(0.19), new THREE.MeshBasicMaterial({ color: 0x422006 }));
+            yellowBulb.position.set(6.6, 5.2, 6.95);
+            scene.add(yellowBulb);
+            const greenBulb = new THREE.Mesh(new THREE.SphereGeometry(0.19), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+            greenBulb.position.set(6.6, 4.68, 6.95);
+            scene.add(greenBulb);
+
+            // Moving Vehicles
+            const car1 = createCar(0x0284c7, false);
+            car1.position.set(-28, 0, 2.6);
+            scene.add(car1);
+
+            const schoolBus = createCar(0xfacc15, true);
+            schoolBus.rotation.y = Math.PI;
+            schoolBus.position.set(32, 0, -2.6);
+            scene.add(schoolBus);
+
+            const car2 = createCar(0xef4444, false);
+            car2.rotation.y = Math.PI / 2;
+            car2.position.set(-2.6, 0, 28);
+            scene.add(car2);
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // Hỗ trợ kéo chuột / chạm vuốt để xoay góc nhìn 3D
+            let isDragging = false;
+            let lastX = 0;
+            let angle = 0.6;
+            let tick = 0;
+
+            renderer.domElement.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                lastX = e.clientX;
+            });
+            window.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!isDragging) return;
+                const deltaX = e.clientX - lastX;
+                angle -= deltaX * 0.006;
+                lastX = e.clientX;
+            });
+
+            renderer.domElement.addEventListener('touchstart', (e) => {
+                if (e.touches.length === 1) {
+                    isDragging = true;
+                    lastX = e.touches[0].clientX;
+                }
+            }, { passive: true });
+            window.addEventListener('touchend', () => {
+                isDragging = false;
+            });
+            window.addEventListener('touchmove', (e) => {
+                if (!isDragging || e.touches.length !== 1) return;
+                const deltaX = e.touches[0].clientX - lastX;
+                angle -= deltaX * 0.006;
+                lastX = e.touches[0].clientX;
+            }, { passive: true });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                tick++;
+
+                if (!isDragging) {
+                    angle += 0.0018;
+                }
+                camera.position.x = Math.sin(angle) * 26;
+                camera.position.z = Math.cos(angle) * 26;
+                camera.lookAt(0, 1.5, 0);
+
+                // Traffic light cycle
+                const phase = tick % 480;
+                redBulb.material.color.setHex(phase >= 280 ? 0xef4444 : 0x450a0a);
+                yellowBulb.material.color.setHex(phase >= 220 && phase < 280 ? 0xfacc15 : 0x422006);
+                greenBulb.material.color.setHex(phase < 220 ? 0x22c55e : 0x052e16);
+
+                // Gentle flag wave
+                flag.rotation.y = Math.sin(tick * 0.07) * 0.14;
+
+                // Vehicles moving smoothly
+                car1.position.x += 0.15;
+                if (car1.position.x > 46) car1.position.x = -46;
+
+                schoolBus.position.x -= 0.11;
+                if (schoolBus.position.x < -46) schoolBus.position.x = 46;
+
+                car2.position.z -= 0.13;
+                if (car2.position.z < -46) car2.position.z = 46;
+
+                renderer.render(scene, camera);
+            }
+            animate();
+        }
+
+        window.onload = function () {
+            loadCustomQuestions();
+            init3DScene();
+            loadSyncSettingsUI();
+            window.addEventListener('online', () => {
+                const cfg = getSyncConfig();
+                if (cfg.autoSync && cfg.webhookUrl) {
+                    syncAllUnsynced();
+                }
+            });
+        };
+    </script>
+</body>
+</html>
