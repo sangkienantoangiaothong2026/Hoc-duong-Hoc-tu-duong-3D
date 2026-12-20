@@ -107,9 +107,11 @@
                 <h2 class="text-2xl sm:text-4xl font-extrabold text-white mb-3 leading-tight">
                     HỌC ĐƯỜNG - <span class="text-amber-400">HỌC TỪ ĐƯỜNG 3D</span>
                 </h2>
-                <p class="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mb-8">
-                    Chủ đề 3: Giáo dục pháp luật về trật tự, an toàn giao thông trực quan, tương tác cho học sinh. Chọn cấp học để bắt đầu thử thách 3D!
-                </p>
+                <div class="inline-block max-w-3xl mx-auto mb-8 px-5 py-3 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-amber-500/15 to-sky-500/15 border border-amber-400/35 shadow-lg shadow-amber-500/10">
+                    <p class="text-xs sm:text-base font-extrabold tracking-wider uppercase bg-gradient-to-r from-emerald-300 via-amber-300 to-sky-300 bg-clip-text text-transparent drop-shadow-sm">
+                        AN TOÀN TRÊN MỌI NẺO ĐƯỜNG – HẠNH PHÚC TRÊN MỌI HÀNH TRÌNH
+                    </p>
+                </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                     <!-- Tiểu học -->
@@ -219,6 +221,9 @@
                 <p class="text-xs text-slate-300 mb-6">Kết quả đã được tự động lưu vào <strong>Tổng hợp Khảo sát</strong> trên thiết bị này.</p>
 
                 <div class="flex flex-wrap items-center justify-center gap-3">
+                    <button id="btn-certificate" onclick="openCertificateModal()" class="hidden px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 text-sm font-extrabold shadow-lg transition">
+                        🎓 Nhận Giấy chứng nhận
+                    </button>
                     <button onclick="openReviewModal()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-bold transition">
                         🔍 Xem lại câu làm sai
                     </button>
@@ -368,6 +373,45 @@
                 <button onclick="closeModal('modal-review')" class="text-slate-400 hover:text-white text-2xl font-bold">&times;</button>
             </div>
             <div id="review-list" class="p-5 overflow-y-auto custom-scrollbar space-y-3 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: TRAFFIC SAFETY CERTIFICATE -->
+    <div id="modal-certificate" class="hidden fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4 pointer-events-auto">
+        <div class="w-full max-w-2xl bg-gradient-to-br from-amber-50 via-white to-amber-50 text-slate-900 rounded-3xl p-6 sm:p-10 shadow-2xl border-8 border-double border-amber-600 relative overflow-hidden">
+            <button onclick="closeModal('modal-certificate')" class="print:hidden absolute top-4 right-5 text-slate-500 hover:text-red-600 text-2xl font-bold">&times;</button>
+            <div class="text-center border-2 border-amber-500/40 rounded-2xl p-5 sm:p-7">
+                <div class="text-4xl mb-2">🏅</div>
+                <p class="text-[11px] sm:text-xs font-bold uppercase tracking-widest text-red-700 mb-1">Chương trình Giáo dục Pháp luật Trật tự An toàn Giao thông</p>
+                <h3 class="text-2xl sm:text-3xl font-extrabold text-amber-800 uppercase tracking-wide mb-1">GIẤY CHỨNG NHẬN</h3>
+                <p class="text-xs sm:text-sm font-bold text-slate-600 uppercase mb-4">Hoàn thành Xuất sắc / Đạt Kiến thức An toàn Giao thông</p>
+
+                <p class="text-xs sm:text-sm text-slate-600 mb-1">Chứng nhận học sinh:</p>
+                <p id="cert-name" class="text-xl sm:text-3xl font-extrabold text-sky-900 mb-2">Nguyễn Văn An</p>
+                <p id="cert-meta" class="text-xs sm:text-sm font-semibold text-slate-700 mb-4">Lớp 8A2 • Trường THCS Chu Văn An • Cấp học: THCS</p>
+
+                <div class="inline-block px-4 py-2 rounded-xl bg-amber-100 border border-amber-400 text-xs sm:text-sm font-bold text-amber-900 mb-4">
+                    Kết quả: <span id="cert-score-text">28/30 câu đúng (93%)</span> — Đạt chuẩn cấp chứng nhận (≥ 83%)
+                </div>
+
+                <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed mb-5">
+                    Đã hoàn thành bài kiểm tra kiến thức pháp luật và kỹ năng tham gia giao thông an toàn trên phần mềm <strong>HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D</strong>.
+                </p>
+
+                <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-600 pt-2 border-t border-amber-300/60">
+                    <span id="cert-date">Ngày cấp: 20/12/2026</span>
+                    <span class="font-bold text-amber-800">Mã CN: <span id="cert-code">ATGT-2026</span></span>
+                </div>
+            </div>
+
+            <div class="print:hidden flex flex-wrap justify-center gap-3 mt-5">
+                <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold shadow">
+                    🖨 In / Lưu PDF Giấy chứng nhận
+                </button>
+                <button onclick="closeModal('modal-certificate')" class="px-5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white text-xs sm:text-sm font-bold">
+                    Đóng
+                </button>
+            </div>
         </div>
     </div>
 
@@ -635,6 +679,18 @@
                 `).join('');
             }
             openModal('modal-review');
+        }
+        function openCertificateModal() {
+            const total = currentQuestions.length || 1;
+            const pct = Math.round((correctCount / total) * 100);
+            if (pct < 83) return;
+            document.getElementById('cert-name').textContent = currentStudent.name || 'Học sinh';
+            document.getElementById('cert-meta').textContent =
+                `Lớp ${currentStudent.className || '---'} • ${currentStudent.school || '---'} • Cấp học: ${LEVEL_LABELS[currentLevel]}`;
+            document.getElementById('cert-score-text').textContent = `${correctCount}/${total} câu đúng (${pct}%)`;
+            document.getElementById('cert-date').textContent = `Ngày cấp: ${new Date().toLocaleDateString('vi-VN')}`;
+            document.getElementById('cert-code').textContent = `ATGT-${Date.now().toString().slice(-6)}`;
+            openModal('modal-certificate');
         }
         function goHome() {
             document.getElementById('screen-quiz').classList.add('hidden');
@@ -1014,18 +1070,25 @@
 
             const total = currentQuestions.length;
             const ratio = total ? correctCount / total : 0;
-            let rank = 'Cần cố gắng';
+            const pct = Math.round(ratio * 100);
+            const passed = pct >= 83;
+            let rank = 'Chưa đạt';
             let emoji = '💪';
-            if (ratio >= 0.9) { rank = 'Xuất sắc'; emoji = '🏆'; }
-            else if (ratio >= 0.75) { rank = 'Giỏi'; emoji = '🥇'; }
-            else if (ratio >= 0.5) { rank = 'Đạt'; emoji = '👍'; }
+            if (pct >= 90) { rank = 'Đạt (Xuất sắc)'; emoji = '🏆'; }
+            else if (passed) { rank = 'Đạt'; emoji = '🎓'; }
 
             document.getElementById('res-emoji').textContent = emoji;
             document.getElementById('res-student-info').textContent =
                 `${currentStudent.name} • Lớp ${currentStudent.className} • ${currentStudent.school} (${LEVEL_LABELS[currentLevel]})`;
             document.getElementById('res-score').textContent = score;
-            document.getElementById('res-correct').textContent = `${correctCount}/${total}`;
+            document.getElementById('res-correct').textContent = `${correctCount}/${total} (${pct}%)`;
             document.getElementById('res-rank').textContent = rank;
+
+            const certBtn = document.getElementById('btn-certificate');
+            if (certBtn) {
+                if (passed) certBtn.classList.remove('hidden');
+                else certBtn.classList.add('hidden');
+            }
 
             saveSurveyRecord({
                 name: currentStudent.name,
@@ -1035,6 +1098,8 @@
                 levelLabel: LEVEL_LABELS[currentLevel],
                 correct: correctCount,
                 total,
+                percent: pct,
+                passed,
                 score,
                 time: new Date().toLocaleString('vi-VN')
             });
