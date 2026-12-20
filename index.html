@@ -1724,43 +1724,6 @@ Nhiệm vụ của bạn:
             document.getElementById('admin-status-msg').textContent = '↺ Đã khôi phục toàn bộ câu hỏi gốc!';
         }
 
-        // ==================== CHATBOT LOGIC ====================
-        function toggleChatbot() {
-            document.getElementById('chatbot-panel').classList.toggle('hidden');
-        }
-        function askQuick(text) {
-            document.getElementById('chat-input').value = text;
-            handleChatReply(text);
-        }
-        function sendChat(e) {
-            e.preventDefault();
-            const inp = document.getElementById('chat-input');
-            const text = inp.value.trim();
-            if (!text) return;
-            inp.value = '';
-            handleChatReply(text);
-        }
-        function handleChatReply(text) {
-            const box = document.getElementById('chat-messages');
-            box.innerHTML += `<div class="flex justify-end"><div class="bg-sky-700/90 text-white rounded-xl p-2.5 max-w-[85%]">${text}</div></div>`;
-            const q = text.toLowerCase();
-            let ans = 'Theo <strong>VBHN số 55/VBHN-VPQH (23/3/2026)</strong>, <strong>NĐ 168/2024/NĐ-CP</strong> và <strong>NĐ 238/2026/NĐ-CP</strong>, bạn vui lòng hỏi cụ thể hơn (ví dụ: nồng độ cồn, phạt nguội camera AI, ghế trẻ em, trừ điểm GPLX, độ tuổi lái xe).';
-            if (q.includes('phạt nguội') || q.includes('ai') || q.includes('camera')) {
-                ans = 'Theo <strong>Điều 67 & 71 VBHN số 55/VBHN-VPQH</strong>, dữ liệu từ camera AI và thiết bị thông minh là căn cứ pháp lý để xử phạt nguội và trừ điểm GPLX. Hành vi che/dán biển số để né phạt nguội bị phạt rất nặng. Nếu chưa nộp phạt nguội sẽ chưa được đăng kiểm hoặc đổi GPLX (Điều 43, 62).';
-            } else if (q.includes('cồn') || q.includes('rượu') || q.includes('bia')) {
-                ans = '<strong>Điều 9 VBHN số 55/VBHN-VPQH</strong> nghiêm cấm tuyệt đối điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn (mức 0). Xử phạt nặng và trừ điểm/tước GPLX theo <strong>NĐ 168/2024/NĐ-CP</strong> và <strong>NĐ 238/2026/NĐ-CP</strong>.';
-            } else if (q.includes('trẻ em') || q.includes('ghế')) {
-                ans = 'Từ <strong>01/7/2026</strong>, <strong>Khoản 3 Điều 10 VBHN số 55/VBHN-VPQH</strong> quy định không cho trẻ em dưới 10 tuổi và cao dưới 1,35m ngồi cùng hàng ghế với người lái xe ô tô (trừ xe 1 hàng ghế) và phải dùng thiết bị an toàn phù hợp. <strong>NĐ 238/2026/NĐ-CP</strong> bổ sung mức phạt cảnh cáo đối với vi phạm này (trừ xe kinh doanh vận tải hành khách).';
-            } else if (q.includes('trừ điểm') || q.includes('gplx') || q.includes('điểm')) {
-                ans = 'Theo <strong>Điều 58 VBHN số 55/VBHN-VPQH</strong>, mỗi GPLX có <strong>12 điểm</strong>. Không bị trừ điểm trong 12 tháng liên tục sẽ được phục hồi đủ 12 điểm. Nếu bị trừ hết 12 điểm, sau ít nhất <strong>06 tháng</strong> mới được kiểm tra kiến thức để phục hồi điểm.';
-            }
-            setTimeout(() => {
-                box.innerHTML += `<div class="bg-slate-800/90 text-slate-200 rounded-xl p-2.5 max-w-[90%] border border-emerald-500/20">${ans}</div>`;
-                box.scrollTop = box.scrollHeight;
-            }, 250);
-            box.scrollTop = box.scrollHeight;
-        }
-
         // ==================== THREE.JS 3D SCENE ====================
         function init3DScene() {
             const container = document.getElementById('canvas-container');
