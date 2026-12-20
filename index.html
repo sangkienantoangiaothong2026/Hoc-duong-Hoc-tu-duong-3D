@@ -571,6 +571,7 @@
             </div>
         </div>
         <div class="px-3 py-2 border-t border-white/10 flex flex-wrap gap-1.5 bg-slate-900/50">
+            <button onclick="askQuick('Các quy định pháp luật ATGT mới nhất hiện nay là gì?')" class="px-2 py-1 rounded-md bg-sky-900/80 hover:bg-sky-700 text-[10px] text-sky-200 border border-sky-400/40 font-semibold">✨ Luật mới nhất</button>
             <button onclick="askQuick('Phạt nguội camera AI')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Phạt nguội AI</button>
             <button onclick="askQuick('Nồng độ cồn mức 0')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Nồng độ cồn</button>
             <button onclick="askQuick('Ghế an toàn trẻ em ô tô')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Ghế trẻ em</button>
@@ -668,7 +669,19 @@
             if (q.includes('lạng lách') || q.includes('đánh võng') || q.includes('bốc đầu')) {
                 return 'Hành vi lạng lách, đánh võng, buông cả hai tay hoặc đi xe bằng một bánh (bốc đầu) bị **nghiêm cấm tuyệt đối** (**Điều 9 & 33**), bị phạt tiền rất nặng (có thể từ **8.000.000đ – 10.000.000đ**, tịch thu phương tiện nếu tái phạm hoặc truy cứu hình sự nếu gây tai nạn).';
             }
-            return 'Hiện kết nối AI đang gián đoạn nên tôi phản hồi từ dữ liệu ngoại tuyến. Em có thể hỏi rõ hơn về: **mức phạt không đội mũ bảo hiểm, vượt đèn đỏ, chở 3, độ tuổi lái xe, đèn vàng, vòng xuyến, điểm mù, nồng độ cồn, phạt nguội AI, VNeID, 12 điểm GPLX, điện thoại/tai nghe/ô dù, hoặc gọi cấp cứu 115**.';
+            if (q.includes('ngược chiều')) {
+                return 'Hành vi **đi ngược chiều** của đường một chiều hoặc nơi có biển **"Cấm đi ngược chiều" (P.102)** bị phạt tiền từ **4.000.000đ – 6.000.000đ** và **trừ 2 điểm GPLX** đối với xe mô tô, xe gắn máy theo **Nghị định 168/2024/NĐ-CP** (cập nhật NĐ 238/2026/NĐ-CP).';
+            }
+            if (q.includes('giao xe') || q.includes('chưa đủ tuổi') || q.includes('trên 50')) {
+                return 'Theo **Khoản 7 Điều 9 & Điều 59 VBHN 55/VBHN-VPQH**:\n• Học sinh chưa đủ 16 tuổi không được lái xe gắn máy/xe máy điện; chưa đủ 18 tuổi không được lái xe mô tô trên 50cm³.\n• **Người giao xe** cho người không đủ điều kiện điều khiển cũng bị xử phạt rất nặng theo **Nghị định 168/2024/NĐ-CP**.';
+            }
+            if (q.includes('gương') || q.includes('độ pô') || q.includes('pô')) {
+                return 'Xe mô tô, xe gắn máy tham gia giao thông phải đảm bảo tiêu chuẩn an toàn kỹ thuật (**không tự ý tháo gương chiếu hậu trái, không độ pô gây tiếng ồn lớn**). Hành vi vi phạm sẽ bị xử phạt hành chính theo **Nghị định 168/2024/NĐ-CP**.';
+            }
+            if (q.includes('nổ lốp') || q.includes('mất phanh') || q.includes('đường sắt')) {
+                return '• **Nổ lốp:** Giữ chặt tay lái, giảm ga từ từ, tránh bóp phanh gấp và đưa xe sát lề phải.\n• **Mất phanh xuống dốc:** Bình tĩnh giảm ga, về số thấp (xe số) để hãm động cơ, tìm lề đất trống giảm tốc.\n• **Chết máy trên đường sắt:** Rời khỏi xe ngay lập tức để bảo toàn tính mạng khi sắp có tàu đến.';
+            }
+            return 'Hiện kết nối AI đang gián đoạn nên tôi phản hồi từ dữ liệu ngoại tuyến. Em có thể hỏi rõ hơn về: **mức phạt không đội mũ bảo hiểm, vượt đèn đỏ, chở 3, đi ngược chiều, độ tuổi lái xe/giao xe, đèn vàng, vòng xuyến, điểm mù, nồng độ cồn, phạt nguội AI, VNeID, 12 điểm GPLX, điện thoại/tai nghe/ô dù, tháo gương/độ pô, xử lý nổ lốp/mất phanh, hoặc gọi cấp cứu 115**.';
         }
 
         function askQuick(text) {
@@ -688,11 +701,14 @@
         async function callGeminiChat(userText) {
             const apiKey = "";
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
-            const systemPrompt = `Bạn là "Chatbot AI Luật ATGT" thông minh và thân thiện trong phần mềm giáo dục "HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D" dành cho học sinh Việt Nam (Tiểu học, THCS, THPT).
+            const currentDateStr = new Date().toLocaleDateString('vi-VN');
+            const systemPrompt = `Bạn là "Chatbot AI Luật ATGT" thông minh, chuyên cập nhật và tra cứu văn bản pháp luật mới nhất trong phần mềm giáo dục "HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D" dành cho học sinh Việt Nam (Tiểu học, THCS, THPT).
+Hôm nay là ngày ${currentDateStr}.
 Nhiệm vụ của bạn:
-- Trả lời TRỰC TIẾP, CHÍNH XÁC, ĐÚNG TRỌNG TÂM mọi câu hỏi và tình huống về Luật Trật tự, an toàn giao thông đường bộ Việt Nam (cập nhật VBHN số 55/VBHN-VPQH ngày 23/3/2026, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP, QCVN 41:2024/BGTVT).
+- **CHỦ ĐỘNG TRA CỨU CẬP NHẬT MỚI NHẤT:** Sử dụng công cụ Google Search để kiểm tra, đối chiếu các văn bản quy phạm pháp luật mới nhất và đang có hiệu lực tại Việt Nam về trật tự, an toàn giao thông đường bộ (bao gồm VBHN số 55/VBHN-VPQH ngày 23/3/2026, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP, QCVN 41:2024/BGTVT và bất kỳ Nghị định/Thông tư sửa đổi, bổ sung mới nhất nào khác nếu có).
+- **TRÍCH DẪN RÕ RÀNG CĂN CỨ PHÁP LÝ:** Khi trả lời, luôn ghi rõ tên văn bản, số hiệu, điều/khoản (nếu có) và ngày/năm hiệu lực để học sinh, giáo viên yên tâm đối chiếu.
 - Khi người dùng hỏi về **mức phạt tiền** (ví dụ: không đội mũ bảo hiểm khi lái/ngồi trên xe máy, vượt đèn đỏ, chở 3, dùng điện thoại, che biển số, chưa đủ tuổi...), hãy trả lời rõ ràng:
-  (1) **Mức phạt tiền cụ thể** (theo NĐ 168/2024/NĐ-CP & NĐ 238/2026/NĐ-CP),
+  (1) **Mức phạt tiền cụ thể** theo quy định mới nhất đang có hiệu lực,
   (2) **Trừ điểm GPLX / hình thức phạt bổ sung** (nếu có),
   (3) **Các trường hợp ngoại lệ** (nếu có) và **lời khuyên an toàn**.
 - Khi học sinh hỏi tình huống thực tế, hãy nêu rõ Đúng/Sai, cách xử lý an toàn và căn cứ điều luật ngắn gọn.
@@ -730,7 +746,7 @@ Nhiệm vụ của bạn:
                             sources = groundingAttributions
                                 .map(a => ({ uri: a.web?.uri, title: a.web?.title }))
                                 .filter(s => s.uri && s.title)
-                                .slice(0, 3);
+                                .slice(0, 5);
                         }
                         chatHistory.push({ role: 'model', parts: [{ text: reply }] });
                         return { text: reply, sources };
@@ -763,6 +779,9 @@ Nhiệm vụ của bạn:
             box.innerHTML += `<div id="${loadingId}" class="bg-slate-800/80 text-emerald-300 rounded-xl p-2.5 max-w-[75%] border border-emerald-500/20 italic">AI đang suy nghĩ & tra cứu...</div>`;
             box.scrollTop = box.scrollHeight;
 
+            // Lưu tin nhắn của người dùng vào lịch sử hội thoại trước khi gọi Gemini API
+            chatHistory.push({ role: 'user', parts: [{ text }] });
+
             const replyObj = await callGeminiChat(text);
             const replyText = typeof replyObj === 'string' ? replyObj : replyObj.text;
             const sources = (typeof replyObj === 'object' && Array.isArray(replyObj.sources)) ? replyObj.sources : [];
@@ -772,8 +791,8 @@ Nhiệm vụ của bạn:
 
             let sourcesHtml = '';
             if (sources.length > 0) {
-                sourcesHtml = `<div class="mt-2 pt-1.5 border-t border-white/10 text-[10px] text-slate-400">Nguồn: ` +
-                    sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener" class="text-sky-300 hover:underline mr-2">${escapeHtml(s.title)}</a>`).join('') +
+                sourcesHtml = `<div class="mt-2 pt-1.5 border-t border-white/10 text-[10px] text-slate-400"><span class="text-emerald-300 font-semibold">📚 Nguồn văn bản & tra cứu mới nhất:</span><br>` +
+                    sources.map(s => `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noopener" class="text-sky-300 hover:underline mr-2 inline-block">• ${escapeHtml(s.title)}</a>`).join('') +
                     `</div>`;
             }
 
