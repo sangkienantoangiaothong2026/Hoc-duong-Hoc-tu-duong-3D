@@ -581,6 +581,23 @@
             <button id="chat-send-btn" type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold">Gửi</button>
         </form>
     </div>
+
+    <script>
+        // ==================== STORAGE KEYS & CONFIG ====================
+        const SURVEY_KEY = 'atgt_3d_survey_records_v1';
+        const SYNC_CONFIG_KEY = 'atgt_3d_sync_config_v1';
+        const CUSTOM_QB_KEY = 'atgt_3d_custom_questions_v1';
+        const ADMIN_PASS_KEY = 'atgt_3d_admin_pass_v1';
+
+        function getSyncConfig() {
+            try {
+                const raw = localStorage.getItem(SYNC_CONFIG_KEY);
+                return raw ? JSON.parse(raw) : { autoSync: false, webhookUrl: '' };
+            } catch {
+                return { autoSync: false, webhookUrl: '' };
+            }
+        }
+
         // ==================== CHATBOT AI LOGIC (GEMINI API) ====================
         let chatHistory = [];
         let isChatLoading = false;
