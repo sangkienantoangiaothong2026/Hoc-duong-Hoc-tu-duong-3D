@@ -1149,39 +1149,57 @@
 
         async function callGeminiChat() {
             const apiKey = getGeminiApiKey();
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            if (!apiKey) {
+                return { error: 'Chưa nhập Gemini API Key (bấm nút 🔑 trên đầu Chatbot để dán key).' };
+            }
             const currentDateStr = new Date().toLocaleDateString('vi-VN');
-            const systemPrompt = `Bạn là Chatbot AI chuyên gia giáo dục pháp luật về Trật tự, An toàn Giao thông đường bộ Việt Nam (ngày hiện tại: ${currentDateStr}). Hãy chủ động sử dụng Google Search để tra cứu văn bản pháp luật mới nhất (như VBHN 55/VBHN-VPQH, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP). Trả lời rõ ràng, ngắn gọn, thân thiện với học sinh theo cấu trúc: Trả lời trực diện / mức phạt → Căn cứ pháp lý → Lời khuyên an toàn.`;
+            const systemPrompt = `Bạn là Chatbot AI chuyên gia giáo dục pháp luật về Trật tự, An toàn Giao thông đường bộ Việt Nam (ngày hiện tại: ${currentDateStr}). Hãy trả lời rõ ràng, chính xác, ngắn gọn, thân thiện với học sinh theo cấu trúc: Trả lời trực diện / mức phạt → Căn cứ pháp lý (như VBHN 55/VBHN-VPQH, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP) → Lời khuyên an toàn.`;
 
-            const payload = {
-                contents: chatHistory.slice(-20),
-                tools: [{ google_search: {} }],
-                systemInstruction: { parts: [{ text: systemPrompt }] }
-            };
+            const attempts = [
+                { model: 'gemini-2.5-flash', useSearch: true },
+                { model: 'gemini-2.5-flash', useSearch: false },
+                { model: 'gemini-2.0-flash', useSearch: false }
+            ];
 
-            try {
-                const response = await fetch(apiUrl, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-                const result = await response.json();
-                const candidate = result?.candidates?.[0];
-                const reply = candidate?.content?.parts?.[0]?.text;
-                if (reply) {
-                    let sources = [];
-                    const groundingAttributions = candidate?.groundingMetadata?.groundingAttributions || candidate?.groundingMetadata?.groundingChunks;
-                    if (Array.isArray(groundingAttributions)) {
-                        sources = groundingAttributions
-                            .map(a => ({ uri: a.web?.uri || a.uri, title: a.web?.title || a.title }))
-                            .filter(s => s.uri && s.title)
-                            .slice(0, 5);
+            let lastError = 'Không thể kết nối tới Gemini API.';
+            for (const att of attempts) {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${att.model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const payload = {
+                    contents: chatHistory.slice(-20),
+                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                };
+                if (att.useSearch) payload.tools = [{ google_search: {} }];
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    const result = await response.json();
+                    if (!response.ok) {
+                        lastError = result?.error?.message || `Lỗi HTTP ${response.status}`;
+                        continue;
                     }
-                    chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-                    return { text: reply, sources };
+                    const candidate = result?.candidates?.[0];
+                    const reply = candidate?.content?.parts?.[0]?.text;
+                    if (reply) {
+                        let sources = [];
+                        const groundingAttributions = candidate?.groundingMetadata?.groundingAttributions || candidate?.groundingMetadata?.groundingChunks;
+                        if (Array.isArray(groundingAttributions)) {
+                            sources = groundingAttributions
+                                .map(a => ({ uri: a.web?.uri || a.uri, title: a.web?.title || a.title }))
+                                .filter(s => s.uri && s.title)
+                                .slice(0, 5);
+                        }
+                        chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+                        return { text: reply, sources, modelUsed: att.model };
+                    }
+                } catch (e) {
+                    lastError = e?.message || 'Lỗi mạng khi gọi Gemini API.';
                 }
-            } catch (e) {}
-            return null;
+            }
+            return { error: lastError };
         }
 
         async function sendChat() {
@@ -1206,11 +1224,13 @@
                         res.sources.map(s => `<li><a href="${s.uri}" target="_blank" class="text-sky-300 hover:underline">${s.title}</a></li>`).join('') +
                         `</ul></div>`;
                 }
-                html += `<div class="mt-1.5 text-[10px] text-emerald-300/80">✨ Trả lời trực tiếp từ Gemini AI</div>`;
+                html += `<div class="mt-1.5 text-[10px] text-emerald-300/80">✨ Trả lời trực tiếp từ Gemini AI (${res.modelUsed || 'online'})</div>`;
                 appendChatBubble(html, false);
             } else {
+                const errNote = res?.error ? `<div class="mt-1 text-[10px] text-rose-300/90">⚠️ Chi tiết: ${res.error}</div>` : '';
                 const offline = getOfflineFallbackReply(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') +
-                    `<div class="mt-1.5 text-[10px] text-amber-300/80">📦 Dữ liệu ngoại tuyến (bấm nút 🔑 trên đầu Chatbot để gắn Gemini API Key khi chạy trên web)</div>`;
+                    errNote +
+                    `<div class="mt-1.5 text-[10px] text-amber-300/80">📦 Dữ liệu ngoại tuyến (bấm nút 🔑 trên đầu Chatbot để kiểm tra Gemini API Key)</div>`;
                 appendChatBubble(offline, false);
             }
             isChatLoading = false;
