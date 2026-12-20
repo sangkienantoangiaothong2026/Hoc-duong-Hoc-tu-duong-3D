@@ -79,8 +79,8 @@
                 <button onclick="openModal('modal-signs')" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-sky-700/80 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
                     <span>🛑</span> <span class="hidden sm:inline">Hệ thống Biển báo VN</span><span class="sm:hidden">Biển báo</span>
                 </button>
-                <button onclick="toggleChatbot()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-emerald-700/80 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
-                    <span>🤖</span> <span class="hidden sm:inline">Hỏi Luật ATGT</span><span class="sm:hidden">Hỏi Luật</span>
+                <button onclick="toggleChatbot()" class="px-3 py-1.5 rounded-lg bg-emerald-800/90 hover:bg-emerald-700/90 border border-emerald-400/30 text-xs font-semibold text-emerald-100 flex items-center gap-1.5 transition shadow-sm">
+                    <span>✨</span> <span class="hidden sm:inline">Chatbot AI Luật ATGT</span><span class="sm:hidden">AI ATGT</span>
                 </button>
                 <button onclick="openSurveyModal()" class="px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-amber-700/80 border border-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
                     <span>📊</span> <span class="hidden sm:inline">Tổng hợp Khảo sát</span><span class="sm:hidden">Khảo sát</span>
@@ -556,41 +556,174 @@
             <div class="flex items-center gap-2">
                 <span class="text-xl">🤖</span>
                 <div>
-                    <h4 class="text-sm font-bold text-white leading-tight">Trợ lý Hỏi Luật ATGT</h4>
-                    <p class="text-[10px] text-emerald-100">VBHN 55/VBHN-VPQH • NĐ 168 & NĐ 238/2026</p>
+                    <h4 class="text-sm font-bold text-white leading-tight">Chatbot AI Luật ATGT</h4>
+                    <p class="text-[10px] text-emerald-100">Hỏi đáp thông minh • VBHN 55 • NĐ 168 & NĐ 238</p>
                 </div>
             </div>
-            <button onclick="toggleChatbot()" class="text-white/80 hover:text-white text-xl font-bold">&times;</button>
+            <div class="flex items-center gap-1.5">
+                <button onclick="clearChatHistory()" class="text-[10px] px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-white font-medium" title="Làm mới cuộc trò chuyện">Làm mới</button>
+                <button onclick="toggleChatbot()" class="text-white/80 hover:text-white text-xl font-bold">&times;</button>
+            </div>
         </div>
-        <div id="chat-messages" class="p-3 space-y-2.5 overflow-y-auto custom-scrollbar flex-1 min-h-[220px] max-h-[340px] text-xs">
+        <div id="chat-messages" class="p-3 space-y-2.5 overflow-y-auto custom-scrollbar flex-1 min-h-[240px] max-h-[360px] text-xs">
             <div class="bg-slate-800/90 rounded-xl p-2.5 text-slate-200 border border-white/10">
-                Xin chào! Tôi là Trợ lý Hỏi Luật Giao Thông. Bạn có thể hỏi về <strong>nồng độ cồn, phạt nguội camera AI, ghế an toàn trẻ em, độ tuổi lái xe, trừ điểm GPLX...</strong>
+                Xin chào! Tôi là <strong>Chatbot AI về Luật ATGT</strong>. Em có thể hỏi bất kỳ câu hỏi hay tình huống giao thông nào (ví dụ: <em>"Học sinh 16 tuổi đi xe máy điện cần lưu ý gì?"</em>, <em>"Gặp đèn vàng khi qua ngã tư xử lý sao?"</em>, <em>"Phạt nguội camera AI hoạt động thế nào?"</em>...).
             </div>
         </div>
         <div class="px-3 py-2 border-t border-white/10 flex flex-wrap gap-1.5 bg-slate-900/50">
             <button onclick="askQuick('Phạt nguội camera AI')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Phạt nguội AI</button>
-            <button onclick="askQuick('Nồng độ cồn')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Nồng độ cồn</button>
-            <button onclick="askQuick('Ghế trẻ em ô tô')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Ghế trẻ em</button>
-            <button onclick="askQuick('Trừ điểm GPLX')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Trừ điểm GPLX</button>
+            <button onclick="askQuick('Nồng độ cồn mức 0')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Nồng độ cồn</button>
+            <button onclick="askQuick('Ghế an toàn trẻ em ô tô')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Ghế trẻ em</button>
+            <button onclick="askQuick('Học sinh đi xe điện không đội mũ phạt sao?')" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-emerald-800 text-[10px] text-emerald-300 border border-emerald-500/30">Xe điện & mũ BH</button>
         </div>
         <form onsubmit="sendChat(event)" class="p-2.5 border-t border-white/10 flex gap-2 bg-slate-900/80">
-            <input id="chat-input" type="text" placeholder="Nhập câu hỏi về luật giao thông..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-800 border border-white/15 text-xs text-white focus:outline-none focus:border-emerald-400">
-            <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Gửi</button>
+            <input id="chat-input" type="text" placeholder="Hỏi AI về luật, tình huống giao thông..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-800 border border-white/15 text-xs text-white focus:outline-none focus:border-emerald-400">
+            <button id="chat-send-btn" type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold">Gửi</button>
         </form>
     </div>
+        // ==================== CHATBOT AI LOGIC (GEMINI API) ====================
+        let chatHistory = [];
+        let isChatLoading = false;
 
-    <script>
-        // ==================== STORAGE KEYS & SYNC CONFIG ====================
-        const SURVEY_KEY = 'atgt_3d_survey_records_v1';
-        const SYNC_CONFIG_KEY = 'atgt_3d_sync_config_v1';
-        const CUSTOM_QB_KEY = 'atgt_3d_custom_questions_v1';
-        const ADMIN_PASS_KEY = 'atgt_3d_admin_pass_v1';
+        function toggleChatbot() {
+            document.getElementById('chatbot-panel').classList.toggle('hidden');
+        }
 
-        function getSyncConfig() {
-            try {
-                return JSON.parse(localStorage.getItem(SYNC_CONFIG_KEY) || '{"autoSync":false,"webhookUrl":""}');
-            } catch {
-                return { autoSync: false, webhookUrl: '' };
+        function clearChatHistory() {
+            chatHistory = [];
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = `
+                <div class="bg-slate-800/90 rounded-xl p-2.5 text-slate-200 border border-white/10">
+                    Cuộc trò chuyện đã được làm mới! Em hãy đặt câu hỏi hoặc tình huống về <strong>Luật Trật tự, an toàn giao thông đường bộ</strong> nhé.
+                </div>`;
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function formatChatText(text) {
+            let html = escapeHtml(text);
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            html = html.replace(/\n/g, '<br>');
+            return html;
+        }
+
+        function getOfflineFallbackReply(text) {
+            const q = text.toLowerCase();
+            if (q.includes('phạt nguội') || q.includes('ai') || q.includes('camera')) {
+                return 'Theo **Điều 67 & 71 VBHN số 55/VBHN-VPQH**, dữ liệu từ camera AI và thiết bị thông minh là căn cứ pháp lý để xử phạt nguội và trừ điểm GPLX. Hành vi che/dán biển số để né phạt nguội bị phạt rất nặng.';
+            }
+            if (q.includes('cồn') || q.includes('rượu') || q.includes('bia')) {
+                return '**Điều 9 VBHN số 55/VBHN-VPQH** nghiêm cấm tuyệt đối điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn (mức 0). Xử phạt nặng và trừ điểm/tước GPLX theo **NĐ 168/2024/NĐ-CP** và **NĐ 238/2026/NĐ-CP**.';
+            }
+            if (q.includes('trẻ em') || q.includes('ghế')) {
+                return 'Từ **01/7/2026**, **Khoản 3 Điều 10 VBHN số 55/VBHN-VPQH** quy định không cho trẻ em dưới 10 tuổi và cao dưới 1,35m ngồi cùng hàng ghế với người lái xe ô tô (trừ xe 1 hàng ghế) và phải dùng thiết bị an toàn phù hợp.';
+            }
+            if (q.includes('trừ điểm') || q.includes('gplx') || q.includes('điểm')) {
+                return 'Theo **Điều 58 VBHN số 55/VBHN-VPQH**, mỗi GPLX có **12 điểm**. Nếu 12 tháng liên tục không bị trừ điểm sẽ được phục hồi đủ 12 điểm. Nếu bị trừ hết 12 điểm, sau ít nhất **06 tháng** mới được kiểm tra kiến thức để phục hồi điểm.';
+            }
+            if (q.includes('mũ') || q.includes('xe điện') || q.includes('xe đạp điện')) {
+                return 'Người điều khiển và người ngồi trên xe đạp máy, xe đạp điện, xe máy điện, xe gắn máy **bắt buộc đội mũ bảo hiểm có cài quai đúng quy cách**. Học sinh dưới 16 tuổi chưa được phép điều khiển xe máy điện công suất lớn hoặc xe gắn máy dưới 50cm³.';
+            }
+            return 'Hiện kết nối AI đang gián đoạn. Theo **VBHN số 55/VBHN-VPQH (23/3/2026)**, **NĐ 168/2024/NĐ-CP** và **NĐ 238/2026/NĐ-CP**, em hãy thử lại câu hỏi sau giây lát hoặc bấm các nút gợi ý phía dưới nhé!';
+        }
+
+        function askQuick(text) {
+            document.getElementById('chat-input').value = text;
+            handleChatReply(text);
+        }
+
+        function sendChat(e) {
+            e.preventDefault();
+            const inp = document.getElementById('chat-input');
+            const text = inp.value.trim();
+            if (!text || isChatLoading) return;
+            inp.value = '';
+            handleChatReply(text);
+        }
+
+        async function callGeminiChat(userText) {
+            const apiKey = "";
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+            const systemPrompt = `Bạn là "Chatbot AI Luật ATGT" thân thiện trong phần mềm giáo dục "HỌC ĐƯỜNG - HỌC TỪ ĐƯỜNG 3D" dành cho học sinh Việt Nam (Tiểu học, THCS, THPT).
+Nhiệm vụ của bạn:
+- Giải đáp chính xác, ngắn gọn, dễ hiểu các câu hỏi và tình huống về Luật Trật tự, an toàn giao thông đường bộ Việt Nam (cập nhật VBHN số 55/VBHN-VPQH ngày 23/3/2026, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP, QCVN 41:2024/BGTVT).
+- Tập trung nhắc nhở kỹ năng tự bảo vệ an toàn và các hành vi vi phạm phổ biến của học sinh (đội mũ bảo hiểm, độ tuổi, chở 3, dàn hàng ngang, dùng điện thoại/tai nghe/ô dù, điểm mù xe lớn, xử lý sự cố...).
+- Trình bày súc tích (tối đa khoảng 4-6 dòng), thân thiện, xưng "tôi" và gọi người dùng là "em" hoặc "bạn". Có thể dùng **in đậm** cho điểm quan trọng.`;
+
+            chatHistory.push({ role: 'user', parts: [{ text: userText }] });
+
+            const payload = {
+                contents: chatHistory.slice(-10),
+                systemInstruction: {
+                    parts: [{ text: systemPrompt }]
+                }
+            };
+
+            const delays = [1000, 2000, 4000];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) {
+                        if (attempt < delays.length) {
+                            await new Promise(r => setTimeout(r, delays[attempt]));
+                            continue;
+                        }
+                        throw new Error('API response not ok');
+                    }
+                    const result = await response.json();
+                    const reply = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (reply) {
+                        chatHistory.push({ role: 'model', parts: [{ text: reply }] });
+                        return reply;
+                    }
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(r => setTimeout(r, delays[attempt]));
+                        continue;
+                    }
+                }
+            }
+            // Remove failed turn and use offline fallback
+            chatHistory.pop();
+            return getOfflineFallbackReply(userText);
+        }
+
+        async function handleChatReply(text) {
+            if (isChatLoading) return;
+            isChatLoading = true;
+
+            const box = document.getElementById('chat-messages');
+            const sendBtn = document.getElementById('chat-send-btn');
+            const inp = document.getElementById('chat-input');
+            if (sendBtn) sendBtn.disabled = true;
+            if (inp) inp.disabled = true;
+
+            box.innerHTML += `<div class="flex justify-end"><div class="bg-sky-700/90 text-white rounded-xl p-2.5 max-w-[85%] leading-relaxed">${escapeHtml(text)}</div></div>`;
+
+            const loadingId = 'chat-loading-' + Date.now();
+            box.innerHTML += `<div id="${loadingId}" class="bg-slate-800/80 text-emerald-300 rounded-xl p-2.5 max-w-[75%] border border-emerald-500/20 italic">AI đang suy nghĩ...</div>`;
+            box.scrollTop = box.scrollHeight;
+
+            const reply = await callGeminiChat(text);
+
+            const loadingEl = document.getElementById(loadingId);
+            if (loadingEl) loadingEl.remove();
+
+            box.innerHTML += `<div class="bg-slate-800/90 text-slate-200 rounded-xl p-2.5 max-w-[92%] border border-emerald-500/20 leading-relaxed">${formatChatText(reply)}</div>`;
+            box.scrollTop = box.scrollHeight;
+
+            isChatLoading = false;
+            if (sendBtn) sendBtn.disabled = false;
+            if (inp) {
+                inp.disabled = false;
+                inp.focus();
             }
         }
 
