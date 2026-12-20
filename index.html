@@ -1153,30 +1153,48 @@
                 return { error: 'Chưa nhập Gemini API Key (bấm nút 🔑 trên đầu Chatbot để dán key).' };
             }
             const currentDateStr = new Date().toLocaleDateString('vi-VN');
-            const systemPrompt = `Bạn là Chatbot AI chuyên gia giáo dục pháp luật về Trật tự, An toàn Giao thông đường bộ Việt Nam (ngày hiện tại: ${currentDateStr}). Hãy trả lời rõ ràng, chính xác, ngắn gọn, thân thiện với học sinh theo cấu trúc: Trả lời trực diện / mức phạt → Căn cứ pháp lý (như VBHN 55/VBHN-VPQH, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP) → Lời khuyên an toàn.`;
+            const systemPrompt = `Bạn là Chatbot AI chuyên gia giáo dục pháp luật về Trật tự, An toàn Giao thông đường bộ Việt Nam (ngày hiện tại: ${currentDateStr}).
+Hãy trả lời THẬT NHANH, NGẮN GỌN (3–5 ý súc tích), CHÍNH XÁC và thân thiện với học sinh theo cấu trúc:
+1. Trả lời trực diện / mức phạt cụ thể.
+2. Căn cứ pháp lý (bám sát VBHN 55/VBHN-VPQH ngày 23/3/2026, Nghị định 168/2024/NĐ-CP, Nghị định 238/2026/NĐ-CP).
+3. Lời khuyên an toàn ngắn gọn.
+Các mốc kiến thức chuẩn bắt buộc ghi nhớ:
+- Không đội mũ bảo hiểm (xe máy, xe máy điện, xe đạp điện, cả người lái và người ngồi sau): phạt 400.000đ – 600.000đ (NĐ 168/2024/NĐ-CP). Đội không cài quai đúng quy cách bị phạt tương tự.
+- Vượt đèn đỏ: xe máy phạt 4 – 6 triệu đồng và trừ điểm GPLX (NĐ 168/2024/NĐ-CP). Đèn vàng phải dừng trước vạch dừng, chỉ đi tiếp nếu đã qua vạch dừng.
+- Nồng độ cồn: mức 0 tuyệt đối đối với người điều khiển phương tiện.
+- Độ tuổi: đủ 16 tuổi lái xe gắn máy dưới 50cm³/xe máy điện; đủ 18 tuổi lái xe mô tô trên 50cm³ (có GPLX phù hợp).
+- Điểm GPLX: 12 điểm/năm; không bị trừ điểm trong 12 tháng liên tục được phục hồi đủ 12 điểm.
+- Trẻ em trên ô tô (từ 01/7/2026): trẻ dưới 10 tuổi và cao dưới 1,35m không ngồi cùng hàng ghế với người lái.`;
 
+            // Chỉ thử tối đa 2 model nhanh nhất, không bật google_search mặc định để phản hồi tức thì
             const attempts = [
-                { model: 'gemini-3.8-flash', useSearch: true },
-                { model: 'gemini-3.8-flash', useSearch: false },
-                { model: 'gemini-2.5-flash', useSearch: true },
-                { model: 'gemini-2.5-flash', useSearch: false }
+                { model: 'gemini-3.8-flash' },
+                { model: 'gemini-2.5-flash' }
             ];
 
             let lastError = 'Không thể kết nối tới Gemini API.';
             for (const att of attempts) {
                 const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${att.model}:generateContent?key=${encodeURIComponent(apiKey)}`;
                 const payload = {
-                    contents: chatHistory.slice(-20),
-                    systemInstruction: { parts: [{ text: systemPrompt }] }
+                    contents: chatHistory.slice(-10),
+                    systemInstruction: { parts: [{ text: systemPrompt }] },
+                    generationConfig: {
+                        temperature: 0.2,
+                        maxOutputTokens: 450
+                    }
                 };
-                if (att.useSearch) payload.tools = [{ google_search: {} }];
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 8000);
 
                 try {
                     const response = await fetch(apiUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
+                        body: JSON.stringify(payload),
+                        signal: controller.signal
                     });
+                    clearTimeout(timeoutId);
                     const result = await response.json();
                     if (!response.ok) {
                         lastError = result?.error?.message || `Lỗi HTTP ${response.status}`;
@@ -1185,19 +1203,12 @@
                     const candidate = result?.candidates?.[0];
                     const reply = candidate?.content?.parts?.[0]?.text;
                     if (reply) {
-                        let sources = [];
-                        const groundingAttributions = candidate?.groundingMetadata?.groundingAttributions || candidate?.groundingMetadata?.groundingChunks;
-                        if (Array.isArray(groundingAttributions)) {
-                            sources = groundingAttributions
-                                .map(a => ({ uri: a.web?.uri || a.uri, title: a.web?.title || a.title }))
-                                .filter(s => s.uri && s.title)
-                                .slice(0, 5);
-                        }
                         chatHistory.push({ role: 'model', parts: [{ text: reply }] });
-                        return { text: reply, sources, modelUsed: att.model };
+                        return { text: reply, sources: [], modelUsed: att.model };
                     }
                 } catch (e) {
-                    lastError = e?.message || 'Lỗi mạng khi gọi Gemini API.';
+                    clearTimeout(timeoutId);
+                    lastError = e?.name === 'AbortError' ? 'Hết thời gian chờ (quá 8 giây).' : (e?.message || 'Lỗi mạng khi gọi Gemini API.');
                 }
             }
             return { error: lastError };
