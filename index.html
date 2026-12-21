@@ -922,48 +922,6 @@
             showToast(chatAutoTTS ? '🔊 Đã bật tự động đọc câu trả lời Tiếng Việt!' : '🔈 Đã tắt tự động đọc.');
         }
 
-        function stopSpeaking() {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-            if (currentTTSAudio) {
-                try { currentTTSAudio.pause(); currentTTSAudio.currentTime = 0; } catch (e) {}
-                currentTTSAudio = null;
-            }
-        }
-
-        function speakVietnamese(text) {
-            stopSpeaking();
-            const cleanText = String(text || '')
-                .replace(/<[^>]*>/g, ' ')
-                .replace(/[*_#`]+/g, '')
-                .replace(/\s+/g, ' ')
-                .trim();
-            if (!cleanText) return;
-
-            const voice = cachedViVoice || loadVietnameseVoice();
-            if (voice && 'speechSynthesis' in window) {
-                const utter = new SpeechSynthesisUtterance(cleanText);
-                utter.lang = 'vi-VN';
-                utter.voice = voice;
-                utter.rate = 0.98;
-                window.speechSynthesis.speak(utter);
-                return;
-            }
-
-            // Dự phòng giọng đọc Tiếng Việt trực tuyến nếu máy chưa cài gói vi-VN
-            try {
-                const snippet = cleanText.slice(0, 190);
-                const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(snippet)}`;
-                currentTTSAudio = new Audio(ttsUrl);
-                currentTTSAudio.play().catch(() => {
-                    showToast('Trình duyệt chưa hỗ trợ giọng đọc Tiếng Việt trên thiết bị này.');
-                });
-            } catch (e) {
-                showToast('Không thể phát giọng đọc Tiếng Việt.');
-            }
-        }
-
         function getSyncConfig() {
             const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyOydatRnQdJCD_PevfBcBDbeJfTCCHOdndYg0UWxpHG7INOIsKfu0ztzBdjg0-938w/exec';
             try {
