@@ -789,13 +789,18 @@
                 (v.lang && v.lang.toLowerCase().startsWith('vi')) ||
                 /vietnam|tiếng việt/i.test(v.name || '')
             );
-            // Ưu tiên giọng đọc tự nhiên (Natural / Neural / Google / HoaiMy / NamMinh)
+            // Ưu tiên giọng Tiếng Việt miền Bắc chuẩn (HoaiMy / NamMinh / Hanoi / Northern / Natural)
             cachedViVoice =
-                viVoices.find(v => /natural|neural|google|hoaimy|namminh/i.test(v.name || '')) ||
+                viVoices.find(v => /hoaimy|namminh|hanoi|northern|miền bắc/i.test(v.name || '')) ||
+                viVoices.find(v => /natural|neural|online/i.test(v.name || '')) ||
+                viVoices.find(v => /google/i.test(v.name || '')) ||
                 viVoices.find(v => (v.lang || '').toLowerCase() === 'vi-vn') ||
                 viVoices[0] ||
                 null;
             return cachedViVoice;
+        }
+        if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+            window.speechSynthesis.onvoiceschanged = () => { loadVietnameseVoice(); };
         }
         let ttsQueue = [];
         let ttsSessionId = 0;
@@ -884,8 +889,8 @@
                 const utter = new SpeechSynthesisUtterance(cleanText);
                 utter.lang = 'vi-VN';
                 utter.voice = voice;
-                utter.rate = 0.96;
-                utter.pitch = 1.02;
+                utter.rate = 0.94;
+                utter.pitch = 1.0;
                 window.speechSynthesis.speak(utter);
                 return;
             }
@@ -900,7 +905,7 @@
                     utter.rate = 0.92;
                     utter.pitch = 1.0;
                     window.speechSynthesis.speak(utter);
-                    showToast('🔊 Đang đọc bằng giọng mặc định của trình duyệt (máy chưa cài gói giọng Tiếng Việt).');
+                    showToast('🔊 Mẹo: Mở bằng Microsoft Edge để có giọng đọc Hoài My / Nam Minh chuẩn miền Bắc tự nhiên nhất.');
                 } else {
                     showToast('Trình duyệt chưa hỗ trợ phát giọng đọc trên thiết bị này.');
                 }
