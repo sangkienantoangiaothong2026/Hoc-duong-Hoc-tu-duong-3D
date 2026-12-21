@@ -892,18 +892,28 @@
 
             // Dự phòng giọng đọc Tiếng Việt trực tuyến, đọc nối tiếp toàn bộ các câu
             ttsQueue = splitSpeechChunks(cleanText, 175);
+            const fallbackToBrowserSpeech = () => {
+                if (mySession !== ttsSessionId) return;
+                if ('speechSynthesis' in window) {
+                    const utter = new SpeechSynthesisUtterance(cleanText);
+                    utter.lang = 'vi-VN';
+                    utter.rate = 0.92;
+                    utter.pitch = 1.0;
+                    window.speechSynthesis.speak(utter);
+                    showToast('🔊 Đang đọc bằng giọng mặc định của trình duyệt (máy chưa cài gói giọng Tiếng Việt).');
+                } else {
+                    showToast('Trình duyệt chưa hỗ trợ phát giọng đọc trên thiết bị này.');
+                }
+            };
+
             const playNextChunk = () => {
                 if (mySession !== ttsSessionId || !ttsQueue.length) return;
                 const chunk = ttsQueue.shift();
                 const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(chunk)}`;
                 currentTTSAudio = new Audio(ttsUrl);
                 currentTTSAudio.onended = playNextChunk;
-                currentTTSAudio.onerror = playNextChunk;
-                currentTTSAudio.play().catch(() => {
-                    if (mySession === ttsSessionId) {
-                        showToast('Trình duyệt chưa hỗ trợ phát giọng đọc Tiếng Việt trên thiết bị này.');
-                    }
-                });
+                currentTTSAudio.onerror = fallbackToBrowserSpeech;
+                currentTTSAudio.play().catch(fallbackToBrowserSpeech);
             };
             playNextChunk();
         }
