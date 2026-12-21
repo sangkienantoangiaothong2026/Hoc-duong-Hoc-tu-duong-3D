@@ -413,28 +413,53 @@
             <!-- Form thêm/sửa câu hỏi -->
             <div id="admin-edit-form" class="hidden p-4 rounded-2xl bg-slate-900/90 border border-amber-400/40 mb-4 space-y-2.5 text-xs sm:text-sm">
                 <input id="adm-q-index" type="hidden" value="-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-white/10">
+                    <span id="adm-form-title" class="font-extrabold text-amber-300">✏️ Thêm / Chỉnh sửa câu hỏi &amp; đáp án</span>
+                    <select id="adm-type" onchange="toggleAdminTypeFields()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-white/15 text-white text-xs font-semibold">
+                        <option value="mcq">Dạng: Trắc nghiệm (tối đa 4 đáp án)</option>
+                        <option value="tf">Dạng: Đúng / Sai (2 đáp án)</option>
+                    </select>
+                </div>
                 <div>
                     <label class="block text-xs text-slate-300 mb-1">Nội dung câu hỏi *</label>
                     <textarea id="adm-q-text" rows="2" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white"></textarea>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input id="adm-opt-0" type="text" placeholder="Đáp án A *" class="px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
-                    <input id="adm-opt-1" type="text" placeholder="Đáp án B *" class="px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
-                    <input id="adm-opt-2" type="text" placeholder="Đáp án C" class="px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
-                    <input id="adm-opt-3" type="text" placeholder="Đáp án D" class="px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-0.5">Đáp án A *</label>
+                        <input id="adm-opt-0" type="text" placeholder="Nhập nội dung đáp án A..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-0.5">Đáp án B *</label>
+                        <input id="adm-opt-1" type="text" placeholder="Nhập nội dung đáp án B..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
+                    </div>
+                    <div id="adm-opt-wrap-2">
+                        <label class="block text-[11px] text-slate-400 mb-0.5">Đáp án C</label>
+                        <input id="adm-opt-2" type="text" placeholder="Nhập nội dung đáp án C..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
+                    </div>
+                    <div id="adm-opt-wrap-3">
+                        <label class="block text-[11px] text-slate-400 mb-0.5">Đáp án D</label>
+                        <input id="adm-opt-3" type="text" placeholder="Nhập nội dung đáp án D..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
+                    </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <select id="adm-ans" class="px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
-                        <option value="0">Đáp án đúng: A</option>
-                        <option value="1">Đáp án đúng: B</option>
-                        <option value="2">Đáp án đúng: C</option>
-                        <option value="3">Đáp án đúng: D</option>
-                    </select>
-                    <input id="adm-exp" type="text" placeholder="Giải thích căn cứ pháp lý..." class="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-0.5">Chọn đáp án đúng *</label>
+                        <select id="adm-ans" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-emerald-300 font-bold">
+                            <option value="0">Đáp án đúng: A</option>
+                            <option value="1">Đáp án đúng: B</option>
+                            <option value="2">Đáp án đúng: C</option>
+                            <option value="3">Đáp án đúng: D</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] text-slate-400 mb-0.5">Giải thích / Căn cứ pháp lý</label>
+                        <input id="adm-exp" type="text" placeholder="Ví dụ: Điều 30 VBHN 55/VBHN-VPQH..." class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white">
+                    </div>
                 </div>
-                <div class="flex justify-end gap-2">
-                    <button onclick="document.getElementById('admin-edit-form').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold">Hủy</button>
-                    <button onclick="saveAdminQuestion()" class="px-4 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-xs font-extrabold">Lưu câu hỏi</button>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button onclick="document.getElementById('admin-edit-form').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold">Hủy</button>
+                    <button onclick="saveAdminQuestion()" class="px-4 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">💾 Lưu câu hỏi &amp; đáp án</button>
                 </div>
             </div>
 
@@ -1133,18 +1158,92 @@
         function renderAdminQuestions() {
             const list = QUESTION_BANK[currentAdminLevel] || [];
             const wrap = document.getElementById('admin-questions-list');
+            const letters = ['A', 'B', 'C', 'D'];
+            if (!list.length) {
+                wrap.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">Chưa có câu hỏi nào ở cấp học này. Bấm "+ Thêm câu hỏi mới" để bắt đầu.</div>`;
+                return;
+            }
             wrap.innerHTML = list.map((item, idx) => `
-                <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div class="text-xs sm:text-sm">
-                        <div class="font-bold text-white">${idx + 1}. ${item.q}</div>
-                        <div class="text-emerald-300 text-xs mt-0.5">Đáp án đúng: ${item.opts[item.ans] || ''}</div>
+                <div class="p-3.5 rounded-2xl bg-slate-800/85 border border-white/10 hover:border-amber-400/40 transition flex flex-col gap-2">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+                        <div class="text-xs sm:text-sm flex-1">
+                            <span class="inline-block px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-slate-200 mr-1.5">${item.type === 'tf' ? 'Đúng / Sai' : 'Trắc nghiệm'}</span>
+                            <span class="font-bold text-white">${idx + 1}. ${item.q}</span>
+                        </div>
+                        <div class="flex gap-1.5 shrink-0">
+                            <button onclick="openAdminEditForm(${idx})" class="px-3 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-xs font-semibold">✏️ Sửa</button>
+                            <button onclick="deleteAdminQuestion(${idx})" class="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-xs font-semibold">🗑 Xóa</button>
+                        </div>
                     </div>
-                    <div class="flex gap-1.5 shrink-0">
-                        <button onclick="openAdminEditForm(${idx})" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-200 text-xs font-semibold">Sửa</button>
-                        <button onclick="deleteAdminQuestion(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-semibold">Xóa</button>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] sm:text-xs">
+                        ${(item.opts || []).map((opt, oIdx) => `
+                            <div class="px-2.5 py-1 rounded-lg border ${oIdx === item.ans ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold' : 'bg-slate-900/60 border-white/10 text-slate-300'}">
+                                ${letters[oIdx] || oIdx + 1}. ${opt} ${oIdx === item.ans ? '✅' : ''}
+                            </div>
+                        `).join('')}
                     </div>
+                    ${item.exp ? `<div class="text-[11px] text-amber-200/90 italic">💡 Giải thích: ${item.exp}</div>` : ''}
                 </div>
             `).join('');
+        }
+
+        function toggleAdminTypeFields() {
+            const type = document.getElementById('adm-type').value;
+            const isTF = type === 'tf';
+            document.getElementById('adm-opt-wrap-2').classList.toggle('hidden', isTF);
+            document.getElementById('adm-opt-wrap-3').classList.toggle('hidden', isTF);
+            const ansSel = document.getElementById('adm-ans');
+            Array.from(ansSel.options).forEach((o, i) => {
+                o.disabled = isTF && i >= 2;
+                o.hidden = isTF && i >= 2;
+            });
+            if (isTF && parseInt(ansSel.value, 10) >= 2) ansSel.value = '0';
+        }
+
+        function openAdminEditForm(idx) {
+            const form = document.getElementById('admin-edit-form');
+            form.classList.remove('hidden');
+            document.getElementById('adm-q-index').value = idx;
+            const titleEl = document.getElementById('adm-form-title');
+            if (idx === -1) {
+                titleEl.textContent = '➕ Thêm câu hỏi & đáp án mới';
+                document.getElementById('adm-type').value = 'mcq';
+                document.getElementById('adm-q-text').value = '';
+                [0,1,2,3].forEach(i => document.getElementById(`adm-opt-${i}`).value = '');
+                document.getElementById('adm-ans').value = '0';
+                document.getElementById('adm-exp').value = '';
+            } else {
+                const item = QUESTION_BANK[currentAdminLevel][idx];
+                titleEl.textContent = `✏️ Chỉnh sửa câu hỏi số ${idx + 1} (${LEVEL_LABELS[currentAdminLevel]})`;
+                document.getElementById('adm-type').value = item.type === 'tf' || (item.opts && item.opts.length === 2) ? 'tf' : 'mcq';
+                document.getElementById('adm-q-text').value = item.q || '';
+                [0,1,2,3].forEach(i => document.getElementById(`adm-opt-${i}`).value = (item.opts && item.opts[i]) || '');
+                document.getElementById('adm-ans').value = String(item.ans || 0);
+                document.getElementById('adm-exp').value = item.exp || '';
+            }
+            toggleAdminTypeFields();
+            form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function saveAdminQuestion() {
+            const idx = parseInt(document.getElementById('adm-q-index').value, 10);
+            const type = document.getElementById('adm-type').value;
+            const q = document.getElementById('adm-q-text').value.trim();
+            const rawOpts = (type === 'tf' ? [0,1] : [0,1,2,3]).map(i => document.getElementById(`adm-opt-${i}`).value.trim());
+            const opts = rawOpts.filter(Boolean);
+            const ans = Math.min(parseInt(document.getElementById('adm-ans').value, 10) || 0, Math.max(0, opts.length - 1));
+            const exp = document.getElementById('adm-exp').value.trim();
+            if (!q || opts.length < 2) {
+                showToast('Cần nhập nội dung câu hỏi và ít nhất 2 đáp án!');
+                return;
+            }
+            const newObj = { type: opts.length === 2 ? 'tf' : 'mcq', q, opts, ans, exp };
+            if (idx === -1) QUESTION_BANK[currentAdminLevel].push(newObj);
+            else QUESTION_BANK[currentAdminLevel][idx] = newObj;
+            saveQuestionBank();
+            document.getElementById('admin-edit-form').classList.add('hidden');
+            renderAdminQuestions();
+            showToast(idx === -1 ? 'Đã thêm câu hỏi mới!' : 'Đã cập nhật câu hỏi & đáp án thành công!');
         }
 
         function openAdminEditForm(idx) {
