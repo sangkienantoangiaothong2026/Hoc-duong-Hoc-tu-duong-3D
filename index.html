@@ -36,14 +36,13 @@
             border: 1px solid rgba(255, 255, 255, 0.14);
         }
         .slogan-badge {
-            background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(245, 158, 11, 0.18), rgba(59, 130, 246, 0.18));
-            border: 1px solid rgba(251, 191, 36, 0.45);
-            box-shadow: 0 0 28px rgba(251, 191, 36, 0.2), inset 0 0 18px rgba(255, 255, 255, 0.06);
+            background: rgba(15, 23, 42, 0.88);
+            border: 2px solid #facc15;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), 0 0 18px rgba(250, 204, 21, 0.25);
         }
         .slogan-text {
-            background: linear-gradient(90deg, #34d399 0%, #fbbf24 50%, #60a5fa 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #fef08a;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
         }
         /* Print styles cho Giấy chứng nhận */
         @media print {
@@ -269,6 +268,7 @@
                 </div>
             </div>
             <div class="flex items-center gap-1.5">
+                <button id="btn-chat-autotts" onclick="toggleChatAutoTTS()" title="Tự động đọc câu trả lời bằng giọng Tiếng Việt" class="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs">🔈</button>
                 <button onclick="promptGeminiApiKey()" title="Cài đặt Gemini API Key" class="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs">🔑</button>
                 <button onclick="resetChat()" title="Làm mới hội thoại" class="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs">↺</button>
                 <button onclick="toggleChatbot()" title="Đóng" class="p-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-xs">✕</button>
@@ -698,330 +698,92 @@
             return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><rect x="8" y="8" width="64" height="64" rx="8" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">${s.code === 'I.408' ? 'P' : (s.code === 'I.407a' ? '↑' : 'i')}</text></svg>`;
         }
 
-        function filterSignsByType(type) {
-            currentSignType = type;
-            document.querySelectorAll('#sign-tabs .sign-tab').forEach(btn => {
-                const isActive = btn.getAttribute('data-type') === type;
-                btn.classList.toggle('ring-2', isActive);
-                btn.classList.toggle('ring-white', isActive);
-                btn.classList.toggle('scale-[1.03]', isActive);
-            });
-            renderSigns();
+        let chatAutoTTS = false;
+        let cachedViVoice = null;
+        let currentTTSAudio = null;
+        let toastTimer = null;
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                el.classList.add('hidden');
+            }, 3000);
         }
 
-        function openSignsModal() {
-            currentSignType = 'all';
-            renderSigns();
-            document.getElementById('modal-signs').classList.remove('hidden');
+        function loadVietnameseVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices() || [];
+            cachedViVoice = voices.find(v => v.lang && v.lang.toLowerCase() === 'vi-vn')
+                || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('vi'))
+                || voices.find(v => /vietnam|tiếng việt/i.test(v.name || ''))
+                || null;
+            return cachedViVoice;
         }
 
-        function renderSigns() {
-            const q = (document.getElementById('sign-search').value || '').toLowerCase();
-            const list = SIGNS_DATA.filter(s => {
-                const matchType = currentSignType === 'all' || s.type === currentSignType;
-                const matchQuery = s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.tip || '').toLowerCase().includes(q);
-                return matchType && matchQuery;
-            });
-            const grid = document.getElementById('signs-grid');
-            if (!list.length) {
-                grid.innerHTML = `<div class="col-span-full text-center text-slate-400 text-sm py-8">Không tìm thấy biển báo phù hợp.</div>`;
-                return;
+        if ('speechSynthesis' in window) {
+            loadVietnameseVoice();
+            window.speechSynthesis.onvoiceschanged = loadVietnameseVoice;
+        }
+
+        function toggleChatAutoTTS() {
+            chatAutoTTS = !chatAutoTTS;
+            const btn = document.getElementById('btn-chat-autotts');
+            if (btn) {
+                btn.textContent = chatAutoTTS ? '🔊' : '🔈';
+                btn.classList.toggle('bg-amber-400/80', chatAutoTTS);
+                btn.classList.toggle('text-slate-950', chatAutoTTS);
             }
-            grid.innerHTML = list.map(s => {
-                const meta = SIGN_GROUP_META[s.type] || SIGN_GROUP_META.info;
-                return `
-                <div class="p-3 rounded-2xl bg-slate-800/85 border border-white/10 hover:border-emerald-400/40 transition text-center flex flex-col justify-between">
-                    <div>
-                        ${makeSignSVG(s)}
-                        <div class="text-xs font-extrabold text-amber-300 mt-2">${s.code}</div>
-                        <div class="text-xs font-semibold text-white mt-0.5 leading-snug">${s.name}</div>
-                        <div class="text-[11px] text-slate-300 mt-1">${s.tip || ''}</div>
-                    </div>
-                    <div class="mt-2">
-                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.badge}">${meta.label}</span>
-                    </div>
-                </div>`;
-            }).join('');
+            if (!chatAutoTTS && 'speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            showToast(chatAutoTTS ? '🔊 Đã bật tự động đọc câu trả lời Tiếng Việt!' : '🔈 Đã tắt tự động đọc.');
+        }
+
+        function stopSpeaking() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            if (currentTTSAudio) {
+                try { currentTTSAudio.pause(); currentTTSAudio.currentTime = 0; } catch (e) {}
+                currentTTSAudio = null;
+            }
         }
 
         function speakVietnamese(text) {
-            if (!('speechSynthesis' in window)) {
-                showToast('Trình duyệt này chưa hỗ trợ đọc văn bản.');
+            stopSpeaking();
+            const clean = String(text || '')
+                .replace(/\*\*(.*?)\*\*/g, '$1')
+                .replace(/[*_#`•]/g, '')
+                .replace(/\n+/g, '. ')
+                .replace(/\s+/g, ' ')
+                .trim();
+            if (!clean) return;
+
+            const viVoice = cachedViVoice || loadVietnameseVoice();
+            if (viVoice && 'speechSynthesis' in window) {
+                const utter = new SpeechSynthesisUtterance(clean);
+                utter.lang = 'vi-VN';
+                utter.voice = viVoice;
+                utter.rate = 0.98;
+                utter.pitch = 1.0;
+                window.speechSynthesis.speak(utter);
                 return;
             }
-            window.speechSynthesis.cancel();
-            const clean = text.replace(/[*_#`•]/g, '').replace(/\n+/g, '. ');
-            const utter = new SpeechSynthesisUtterance(clean);
-            utter.lang = 'vi-VN';
-            utter.rate = 1.0;
-            window.speechSynthesis.speak(utter);
-        }
 
-        function startVoiceInput() {
-            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRec) {
-                showToast('Trình duyệt chưa hỗ trợ nhận diện giọng nói (hãy dùng Chrome/Edge).');
-                return;
-            }
-            const btn = document.getElementById('btn-chat-mic');
-            const recognition = new SpeechRec();
-            recognition.lang = 'vi-VN';
-            recognition.interimResults = false;
-            btn.classList.add('bg-rose-500/40', 'text-rose-200');
-            showToast('🎤 Đang nghe... em hãy nói câu hỏi nhé!');
-
-            recognition.onresult = (event) => {
-                const transcript = event.results[0][0].transcript;
-                document.getElementById('chat-input').value = transcript;
-                btn.classList.remove('bg-rose-500/40', 'text-rose-200');
-                sendChat();
-            };
-            recognition.onerror = () => {
-                btn.classList.remove('bg-rose-500/40', 'text-rose-200');
-                showToast('Không nghe rõ, em thử nói lại nhé!');
-            };
-            recognition.onend = () => {
-                btn.classList.remove('bg-rose-500/40', 'text-rose-200');
-            };
-            recognition.start();
-        }
-
-        function saveQuestionBank() {
+            // Dự phòng giọng đọc Tiếng Việt chuẩn khi máy chưa cài gói giọng vi-VN
+            const shortText = clean.slice(0, 190);
+            const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(shortText)}`;
             try {
-                localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(QUESTION_BANK));
-            } catch (e) {}
-        }
-
-        // ==================== ÂM THANH WEB AUDIO API ====================
-        let soundEnabled = true;
-        let audioCtx = null;
-
-        function getAudioCtx() {
-            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            return audioCtx;
-        }
-
-        function toggleSound() {
-            soundEnabled = !soundEnabled;
-            document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
-        }
-
-        function playTone(freq, duration = 0.15, type = 'sine') {
-            if (!soundEnabled) return;
-            try {
-                const ctx = getAudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, ctx.currentTime);
-                gain.gain.setValueAtTime(0.12, ctx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start();
-                osc.stop(ctx.currentTime + duration);
-            } catch (e) {}
-        }
-
-        function playHorn() {
-            if (!soundEnabled) return;
-            playTone(340, 0.25, 'sawtooth');
-            setTimeout(() => playTone(420, 0.25, 'sawtooth'), 60);
-        }
-
-        function showToast(msg) {
-            const t = document.getElementById('toast');
-            t.textContent = msg;
-            t.classList.remove('hidden');
-            setTimeout(() => t.classList.add('hidden'), 2600);
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.add('hidden');
-        }
-
-        function showScreen(id) {
-            ['screen-home', 'screen-info', 'screen-quiz', 'screen-result'].forEach(s => {
-                document.getElementById(s).classList.add('hidden');
-            });
-            document.getElementById(id).classList.remove('hidden');
-        }
-
-        // ==================== LOGIC QUIZ & GIẤY CHỨNG NHẬN ====================
-        let currentLevel = 'primary';
-        let currentStudent = { name: '', className: '', school: '' };
-        let quizList = [];
-        let quizIndex = 0;
-        let correctCount = 0;
-        let wrongAnswers = [];
-        let lastResult = null;
-
-        function openInfoForm(level) {
-            currentLevel = level;
-            document.getElementById('info-level-badge').textContent = LEVEL_LABELS[level];
-            document.getElementById('info-error').classList.add('hidden');
-            showScreen('screen-info');
-        }
-
-        function startQuiz() {
-            const name = document.getElementById('inp-name').value.trim();
-            const cls = document.getElementById('inp-class').value.trim();
-            const school = document.getElementById('inp-school').value.trim();
-            const err = document.getElementById('info-error');
-            if (!name || !cls || !school) {
-                err.textContent = 'Vui lòng điền đầy đủ Họ tên, Lớp và Trường học để bắt đầu.';
-                err.classList.remove('hidden');
-                return;
-            }
-            currentStudent = { name, className: cls, school };
-            quizList = [...(QUESTION_BANK[currentLevel] || [])];
-            quizIndex = 0;
-            correctCount = 0;
-            wrongAnswers = [];
-            showScreen('screen-quiz');
-            renderQuestion();
-        }
-
-        function restartQuiz() {
-            quizIndex = 0;
-            correctCount = 0;
-            wrongAnswers = [];
-            showScreen('screen-quiz');
-            renderQuestion();
-        }
-
-        function renderQuestion() {
-            const item = quizList[quizIndex];
-            if (!item) return finishQuiz();
-
-            const total = quizList.length;
-            document.getElementById('quiz-level-label').textContent = LEVEL_LABELS[currentLevel];
-            document.getElementById('quiz-progress-text').textContent = `Câu ${quizIndex + 1}/${total}`;
-            document.getElementById('quiz-correct-count').textContent = correctCount;
-            document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / total) * 100}%`;
-            document.getElementById('quiz-type-badge').textContent = item.type === 'tf' ? 'Đúng / Sai' : 'Trắc nghiệm';
-            document.getElementById('quiz-question').textContent = item.q;
-            document.getElementById('quiz-feedback').classList.add('hidden');
-            document.getElementById('btn-next-q').classList.add('hidden');
-
-            const optWrap = document.getElementById('quiz-options');
-            optWrap.innerHTML = '';
-            const letters = ['A', 'B', 'C', 'D'];
-            item.opts.forEach((opt, idx) => {
-                const btn = document.createElement('button');
-                btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/15 text-sm sm:text-base font-medium text-white transition flex items-start gap-2.5';
-                btn.innerHTML = `<span class="w-6 h-6 rounded-lg bg-white/10 flex items-center justify-center text-xs font-bold shrink-0">${letters[idx] || ''}</span><span>${opt}</span>`;
-                btn.onclick = () => selectAnswer(idx, btn);
-                optWrap.appendChild(btn);
-            });
-        }
-
-        function selectAnswer(idx, clickedBtn) {
-            const item = quizList[quizIndex];
-            const buttons = document.querySelectorAll('#quiz-options button');
-            buttons.forEach(b => b.disabled = true);
-
-            const fb = document.getElementById('quiz-feedback');
-            fb.classList.remove('hidden', 'bg-emerald-500/20', 'border-emerald-400/50', 'text-emerald-100', 'bg-rose-500/20', 'border-rose-400/50', 'text-rose-100');
-
-            if (idx === item.ans) {
-                correctCount++;
-                playTone(660, 0.14);
-                clickedBtn.classList.add('!bg-emerald-600/70', '!border-emerald-300');
-                fb.classList.add('bg-emerald-500/20', 'border-emerald-400/50', 'text-emerald-100');
-                fb.innerHTML = `<strong>✅ Chính xác!</strong> ${item.exp || ''}`;
-            } else {
-                playTone(220, 0.2, 'sawtooth');
-                clickedBtn.classList.add('!bg-rose-600/70', '!border-rose-300');
-                if (buttons[item.ans]) buttons[item.ans].classList.add('!bg-emerald-600/50', '!border-emerald-300');
-                wrongAnswers.push({ q: item.q, yourAns: item.opts[idx], rightAns: item.opts[item.ans], exp: item.exp });
-                fb.classList.add('bg-rose-500/20', 'border-rose-400/50', 'text-rose-100');
-                fb.innerHTML = `<strong>❌ Chưa đúng!</strong> Đáp án đúng: <strong>${item.opts[item.ans]}</strong>. ${item.exp || ''}`;
-            }
-
-            document.getElementById('quiz-correct-count').textContent = correctCount;
-            document.getElementById('btn-next-q').classList.remove('hidden');
-        }
-
-        function nextQuestion() {
-            quizIndex++;
-            if (quizIndex >= quizList.length) finishQuiz();
-            else renderQuestion();
-        }
-
-        function finishQuiz() {
-            const total = quizList.length || 1;
-            const percent = Math.round((correctCount / total) * 100);
-            const passed = percent >= 83;
-            const rank = percent >= 90 ? 'Đạt (Xuất sắc)' : (passed ? 'Đạt' : 'Chưa đạt');
-
-            document.getElementById('res-icon').textContent = passed ? '🏆' : '📚';
-            document.getElementById('res-title').textContent = passed ? 'Chúc mừng em đã ĐẠT chuẩn!' : 'Cần cố gắng thêm nhé!';
-            document.getElementById('res-subtitle').textContent = `${currentStudent.name} – Lớp ${currentStudent.className} – ${currentStudent.school}`;
-            document.getElementById('res-correct').textContent = `${correctCount}/${total}`;
-            document.getElementById('res-percent').textContent = `${percent}%`;
-            document.getElementById('res-rank').textContent = rank;
-
-            document.getElementById('btn-certificate').classList.toggle('hidden', !passed);
-            document.getElementById('wrong-review-list').classList.add('hidden');
-
-            const record = {
-                time: new Date().toLocaleString('vi-VN'),
-                name: currentStudent.name,
-                className: currentStudent.className,
-                school: currentStudent.school,
-                level: currentLevel,
-                levelLabel: LEVEL_LABELS[currentLevel],
-                correct: correctCount,
-                total,
-                score: `${percent}%`,
-                percent,
-                synced: false
-            };
-            lastResult = record;
-            saveSurveyRecord(record);
-            showScreen('screen-result');
-        }
-
-        function toggleWrongReview() {
-            const list = document.getElementById('wrong-review-list');
-            if (!list.classList.contains('hidden')) {
-                list.classList.add('hidden');
-                return;
-            }
-            if (wrongAnswers.length === 0) {
-                list.innerHTML = '<p class="text-emerald-300 text-sm">🎉 Tuyệt vời! Em không làm sai câu nào.</p>';
-            } else {
-                list.innerHTML = wrongAnswers.map((w, i) => `
-                    <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-xs sm:text-sm">
-                        <div class="font-bold text-white mb-1">${i + 1}. ${w.q}</div>
-                        <div class="text-rose-300">Em chọn: ${w.yourAns}</div>
-                        <div class="text-emerald-300">Đáp án đúng: ${w.rightAns}</div>
-                        <div class="text-slate-300 mt-1">${w.exp || ''}</div>
-                    </div>
-                `).join('');
-            }
-            list.classList.remove('hidden');
-        }
-
-        function openCertificateModal() {
-            if (!lastResult) return;
-            document.getElementById('cert-name').textContent = lastResult.name;
-            document.getElementById('cert-class').textContent = lastResult.className;
-            document.getElementById('cert-school').textContent = lastResult.school;
-            document.getElementById('cert-level').textContent = lastResult.levelLabel;
-            document.getElementById('cert-score').textContent = `${lastResult.correct}/${lastResult.total} câu (${lastResult.score})`;
-            document.getElementById('cert-code').textContent = `ATGT-${Math.floor(100000 + Math.random() * 900000)}`;
-            document.getElementById('cert-date').textContent = new Date().toLocaleDateString('vi-VN');
-            document.getElementById('modal-certificate').classList.remove('hidden');
-        }
-
-        // ==================== KHẢO SÁT & GOOGLE SHEETS ====================
-        function getSyncConfig() {
-            try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEY_SYNC)) || { url: '', auto: false };
+                currentTTSAudio = new Audio(ttsUrl);
+                currentTTSAudio.play().catch(() => {
+                    showToast('Máy chưa có giọng Tiếng Việt; hãy bật mạng hoặc cài gói Tiếng Việt trong trình duyệt.');
+                });
             } catch (e) {
-                return { url: '', auto: false };
+                showToast('Không thể phát giọng đọc Tiếng Việt trên thiết bị này.');
             }
         }
 
@@ -1403,8 +1165,14 @@
                 speakBtn.className = 'px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] text-sky-200';
                 speakBtn.textContent = '🔊 Nghe đọc';
                 speakBtn.onclick = () => speakVietnamese(rawText);
+                const stopBtn = document.createElement('button');
+                stopBtn.className = 'px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] text-rose-200';
+                stopBtn.textContent = '⏹ Dừng';
+                stopBtn.onclick = () => stopSpeaking();
                 actionBar.appendChild(speakBtn);
+                actionBar.appendChild(stopBtn);
                 div.appendChild(actionBar);
+                if (chatAutoTTS) speakVietnamese(rawText);
             }
             box.appendChild(div);
             box.scrollTop = box.scrollHeight;
@@ -1493,7 +1261,16 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
                     clearTimeout(timeoutId);
                     const result = await response.json();
                     if (!response.ok) {
-                        lastError = result?.error?.message || `Lỗi HTTP ${response.status}`;
+                        const rawMsg = result?.error?.message || `Lỗi HTTP ${response.status}`;
+                        // Nếu máy chủ quá tải tạm thời (503 / high demand), tự động thử lại 1 lần sau 800ms
+                        if ((response.status === 503 || /high demand|overloaded/i.test(rawMsg)) && !att._retried) {
+                            att._retried = true;
+                            await new Promise(r => setTimeout(r, 800));
+                            attempts.push(att);
+                        }
+                        lastError = /high demand|overloaded/i.test(rawMsg)
+                            ? 'Máy chủ Gemini đang quá tải tạm thời. Hệ thống đã chuyển sang dữ liệu ngoại tuyến chuẩn pháp lý — em hãy thử lại sau ít giây nhé!'
+                            : rawMsg;
                         continue;
                     }
                     const candidate = result?.candidates?.[0];
