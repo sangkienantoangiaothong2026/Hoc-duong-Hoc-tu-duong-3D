@@ -334,11 +334,11 @@
 
             <!-- Cấu hình Webhook Google Sheets -->
             <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-sky-400/30 mb-4 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
-                <input id="webhook-url" type="text" placeholder="Dán URL Google Apps Script Webhook (https://script.google.com/.../exec)" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs sm:text-sm">
+                <input id="webhook-url" type="text" placeholder="Dán URL Google Apps Script Webhook (https://script.google.com/.../exec)" class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs sm:text-sm disabled:opacity-60">
                 <label class="flex items-center gap-1.5 text-xs text-slate-200 whitespace-nowrap">
                     <input id="webhook-auto" type="checkbox" class="rounded"> Tự động đồng bộ
                 </label>
-                <button onclick="saveSyncConfig()" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs whitespace-nowrap">Lưu cấu hình</button>
+                <button onclick="saveSyncConfig()" id="btn-save-sync" class="px-3 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs whitespace-nowrap">🔒 Lưu (Admin)</button>
                 <button onclick="syncAllRecords()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs whitespace-nowrap">☁️ Đồng bộ ngay</button>
             </div>
 
@@ -410,16 +410,29 @@
                 <button onclick="openAdminEditForm(-1)" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">+ Thêm câu hỏi mới</button>
             </div>
 
-            <!-- Form thêm/sửa câu hỏi -->
-            <div id="admin-edit-form" class="hidden p-4 rounded-2xl bg-slate-900/90 border border-amber-400/40 mb-4 space-y-2.5 text-xs sm:text-sm">
-                <input id="adm-q-index" type="hidden" value="-1">
-                <div class="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-white/10">
-                    <span id="adm-form-title" class="font-extrabold text-amber-300">✏️ Thêm / Chỉnh sửa câu hỏi &amp; đáp án</span>
-                    <select id="adm-type" onchange="toggleAdminTypeFields()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-white/15 text-white text-xs font-semibold">
-                        <option value="mcq">Dạng: Trắc nghiệm (tối đa 4 đáp án)</option>
-                        <option value="tf">Dạng: Đúng / Sai (2 đáp án)</option>
-                    </select>
+            <!-- Cấu hình Link đồng bộ Google Sheets dành riêng cho Admin -->
+            <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-sky-400/30 mb-4 flex flex-col sm:flex-row gap-2 items-stretch sm:items-center text-xs">
+                <span class="font-bold text-sky-300 whitespace-nowrap">☁️ Link Google Sheets:</span>
+                <input id="adm-webhook-url" type="text" placeholder="Dán URL Web App Google Apps Script của đơn vị..." class="flex-1 px-3 py-1.5 rounded-lg bg-slate-800 border border-white/15 text-white text-xs">
+                <label class="flex items-center gap-1.5 text-slate-200 whitespace-nowrap">
+                    <input id="adm-webhook-auto" type="checkbox" class="rounded"> Tự động
+                </label>
+                <button onclick="saveAdminSyncConfig()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold whitespace-nowrap">💾 Lưu Link</button>
+            </div>
+
+            <!-- Form thêm/sửa câu hỏi & đáp án dành cho Admin -->
+            <div id="admin-edit-form" class="hidden p-4 rounded-2xl bg-slate-900/90 border border-amber-400/40 mb-4 space-y-3 text-xs sm:text-sm">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 id="adm-form-title" class="font-extrabold text-amber-300">✏️ Chỉnh sửa câu hỏi &amp; đáp án</h3>
+                    <div class="flex items-center gap-2">
+                        <label for="adm-type" class="text-[11px] text-slate-300">Loại câu hỏi:</label>
+                        <select id="adm-type" onchange="toggleAdminTypeFields()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-white/15 text-white text-xs font-semibold">
+                            <option value="mcq">Trắc nghiệm (4 đáp án)</option>
+                            <option value="tf">Đúng / Sai (2 đáp án)</option>
+                        </select>
+                    </div>
                 </div>
+                <input id="adm-q-index" type="hidden" value="-1">
                 <div>
                     <label class="block text-xs text-slate-300 mb-1">Nội dung câu hỏi *</label>
                     <textarea id="adm-q-text" rows="2" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white"></textarea>
@@ -965,10 +978,27 @@
         }
 
         function saveSyncConfig() {
+            if (!isAdminLoggedIn) {
+                showToast('🔒 Chỉ Admin mới có quyền thay đổi link đồng bộ Google Sheets!');
+                openAdminModal();
+                return;
+            }
             const url = document.getElementById('webhook-url').value.trim();
             const auto = document.getElementById('webhook-auto').checked;
             localStorage.setItem(STORAGE_KEY_SYNC, JSON.stringify({ url, auto }));
             showToast('Đã lưu cấu hình đồng bộ Google Sheets!');
+        }
+
+        function saveAdminSyncConfig() {
+            if (!isAdminLoggedIn) return;
+            const url = document.getElementById('adm-webhook-url').value.trim();
+            const auto = document.getElementById('adm-webhook-auto').checked;
+            localStorage.setItem(STORAGE_KEY_SYNC, JSON.stringify({ url, auto }));
+            const sUrl = document.getElementById('webhook-url');
+            const sAuto = document.getElementById('webhook-auto');
+            if (sUrl) sUrl.value = url;
+            if (sAuto) sAuto.checked = auto;
+            showToast('✅ Đã cập nhật link đồng bộ Google Sheets cho đơn vị!');
         }
 
         function loadSurveyRecords() {
@@ -1001,8 +1031,12 @@
 
         function openSurveyModal() {
             const cfg = getSyncConfig();
-            document.getElementById('webhook-url').value = cfg.url || '';
-            document.getElementById('webhook-auto').checked = !!cfg.auto;
+            const urlEl = document.getElementById('webhook-url');
+            const autoEl = document.getElementById('webhook-auto');
+            urlEl.value = cfg.url || '';
+            urlEl.disabled = !isAdminLoggedIn;
+            autoEl.checked = !!cfg.auto;
+            autoEl.disabled = !isAdminLoggedIn;
             renderSurveyTable();
             document.getElementById('modal-survey').classList.remove('hidden');
         }
@@ -1110,6 +1144,11 @@
             if (pass === getAdminPass()) {
                 isAdminLoggedIn = true;
                 closeModal('modal-admin-login');
+                const cfg = getSyncConfig();
+                const aUrl = document.getElementById('adm-webhook-url');
+                const aAuto = document.getElementById('adm-webhook-auto');
+                if (aUrl) aUrl.value = cfg.url || '';
+                if (aAuto) aAuto.checked = !!cfg.auto;
                 document.getElementById('modal-admin-panel').classList.remove('hidden');
                 switchAdminLevel(currentAdminLevel);
             } else {
@@ -1158,6 +1197,8 @@
             currentAdminLevel = level;
             ['primary', 'secondary', 'highschool'].forEach(l => {
                 const btn = document.getElementById(`adm-tab-${l}`);
+                const count = (QUESTION_BANK[l] || []).length;
+                btn.textContent = `${LEVEL_LABELS[l]} (${count})`;
                 btn.className = l === level
                     ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-slate-950'
                     : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-white/10 text-white';
@@ -1165,36 +1206,46 @@
             renderAdminQuestions();
         }
 
+        function saveQuestionBank() {
+            try {
+                localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(QUESTION_BANK));
+            } catch (e) {
+                showToast('Không thể lưu thay đổi vào bộ nhớ trình duyệt.');
+            }
+        }
+
         function renderAdminQuestions() {
+            const container = document.getElementById('admin-questions-list');
+            if (!container) return;
             const list = QUESTION_BANK[currentAdminLevel] || [];
-            const wrap = document.getElementById('admin-questions-list');
-            const letters = ['A', 'B', 'C', 'D'];
             if (!list.length) {
-                wrap.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">Chưa có câu hỏi nào ở cấp học này. Bấm "+ Thêm câu hỏi mới" để bắt đầu.</div>`;
+                container.innerHTML = '<div class="p-6 text-center text-slate-400 text-sm">Chưa có câu hỏi nào ở cấp học này. Hãy bấm <strong>+ Thêm câu hỏi mới</strong>!</div>';
                 return;
             }
-            wrap.innerHTML = list.map((item, idx) => `
-                <div class="p-3.5 rounded-2xl bg-slate-800/85 border border-white/10 hover:border-amber-400/40 transition flex flex-col gap-2">
-                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
-                        <div class="text-xs sm:text-sm flex-1">
-                            <span class="inline-block px-2 py-0.5 rounded bg-white/10 text-[10px] font-bold text-slate-200 mr-1.5">${item.type === 'tf' ? 'Đúng / Sai' : 'Trắc nghiệm'}</span>
-                            <span class="font-bold text-white">${idx + 1}. ${item.q}</span>
-                        </div>
-                        <div class="flex gap-1.5 shrink-0">
-                            <button onclick="openAdminEditForm(${idx})" class="px-3 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/30 text-sky-200 text-xs font-semibold">✏️ Sửa</button>
-                            <button onclick="deleteAdminQuestion(${idx})" class="px-3 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/30 text-rose-200 text-xs font-semibold">🗑 Xóa</button>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] sm:text-xs">
-                        ${(item.opts || []).map((opt, oIdx) => `
-                            <div class="px-2.5 py-1 rounded-lg border ${oIdx === item.ans ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold' : 'bg-slate-900/60 border-white/10 text-slate-300'}">
-                                ${letters[oIdx] || oIdx + 1}. ${opt} ${oIdx === item.ans ? '✅' : ''}
+            const letters = ['A', 'B', 'C', 'D'];
+            container.innerHTML = list.map((item, idx) => {
+                const isTF = item.type === 'tf';
+                const optsHtml = (item.opts || []).map((opt, oi) => {
+                    const isCorrect = oi === Number(item.ans);
+                    return `<div class="px-2.5 py-1.5 rounded-lg border text-xs ${isCorrect ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold' : 'bg-slate-800/70 border-white/10 text-slate-300'}">${letters[oi] || oi + 1}. ${opt} ${isCorrect ? '✅' : ''}</div>`;
+                }).join('');
+                return `
+                    <div class="p-3.5 rounded-2xl bg-slate-900/75 border border-white/10 space-y-2">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="flex-1 text-xs sm:text-sm text-white font-semibold leading-snug">
+                                <span class="inline-block px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold mr-1.5">${isTF ? 'Đúng / Sai' : 'Trắc nghiệm'}</span>
+                                ${idx + 1}. ${item.q}
                             </div>
-                        `).join('')}
+                            <div class="flex gap-1.5 shrink-0">
+                                <button onclick="openAdminEditForm(${idx})" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-200 text-xs font-semibold">✏️ Sửa</button>
+                                <button onclick="deleteAdminQuestion(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-semibold">🗑 Xóa</button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${optsHtml}</div>
+                        ${item.exp ? `<div class="text-[11px] text-amber-200/90 italic">💡 Giải thích: ${item.exp}</div>` : ''}
                     </div>
-                    ${item.exp ? `<div class="text-[11px] text-amber-200/90 italic">💡 Giải thích: ${item.exp}</div>` : ''}
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         function toggleAdminTypeFields() {
@@ -1203,74 +1254,100 @@
             document.getElementById('adm-opt-wrap-2').classList.toggle('hidden', isTF);
             document.getElementById('adm-opt-wrap-3').classList.toggle('hidden', isTF);
             const ansSel = document.getElementById('adm-ans');
-            Array.from(ansSel.options).forEach((o, i) => {
-                o.disabled = isTF && i >= 2;
-                o.hidden = isTF && i >= 2;
-            });
-            if (isTF && parseInt(ansSel.value, 10) >= 2) ansSel.value = '0';
+            const prevVal = Number(ansSel.value) || 0;
+            if (isTF) {
+                if (!document.getElementById('adm-opt-0').value) document.getElementById('adm-opt-0').value = 'Đúng';
+                if (!document.getElementById('adm-opt-1').value) document.getElementById('adm-opt-1').value = 'Sai';
+                ansSel.innerHTML = `<option value="0">Đáp án đúng: A</option><option value="1">Đáp án đúng: B</option>`;
+                ansSel.value = prevVal > 1 ? '0' : String(prevVal);
+            } else {
+                ansSel.innerHTML = `
+                    <option value="0">Đáp án đúng: A</option>
+                    <option value="1">Đáp án đúng: B</option>
+                    <option value="2">Đáp án đúng: C</option>
+                    <option value="3">Đáp án đúng: D</option>
+                `;
+                ansSel.value = String(prevVal);
+            }
         }
 
-        function openAdminEditForm(idx) {
+        function openAdminEditForm(index) {
             const form = document.getElementById('admin-edit-form');
-            form.classList.remove('hidden');
-            document.getElementById('adm-q-index').value = idx;
-            const titleEl = document.getElementById('adm-form-title');
-            if (idx === -1) {
-                titleEl.textContent = '➕ Thêm câu hỏi & đáp án mới';
+            const title = document.getElementById('adm-form-title');
+            document.getElementById('adm-q-index').value = index;
+            if (index === -1) {
+                title.textContent = '➕ Thêm câu hỏi mới';
                 document.getElementById('adm-type').value = 'mcq';
                 document.getElementById('adm-q-text').value = '';
-                [0,1,2,3].forEach(i => document.getElementById(`adm-opt-${i}`).value = '');
+                for (let i = 0; i < 4; i++) document.getElementById(`adm-opt-${i}`).value = '';
                 document.getElementById('adm-ans').value = '0';
                 document.getElementById('adm-exp').value = '';
+                toggleAdminTypeFields();
             } else {
-                const item = QUESTION_BANK[currentAdminLevel][idx];
-                titleEl.textContent = `✏️ Chỉnh sửa câu hỏi số ${idx + 1} (${LEVEL_LABELS[currentAdminLevel]})`;
-                document.getElementById('adm-type').value = item.type === 'tf' || (item.opts && item.opts.length === 2) ? 'tf' : 'mcq';
+                const item = (QUESTION_BANK[currentAdminLevel] || [])[index];
+                if (!item) return;
+                title.textContent = `✏️ Chỉnh sửa câu hỏi #${index + 1}`;
+                document.getElementById('adm-type').value = item.type === 'tf' ? 'tf' : 'mcq';
                 document.getElementById('adm-q-text').value = item.q || '';
-                [0,1,2,3].forEach(i => document.getElementById(`adm-opt-${i}`).value = (item.opts && item.opts[i]) || '');
+                for (let i = 0; i < 4; i++) {
+                    document.getElementById(`adm-opt-${i}`).value = (item.opts && item.opts[i]) || '';
+                }
+                toggleAdminTypeFields();
                 document.getElementById('adm-ans').value = String(item.ans || 0);
                 document.getElementById('adm-exp').value = item.exp || '';
             }
-            toggleAdminTypeFields();
+            form.classList.remove('hidden');
             form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
         function saveAdminQuestion() {
-            const idx = parseInt(document.getElementById('adm-q-index').value, 10);
+            const idx = Number(document.getElementById('adm-q-index').value);
             const type = document.getElementById('adm-type').value;
             const q = document.getElementById('adm-q-text').value.trim();
-            const rawOpts = (type === 'tf' ? [0,1] : [0,1,2,3]).map(i => document.getElementById(`adm-opt-${i}`).value.trim());
-            const opts = rawOpts.filter(Boolean);
-            const ans = Math.min(parseInt(document.getElementById('adm-ans').value, 10) || 0, Math.max(0, opts.length - 1));
             const exp = document.getElementById('adm-exp').value.trim();
-            if (!q || opts.length < 2) {
-                showToast('Cần nhập nội dung câu hỏi và ít nhất 2 đáp án!');
+            const ans = Number(document.getElementById('adm-ans').value) || 0;
+            const optCount = type === 'tf' ? 2 : 4;
+            const opts = [];
+            for (let i = 0; i < optCount; i++) {
+                opts.push(document.getElementById(`adm-opt-${i}`).value.trim());
+            }
+            if (!q || opts.some(o => !o)) {
+                showToast('Vui lòng nhập đầy đủ nội dung câu hỏi và các đáp án!');
                 return;
             }
-            const newObj = { type: opts.length === 2 ? 'tf' : 'mcq', q, opts, ans, exp };
-            if (idx === -1) QUESTION_BANK[currentAdminLevel].push(newObj);
-            else QUESTION_BANK[currentAdminLevel][idx] = newObj;
+            const record = { type, q, opts, ans, exp };
+            if (!QUESTION_BANK[currentAdminLevel]) QUESTION_BANK[currentAdminLevel] = [];
+            if (idx === -1) {
+                QUESTION_BANK[currentAdminLevel].push(record);
+                showToast('✅ Đã thêm câu hỏi mới!');
+            } else {
+                QUESTION_BANK[currentAdminLevel][idx] = record;
+                showToast('✅ Đã cập nhật câu hỏi & đáp án!');
+            }
             saveQuestionBank();
             document.getElementById('admin-edit-form').classList.add('hidden');
-            renderAdminQuestions();
-            showToast(idx === -1 ? 'Đã thêm câu hỏi mới!' : 'Đã cập nhật câu hỏi & đáp án thành công!');
+            switchAdminLevel(currentAdminLevel);
         }
 
-        function deleteAdminQuestion(idx) {
-            QUESTION_BANK[currentAdminLevel].splice(idx, 1);
+        function deleteAdminQuestion(index) {
+            if (!isAdminLoggedIn) return;
+            const list = QUESTION_BANK[currentAdminLevel];
+            if (!list || !list[index]) return;
+            list.splice(index, 1);
             saveQuestionBank();
-            renderAdminQuestions();
-            showToast('Đã xóa câu hỏi.');
+            switchAdminLevel(currentAdminLevel);
+            showToast('🗑 Đã xóa câu hỏi.');
         }
 
         function resetQuestionBank() {
+            if (!isAdminLoggedIn) return;
             QUESTION_BANK = JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK));
             saveQuestionBank();
-            renderAdminQuestions();
-            showToast('Đã khôi phục ngân hàng câu hỏi mặc định!');
+            switchAdminLevel(currentAdminLevel);
+            showToast('↺ Đã khôi phục ngân hàng 100 câu hỏi gốc!');
         }
 
-        // ==================== CHATBOT AI LOGIC (GEMINI API + SEARCH + OFFLINE) ====================
+        // ==================== CHATBOT AI LOGIC ====================
         const STORAGE_KEY_GEMINI = 'hd3d_gemini_api_key_v1';
         let chatHistory = [];
         let isChatLoading = false;
@@ -1285,14 +1362,24 @@
 
         function toggleChatbot() {
             const panel = document.getElementById('chatbot-panel');
-            const isHidden = panel.classList.contains('hidden');
+            if (!panel) return;
             panel.classList.toggle('hidden');
-            if (isHidden) {
-                setTimeout(() => {
-                    const inp = document.getElementById('chat-input');
-                    if (inp) inp.focus();
-                }, 100);
+            if (!panel.classList.contains('hidden')) {
+                const inp = document.getElementById('chat-input');
+                if (inp) setTimeout(() => inp.focus(), 100);
             }
+        }
+
+        function deleteGeminiApiKey() {
+            if (!isAdminLoggedIn) {
+                showToast('🔒 Bạn phải đăng nhập tài khoản Admin mới có quyền xóa Gemini API Key!');
+                openAdminModal();
+                return;
+            }
+            localStorage.removeItem(STORAGE_KEY_GEMINI);
+            const card = document.getElementById('api-key-card');
+            if (card) card.remove();
+            showToast('🗑 Đã xóa Gemini API Key.');
         }
 
         function promptGeminiApiKey() {
@@ -1300,6 +1387,7 @@
             const existing = document.getElementById('api-key-card');
             if (existing) { existing.remove(); return; }
             const saved = getGeminiApiKey();
+            const deleteBtnLabel = isAdminLoggedIn ? '🗑 Xóa key' : '🔒 Xóa key (Admin)';
             const card = document.createElement('div');
             card.id = 'api-key-card';
             card.className = 'p-3 rounded-2xl bg-slate-900 border border-amber-400/50 text-xs space-y-2';
@@ -1308,7 +1396,7 @@
                 <p class="text-slate-300 text-[11px]">Key chỉ lưu trên trình duyệt máy này, không lộ lên GitHub. Lấy miễn phí tại <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-sky-300 underline">aistudio.google.com</a>.</p>
                 <input id="inp-gemini-key" type="password" value="${saved}" placeholder="Dán AIza... vào đây" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-white/15 text-white text-xs">
                 <div class="flex gap-2 justify-end">
-                    <button onclick="localStorage.removeItem('${STORAGE_KEY_GEMINI}'); document.getElementById('api-key-card').remove(); showToast('Đã xóa API Key');" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-200 font-semibold">Xóa key</button>
+                    <button onclick="deleteGeminiApiKey()" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-200 font-semibold">${deleteBtnLabel}</button>
                     <button onclick="const v=document.getElementById('inp-gemini-key').value.trim(); localStorage.setItem('${STORAGE_KEY_GEMINI}', v); document.getElementById('api-key-card').remove(); showToast(v ? 'Đã lưu Gemini API Key!' : 'Chưa nhập key');" class="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Lưu</button>
                 </div>`;
             box.appendChild(card);
