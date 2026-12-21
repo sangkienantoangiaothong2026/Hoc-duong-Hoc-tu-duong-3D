@@ -178,7 +178,7 @@
                 <h3 id="quiz-question" class="text-base sm:text-xl font-bold text-white leading-snug"></h3>
             </div>
 
-            <!-- Vùng đáp án (MCQ / TF hoặc Điền khuyết) -->
+            <!-- Vùng đáp án -->
             <div id="quiz-options" class="space-y-2.5 mb-5"></div>
 
             <!-- Giải thích sau khi trả lời -->
@@ -487,7 +487,7 @@
 
     <script>
         // ==================== HẰNG SỐ & DỮ LIỆU NGÂN HÀNG CÂU HỎI ====================
-        const STORAGE_KEY_QUESTIONS = 'hd3d_questions_v2';
+        const STORAGE_KEY_QUESTIONS = 'hd3d_questions_v3';
         const STORAGE_KEY_SURVEY = 'hd3d_survey_records_v2';
         const STORAGE_KEY_SYNC = 'hd3d_sync_config_v2';
         const STORAGE_KEY_ADMIN_PASS = 'hd3d_admin_pass_v2';
@@ -499,29 +499,116 @@
         };
 
         const DEFAULT_QUESTION_BANK = {
+            // ==================== TIỂU HỌC (20 CÂU) ====================
             primary: [
                 { type: 'mcq', q: 'Khi đi bộ trên đường có vỉa hè, em phải đi ở đâu để an toàn?', opts: ['Trên vỉa hè', 'Dưới lòng đường', 'Giữa vạch kẻ đường', 'Đi tùy thích'], ans: 0, exp: 'Đi trên vỉa hè giúp em tránh xa xe cộ đang chạy dưới lòng đường (Điều 30 VBHN 55/VBHN-VPQH).' },
                 { type: 'mcq', q: 'Giờ tan học ở cổng trường rất đông, hành động nào sau đây là AN TOÀN?', opts: ['Đá bóng dưới lòng đường', 'Chạy ùa ra đường cùng bạn', 'Đứng gọn trên vỉa hè, chờ bố mẹ đón', 'Leo trèo lên dải phân cách'], ans: 2, exp: 'Đứng gọn trên vỉa hè giúp em không bị va chạm với xe cộ đang lưu thông.' },
                 { type: 'mcq', q: 'Vì sao em KHÔNG nên đứng ngay trước đầu hoặc sau đuôi xe tải, xe buýt?', opts: ['Vì xe có nhiều bụi', 'Vì đó là "điểm mù", bác tài không nhìn thấy em', 'Vì xe chạy chậm', 'Vì không có bóng mát'], ans: 1, exp: 'Bác tài xe lớn không thể nhìn thấy người đứng sát đầu, đuôi hoặc ngay hông xe (điểm mù).' },
                 { type: 'mcq', q: 'Khi đến đường giao với đường sắt, thấy rào chắn đang hạ và chuông kêu, em phải làm gì?', opts: ['Chui qua rào chắn đi nhanh', 'Dừng lại trước vạch dừng, chờ tàu đi qua hết', 'Đứng sát đường ray', 'Cố gắng chạy qua'], ans: 1, exp: 'Tàu hỏa chạy rất nhanh và không thể phanh gấp, tuyệt đối không vượt qua rào chắn.' },
+                { type: 'mcq', q: 'Khi muốn qua đường tại nơi có vạch kẻ đường cho người đi bộ và đèn tín hiệu, em qua khi nào?', opts: ['Khi đèn người đi bộ màu xanh', 'Khi đèn người đi bộ màu đỏ', 'Lúc nào cũng được', 'Khi thấy xe chạy nhanh'], ans: 0, exp: 'Chỉ qua đường khi đèn tín hiệu dành cho người đi bộ chuyển màu xanh và đã quan sát an toàn.' },
+                { type: 'mcq', q: 'Khi ngồi sau xe máy cùng bố mẹ, em cần đội mũ bảo hiểm như thế nào?', opts: ['Không cần đội nếu đi gần', 'Đội mũ cho có, không cần cài quai', 'Đội mũ đạt chuẩn, vừa đầu và cài quai chắc chắn', 'Chỉ cần cầm mũ trên tay'], ans: 2, exp: 'Mũ bảo hiểm chỉ bảo vệ được đầu em khi vừa vặn và được cài quai đúng quy cách.' },
+                { type: 'mcq', q: 'Khi đi trên đường không có vỉa hè, người đi bộ phải đi ở đâu?', opts: ['Giữa đường', 'Sát mép đường bên phải', 'Chạy zíc zắc', 'Đi bên trái bất kỳ'], ans: 1, exp: 'Khi không có vỉa hè, em cần đi sát mép đường bên phải và quan sát kỹ xe cộ.' },
+                { type: 'mcq', q: 'Khi ngồi trên ô tô cùng gia đình, trẻ em dưới 10 tuổi và cao dưới 1,35m cần lưu ý gì?', opts: ['Ngồi ghế trước cạnh tài xế', 'Ngồi hàng ghế sau và dùng thiết bị an toàn phù hợp', 'Đứng lên ghế nhìn ra ngoài', 'Không cần thắt dây an toàn'], ans: 1, exp: 'Từ 01/7/2026, trẻ em dưới 10 tuổi và cao dưới 1,35m không được ngồi cùng hàng ghế với người lái xe.' },
+                { type: 'mcq', q: 'Khi lên xe buýt đến trường, hành động nào là ĐÚNG?', opts: ['Xô đẩy bạn để lên trước', 'Xếp hàng trật tự, chờ xe dừng hẳn mới lên', 'Chạy theo xe đang lăn bánh', 'Đứng sát mép đường vẫy tay'], ans: 1, exp: 'Xếp hàng và chờ xe dừng hẳn giúp em không bị trượt ngã hay va vào xe.' },
+                { type: 'mcq', q: 'Khi ngồi trên xe buýt đang chạy, em KHÔNG nên làm gì?', opts: ['Ngồi ngay ngắn hoặc bám tay vịn', 'Thò đầu, thò tay ra ngoài cửa sổ', 'Nhường ghế cho người lớn tuổi', 'Giữ trật tự trên xe'], ans: 1, exp: 'Thò đầu hoặc tay ra ngoài cửa sổ rất dễ bị xe khác đi qua va quệt.' },
+                { type: 'mcq', q: 'Đèn tín hiệu giao thông màu ĐỎ có ý nghĩa gì?', opts: ['Được đi nhanh hơn', 'Đi chậm lại', 'Tất cả phương tiện phải dừng lại trước vạch dừng', 'Được rẽ phải tùy ý'], ans: 2, exp: 'Đèn đỏ bắt buộc các phương tiện phải dừng lại để nhường đường cho hướng khác.' },
+                { type: 'mcq', q: 'Khi đi học vào trời tối hoặc sáng sớm có sương mù, em nên mặc quần áo màu gì?', opts: ['Màu đen tuyền', 'Màu tối sẫm', 'Màu sáng hoặc có phản quang để dễ nhìn thấy', 'Màu xám'], ans: 2, exp: 'Quần áo sáng màu giúp bác tài ô tô, xe máy nhận ra em từ xa.' },
+                { type: 'mcq', q: 'Nếu quả bóng lăn ra giữa lòng đường, em nên làm gì?', opts: ['Chạy thật nhanh ra nhặt', 'Dừng lại quan sát an toàn hoặc nhờ người lớn lấy giúp', 'Gọi cả nhóm chạy ra cùng', 'Đứng giữa đường giơ tay'], ans: 1, exp: 'Chạy đột ngột ra đường để nhặt đồ chơi rất dễ gây tai nạn.' },
+                { type: 'mcq', q: 'Khi xuống xe máy của bố mẹ ở cổng trường, em nên bước xuống ở phía nào?', opts: ['Phía lòng đường có xe đang chạy', 'Phía vỉa hè (bên phải xe) sau khi xe dừng hẳn', 'Nhảy xuống khi xe còn chạy', 'Phía nào cũng được'], ans: 1, exp: 'Bước xuống phía vỉa hè giúp em tránh được xe máy, ô tô khác lao tới.' },
+                { type: 'mcq', q: 'Thấy biển báo hình tam giác vàng, viền đỏ có hình hai bạn nhỏ đang chạy gần trường học, em hiểu là gì?', opts: ['Đường cấm trẻ em', 'Khu vui chơi', 'Cảnh báo có trẻ em/học sinh qua đường (biển W.225)', 'Nơi đỗ xe'], ans: 2, exp: 'Biển W.225 báo hiệu đoạn đường thường có trẻ em đi ngang qua hoặc tụ tập.' },
                 { type: 'tf', q: 'Em được phép trèo qua dải phân cách để qua đường cho nhanh.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Trèo qua dải phân cách rất dễ bị ô tô, xe máy tông phải vì lái xe không kịp phanh.' },
-                { type: 'tf', q: 'Khi ngồi sau xe máy, em không được đứng lên yên xe hay quay ngược mặt lại.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Ngồi ngay ngắn, ôm chắc người lái giúp em không bị ngã khi xe phanh gấp.' }
+                { type: 'tf', q: 'Khi ngồi sau xe máy, em không được đứng lên yên xe hay quay ngược mặt lại.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Ngồi ngay ngắn, ôm chắc người lái giúp em không bị ngã khi xe phanh gấp.' },
+                { type: 'tf', q: 'Khi qua đường cùng bố mẹ, em nên nắm chặt tay người lớn.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Nắm tay người lớn giúp em đi đúng nhịp, không chạy tách rời đột ngột.' },
+                { type: 'tf', q: 'Đèn tín hiệu giao thông màu xanh nghĩa là các xe được phép đi.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đèn xanh cho phép đi nhưng vẫn cần chú ý quan sát người đi bộ.' },
+                { type: 'tf', q: 'Em có thể thả hai tay đùa nghịch khi ngồi sau xe đạp của bạn.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Đùa nghịch trên xe dễ làm mất thăng bằng và gây ngã xe.' }
             ],
+
+            // ==================== THCS (30 CÂU) ====================
             secondary: [
                 { type: 'mcq', q: 'Khi đi xe đạp điện đến trường, việc nào sau đây là BẮT BUỘC để đảm bảo an toàn?', opts: ['Đội mũ bảo hiểm cài quai đúng quy cách', 'Đeo tai nghe nghe nhạc', 'Đi dàn hàng đôi', 'Không cần đội mũ nếu nhà gần'], ans: 0, exp: 'Luật bắt buộc cả người điều khiển và người ngồi trên xe đạp điện phải đội mũ bảo hiểm cài quai đúng quy cách.' },
                 { type: 'mcq', q: 'Học sinh dưới 16 tuổi có được phép tự lái xe máy điện hoặc xe gắn máy dưới 50cc không?', opts: ['Được nếu đi gần', 'Không được phép', 'Được nếu có bố mẹ cho phép', 'Được nếu đội mũ bảo hiểm'], ans: 1, exp: 'Theo Điều 59 VBHN 55/VBHN-VPQH, phải đủ 16 tuổi trở lên mới được điều khiển xe gắn máy dưới 50cc/xe máy điện.' },
                 { type: 'mcq', q: 'Khi thấy xe buýt hoặc xe tải lớn bật xi-nhan rẽ phải ở ngã tư, em đi xe đạp cần làm gì?', opts: ['Cố vượt lên bên phải sát hông xe', 'Chủ động dừng lại/đi chậm lại phía sau nhường xe lớn rẽ xong', 'Bấm chuông liên tục', 'Đi song song ngay cạnh bánh xe'], ans: 1, exp: 'Không chen vào bên phải xe lớn đang rẽ vì dễ rơi vào điểm mù và bị cuốn vào gầm xe.' },
+                { type: 'mcq', q: 'Người điều khiển xe đạp điện chỉ được đi theo hàng mấy?', opts: ['Hàng một', 'Hàng hai', 'Hàng ba', 'Tùy theo độ rộng đường'], ans: 0, exp: 'Khoản 4 Điều 31 VBHN 55/VBHN-VPQH quy định chỉ được đi theo hàng một.' },
+                { type: 'mcq', q: 'Học sinh THCS đeo tai nghe để nghe nhạc khi đang điều khiển xe đạp điện trên đường có đúng quy định không?', opts: ['Được phép nếu mở âm lượng nhỏ', 'Không được phép vì mất khả năng nghe cảnh báo giao thông', 'Chỉ cấm vào ban đêm', 'Được phép trên đường thẳng'], ans: 1, exp: 'Điều 31 VBHN 55/VBHN-VPQH nghiêm cấm người điều khiển xe đạp, xe đạp điện sử dụng thiết bị âm thanh (trừ thiết bị trợ thính).' },
+                { type: 'mcq', q: 'Hành vi dùng một tay lái xe đạp điện, tay kia cầm điện thoại nhắn tin nguy hiểm vì sao?', opts: ['Làm hao pin điện thoại', 'Mất tập trung và mất thăng bằng tay lái, dễ gây tai nạn', 'Không nguy hiểm nếu đi chậm', 'Chỉ bị thầy cô nhắc nhở'], ans: 1, exp: 'Sử dụng điện thoại khi điều khiển xe làm giảm nghiêm trọng khả năng phản xạ.' },
+                { type: 'mcq', q: 'Trên xe đạp điện, người điều khiển chỉ được chở tối đa bao nhiêu người ngồi sau (trong trường hợp bình thường)?', opts: ['1 người', '2 người', '3 người', 'Tùy sức khỏe'], ans: 0, exp: 'Chỉ được chở 1 người ngồi sau (trừ trường hợp trẻ em dưới 12 tuổi hoặc chở người bệnh đi cấp cứu theo quy định).' },
+                { type: 'mcq', q: 'Khi đi đến nơi đường giao nhau có vòng xuyến (bùng binh), em phải nhường đường cho xe đi từ hướng nào?', opts: ['Xe đi từ bên phải', 'Xe đi từ bên trái đang lưu thông trong vòng xuyến', 'Không phải nhường ai', 'Xe đi sau lưng'], ans: 1, exp: 'Tại nơi có báo hiệu đi theo vòng xuyến, phải nhường đường cho xe đi bên trái.' },
+                { type: 'mcq', q: 'Khi đi đến nơi giao nhau KHÔNG có vòng xuyến, em phải nhường đường cho xe đi từ hướng nào?', opts: ['Xe đi từ bên phải', 'Xe đi từ bên trái', 'Xe nhỏ hơn', 'Xe đi nhanh hơn'], ans: 0, exp: 'Khi không có vòng xuyến và biển ưu tiên, phải nhường đường cho xe đi từ bên phải.' },
+                { type: 'mcq', q: 'Biển báo hình tròn nền đỏ có một gạch ngang màu trắng ở giữa (P.102) có ý nghĩa gì?', opts: ['Cấm đỗ xe', 'Cấm đi ngược chiều', 'Đường một chiều', 'Cấm xe đạp'], ans: 1, exp: 'Biển P.102 là biển Cấm đi ngược chiều, mọi phương tiện không được đi vào theo chiều đặt biển.' },
+                { type: 'mcq', q: 'Biển báo hình tròn nền xanh lam có hình chiếc mũi tên đi thẳng màu trắng (R.301a) thuộc nhóm nào?', opts: ['Biển báo cấm', 'Biển nguy hiểm', 'Biển hiệu lệnh (bắt buộc thi hành)', 'Biển phụ'], ans: 2, exp: 'Biển R.301a là biển hiệu lệnh, bắt buộc các xe chỉ được phép đi thẳng.' },
+                { type: 'mcq', q: 'Tại nơi có cả hiệu lệnh của CSGT và đèn tín hiệu giao thông khác nhau, em phải chấp hành theo hiệu lệnh nào?', opts: ['Đèn tín hiệu giao thông', 'Hiệu lệnh của CSGT (người điều khiển giao thông)', 'Biển báo cố định', 'Theo xe đi trước'], ans: 1, exp: 'Điều 11 VBHN 55/VBHN-VPQH quy định hiệu lệnh CSGT có mức ưu tiên cao nhất.' },
+                { type: 'mcq', q: 'Hành vi bám, kéo hoặc đẩy xe khác khi đang đi xe đạp điện trên đường là:', opts: ['Bình thường khi xe hết điện', 'Hành vi bị nghiêm cấm vì rất dễ ngã và gây tai nạn liên hoàn', 'Chỉ cấm trên đường cao tốc', 'Được phép nếu hai bạn đồng ý'], ans: 1, exp: 'Luật nghiêm cấm người đi xe đạp, xe máy bám, kéo, đẩy xe khác hoặc mang vác vật cồng kềnh.' },
+                { type: 'mcq', q: 'Khi muốn rẽ trái hoặc rẽ phải bằng xe đạp, em phải làm gì trước khi chuyển hướng?', opts: ['Rẽ đột ngột cho nhanh', 'Quan sát phía sau và giơ tay báo hiệu hướng rẽ', 'Bấm chuông thật to rồi rẽ ngay', 'Đi sát đầu ô tô'], ans: 1, exp: 'Phải giảm tốc độ, quan sát an toàn và có tín hiệu báo hướng rẽ để xe phía sau biết.' },
+                { type: 'mcq', q: 'Khi đi qua đoạn đường có biển W.224 (Đường người đi bộ cắt ngang), người đi xe đạp điện cần làm gì?', opts: ['Tăng tốc vượt nhanh', 'Giảm tốc độ, quan sát và nhường đường cho người đi bộ', 'Bấm còi inh ỏi', 'Lách sang làn ngược chiều'], ans: 1, exp: 'Phải chủ động giảm tốc và nhường đường cho người đi bộ đang sang đường tại vạch kẻ.' },
+                { type: 'mcq', q: 'Mức phạt tiền đối với hành vi không đội mũ bảo hiểm hoặc không cài quai đúng quy cách khi đi xe đạp điện, xe máy điện là:', opts: ['100.000đ – 200.000đ', '400.000đ – 600.000đ', '50.000đ', 'Không bị phạt'], ans: 1, exp: 'Theo Nghị định 168/2024/NĐ-CP, mức phạt không đội mũ bảo hiểm/không cài quai đúng quy cách là 400.000đ – 600.000đ.' },
+                { type: 'mcq', q: 'Khi dắt xe đạp đi qua đường tại nơi có vạch kẻ người đi bộ, em nên đi như thế nào?', opts: ['Ngồi trên xe đạp thật nhanh', 'Xuống xe dắt bộ qua đường theo vạch kẻ', 'Đi chéo qua ngã tư', 'Chạy cắt ngang đầu ô tô'], ans: 1, exp: 'Xuống xe dắt bộ giúp em làm chủ tốc độ và an toàn hơn khi qua đường.' },
+                { type: 'mcq', q: 'Vì sao không nên đi xe đạp điện vào làn đường dành riêng cho ô tô?', opts: ['Vì mặt đường gồ ghề', 'Vì ô tô chạy tốc độ cao, dễ xảy ra va chạm nghiêm trọng', 'Vì không có bóng râm', 'Vì không có vạch kẻ'], ans: 1, exp: 'Đi đúng làn đường quy định giúp giảm nguy cơ va chạm với phương tiện tốc độ lớn.' },
+                { type: 'mcq', q: 'Khi thấy xe cấp cứu, xe chữa cháy đang phát tín hiệu ưu tiên đi tới, em phải làm gì?', opts: ['Đi chậm lại và nhường đường sát lề phải', 'Đi nhanh phía trước để dẫn đường', 'Đứng nguyên giữa đường', 'Không cần nhường vì mình đi xe đạp'], ans: 0, exp: 'Mọi phương tiện đều phải nhanh chóng giảm tốc độ, tránh hoặc dừng sát lề phải nhường xe ưu tiên.' },
+                { type: 'mcq', q: 'Biển báo P.128 (hình tròn viền đỏ có hình chiếc kèn bị gạch chéo) có ý nghĩa gì?', opts: ['Cấm xe buýt', 'Cấm sử dụng còi', 'Cấm dừng đỗ', 'Cấm rẽ trái'], ans: 1, exp: 'Biển P.128 cấm sử dụng còi, thường đặt gần bệnh viện hoặc trường học.' },
+                { type: 'mcq', q: 'Trời mưa to, đường trơn trượt, khi đi xe đạp điện em nên:', opts: ['Đi thật nhanh về nhà', 'Bóp mạnh phanh trước đột ngột', 'Giảm tốc độ, giữ khoảng cách an toàn và tránh phanh gấp', 'Một tay cầm ô, một tay lái xe'], ans: 2, exp: 'Đường ướt làm tăng quãng đường phanh và dễ trượt bánh ngã xe.' },
+                { type: 'mcq', q: 'Khi gặp biển báo P.110a (hình tròn viền đỏ có hình xe đạp), nghĩa là:', opts: ['Đường dành cho xe đạp', 'Cấm xe đạp đi vào', 'Cấm xe máy', 'Bãi gửi xe đạp'], ans: 1, exp: 'Biển P.110a thuộc nhóm biển báo cấm, cấm xe đạp lưu thông.' },
+                { type: 'mcq', q: 'Trên đường có biển báo R.305 (hình tròn nền xanh có hình người đi bộ), xe đạp có được đi vào không?', opts: ['Được phép', 'Không được phép', 'Chỉ đi buổi trưa', 'Được nếu không có người'], ans: 1, exp: 'Biển R.305 là đường dành riêng cho người đi bộ, các phương tiện khác không được đi vào.' },
+                { type: 'mcq', q: 'Hành vi buông cả hai tay khi đang đi xe đạp trên đường sẽ:', opts: ['Thể hiện kỹ năng giỏi', 'Rất nguy hiểm, dễ mất lái ngã xe và vi phạm luật', 'Được phép ở đường vắng', 'Không sao cả'], ans: 1, exp: 'Luật nghiêm cấm người điều khiển xe đạp, xe máy buông cả hai tay khi lưu thông.' },
                 { type: 'tf', q: 'Người ngồi sau xe đạp điện hoặc xe máy cầm ô (dù) che nắng cho người lái xe là hành vi bị cấm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Điều 31 & 33 VBHN 55/VBHN-VPQH cấm cả người lái và người ngồi sau sử dụng ô (dù) khi đang di chuyển.' },
                 { type: 'tf', q: 'Khi thấy đèn vàng đang bật và em đã đi qua vạch dừng, em được phép đi tiếp.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Điểm b Khoản 4 Điều 11 VBHN 55/VBHN-VPQH cho phép đi tiếp nếu đã đi trên vạch hoặc qua vạch dừng.' },
-                { type: 'mcq', q: 'Người điều khiển xe đạp điện chỉ được đi theo hàng mấy?', opts: ['Hàng một', 'Hàng hai', 'Hàng ba', 'Tùy theo độ rộng đường'], ans: 0, exp: 'Khoản 4 Điều 31 VBHN 55/VBHN-VPQH quy định chỉ được đi theo hàng một.' }
+                { type: 'tf', q: 'Đi ngược chiều một đoạn ngắn để đỡ phải vòng xa là hành vi được phép nếu không có công an.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Đi ngược chiều gây nguy cơ đâm trực diện rất cao và là hành vi bị nghiêm cấm.' },
+                { type: 'tf', q: 'Xe đạp điện bắt buộc phải đội mũ bảo hiểm khi lưu thông, nhưng người ngồi sau thì không cần.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Cả người điều khiển VÀ người ngồi trên xe đạp điện, xe máy điện đều phải đội mũ bảo hiểm.' },
+                { type: 'tf', q: 'Trước khi qua cổng trường giờ tan học, người đi xe đạp điện phải giảm tốc độ và chú ý quan sát.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Khu vực trường học đông học sinh, cần đi chậm và sẵn sàng nhường đường.' },
+                { type: 'tf', q: 'Biển báo nguy hiểm có hình tam giác đều, viền đỏ, nền màu vàng.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đây là đặc điểm nhận diện chuẩn của nhóm biển báo nguy hiểm theo QCVN 41:2024.' }
             ],
+
+            // ==================== THPT (50 CÂU) ====================
             highschool: [
                 { type: 'mcq', q: 'Theo Điều 9 VBHN 55/VBHN-VPQH, mức nồng độ cồn cho phép khi lái xe mô tô, xe gắn máy là:', opts: ['Không quá 0,25mg/l khí thở', 'Không quá 50mg/100ml máu', 'Tuyệt đối không có nồng độ cồn (mức 0)', 'Tùy theo độ tuổi'], ans: 2, exp: 'Khoản 2 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn.' },
                 { type: 'mcq', q: 'Hành vi dùng khẩu trang, băng dính che biển số để tránh camera AI phạt nguội sẽ bị xử lý thế nào?', opts: ['Không bị phạt', 'Chỉ nhắc nhở', 'Bị xử phạt rất nặng theo NĐ 168/2024 & NĐ 238/2026', 'Được phép khi trời nắng'], ans: 2, exp: 'Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm che lấp, làm sai lệch biển số phương tiện.' },
                 { type: 'mcq', q: 'Khi đang đi xe máy mà gặp sự cố NỔ LỐP đột ngột, em nên xử lý thế nào?', opts: ['Bóp mạnh phanh trước ngay lập tức', 'Giữ chặt tay lái, giảm ga từ từ, tránh phanh gấp và đưa xe sát lề phải', 'Nhảy khỏi xe ngay', 'Đánh lái mạnh sang trái'], ans: 1, exp: 'Bóp phanh gấp khi nổ lốp sẽ làm xe mất lái và văng ngã; cần giữ thẳng lái và giảm tốc từ từ.' },
                 { type: 'mcq', q: 'Nếu xe chết máy ngay trên đường ray tàu hỏa khi sắp có tàu đến, việc đầu tiên phải làm là:', opts: ['Cố gắng sửa xe tại chỗ', 'Đề máy liên tục đến khi nổ', 'Nhanh chóng rời khỏi xe và chạy ra xa đường ray', 'Đứng trước đầu tàu vẫy tay'], ans: 2, exp: 'Tính mạng là trên hết; tàu hỏa không thể dừng ngay lập tức nên phải rời khỏi khu vực nguy hiểm ngay.' },
+                { type: 'mcq', q: 'Theo Nghị định 168/2024/NĐ-CP, người điều khiển Ô TÔ vượt đèn đỏ bị xử phạt như thế nào?', opts: ['Phạt 4–6 triệu đồng, tước GPLX 1–3 tháng', 'Phạt 18–20 triệu đồng và trừ 4 điểm GPLX (gây TNGT: 20–22 triệu, trừ 10 điểm)', 'Phạt 800.000đ – 1.000.000đ', 'Chỉ bị nhắc nhở'], ans: 1, exp: 'NĐ 168/2024/NĐ-CP tăng nặng mức phạt ô tô vượt đèn đỏ lên 18–20 triệu đồng và trừ 4 điểm GPLX.' },
+                { type: 'mcq', q: 'Theo Nghị định 168/2024/NĐ-CP, người điều khiển XE MÁY vượt đèn đỏ bị xử phạt như thế nào?', opts: ['Phạt 800.000đ – 1.000.000đ', 'Phạt 4–6 triệu đồng và trừ 4 điểm GPLX (gây TNGT: 10–14 triệu, trừ 10 điểm)', 'Phạt 200.000đ', 'Không trừ điểm GPLX'], ans: 1, exp: 'NĐ 168/2024/NĐ-CP quy định xe máy vượt đèn đỏ phạt 4–6 triệu đồng và trừ 4 điểm GPLX.' },
+                { type: 'mcq', q: 'Độ tuổi tối thiểu để điều khiển xe mô tô hai bánh có dung tích xi-lanh từ 50cm³ trở lên là:', opts: ['Đủ 16 tuổi', 'Đủ 17 tuổi', 'Đủ 18 tuổi và có GPLX phù hợp', 'Đủ 20 tuổi'], ans: 2, exp: 'Điều 59 VBHN 55/VBHN-VPQH quy định đủ 18 tuổi trở lên mới được lái xe mô tô trên 50cm³.' },
+                { type: 'mcq', q: 'Mỗi Giấy phép lái xe (GPLX) có tổng cộng bao nhiêu điểm trong 1 năm?', opts: ['6 điểm', '10 điểm', '12 điểm', '20 điểm'], ans: 2, exp: 'Điều 58 VBHN 55/VBHN-VPQH quy định hệ thống 12 điểm trên mỗi GPLX.' },
+                { type: 'mcq', q: 'Nếu GPLX bị trừ hết cả 12 điểm, người lái xe muốn được phục hồi điểm phải làm gì?', opts: ['Tự động có lại sau 1 tháng', 'Nộp tiền phạt là xong', 'Tham gia kiểm tra lại kiến thức pháp luật về TTATGT đường bộ đạt yêu cầu', 'Xin giấy xác nhận của nhà trường'], ans: 2, exp: 'Khi bị trừ hết 12 điểm phải sau ít nhất 6 tháng và đạt bài kiểm tra kiến thức pháp luật mới được phục hồi.' },
+                { type: 'mcq', q: 'Hành vi giao xe mô tô cho học sinh chưa đủ tuổi, chưa có GPLX sẽ bị xử lý như thế nào?', opts: ['Chỉ phạt người lái xe', 'Chủ xe (phụ huynh/người giao xe) cũng bị xử phạt nặng theo pháp luật', 'Không bị phạt nếu là người nhà', 'Chỉ bị nhắc nhở'], ans: 1, exp: 'Giao xe cho người không đủ điều kiện điều khiển là hành vi bị nghiêm cấm và xử phạt nặng cả chủ xe.' },
+                { type: 'mcq', q: 'Người điều khiển xe mô tô, xe gắn máy lạng lách, đánh võng hoặc bốc đầu xe sẽ bị xử lý thế nào?', opts: ['Chỉ bị nhắc nhở nếu đường vắng', 'Phạt tiền rất nặng, có thể bị tịch thu phương tiện và truy cứu trách nhiệm hình sự nếu gây tai nạn', 'Được phép biểu diễn quay video', 'Chỉ phạt nhẹ đối với học sinh'], ans: 1, exp: 'Điều 9 & 33 VBHN 55/VBHN-VPQH nghiêm cấm buông hai tay, đi một bánh, lạng lách, đánh võng.' },
+                { type: 'mcq', q: 'Theo NĐ 168/2024/NĐ-CP, người điều khiển XE MÁY đi ngược chiều bị phạt bao nhiêu và trừ mấy điểm GPLX?', opts: ['Phạt 4–6 triệu đồng và trừ 2 điểm GPLX', 'Phạt 200.000đ', 'Phạt 18–20 triệu đồng', 'Không bị trừ điểm'], ans: 0, exp: 'Xe máy đi ngược chiều bị phạt từ 4–6 triệu đồng và trừ 2 điểm GPLX.' },
+                { type: 'mcq', q: 'Theo NĐ 168/2024/NĐ-CP, người điều khiển Ô TÔ đi ngược chiều bị phạt bao nhiêu?', opts: ['2–4 triệu đồng', '18–20 triệu đồng và trừ 4 điểm GPLX', '6–8 triệu đồng', '1 triệu đồng'], ans: 1, exp: 'Ô tô đi ngược chiều bị phạt rất nặng 18–20 triệu đồng và trừ 4 điểm GPLX.' },
+                { type: 'mcq', q: 'Dùng tay cầm và sử dụng điện thoại khi đang lái XE MÁY bị phạt bao nhiêu?', opts: ['100.000đ – 200.000đ', '800.000đ – 1.000.000đ và trừ 4 điểm GPLX', 'Không bị phạt', '5 triệu đồng'], ans: 1, exp: 'Theo NĐ 168/2024/NĐ-CP, dùng điện thoại khi lái xe máy phạt 800.000đ – 1.000.000đ và trừ 4 điểm GPLX.' },
+                { type: 'mcq', q: 'Dùng tay cầm và sử dụng điện thoại khi đang lái Ô TÔ bị phạt bao nhiêu?', opts: ['4–6 triệu đồng và trừ 4 điểm GPLX', '500.000đ', '1 triệu đồng', '10 triệu đồng'], ans: 0, exp: 'Theo NĐ 168/2024/NĐ-CP, dùng điện thoại khi lái ô tô phạt 4–6 triệu đồng và trừ 4 điểm GPLX.' },
+                { type: 'mcq', q: 'Khi gặp sự cố xe máy MẤT PHANH lúc đang xuống dốc, em nên xử lý thế nào?', opts: ['Tắt khóa điện ngay', 'Giảm ga, về số thấp (với xe số) để hãm bằng động cơ, kết hợp dùng phanh còn lại và tìm lề đất an toàn', 'Nhảy khỏi xe ngay', 'Bóp hết ga'], ans: 1, exp: 'Về số thấp giúp giảm tốc bằng phanh động cơ, tuyệt đối không tắt máy đột ngột làm khóa cổ hoặc mất lái.' },
+                { type: 'mcq', q: 'Khi đi xe máy qua đoạn đường bị NGẬP NƯỚC sâu, kỹ năng nào sau đây là ĐÚNG?', opts: ['Phóng thật nhanh qua vùng ngập', 'Giữ đều ga, đi chậm (số thấp), tránh phanh gấp và quan sát tránh ổ gà/nắp cống', 'Tắt máy ngồi trên xe trôi theo nước', 'Vừa đi vừa bóp phanh trước'], ans: 1, exp: 'Giữ đều ga giúp nước không tràn vào ống xả gây chết máy giữa đường.' },
+                { type: 'mcq', q: 'Khi đang lưu thông ban đêm, gặp xe đi ngược chiều bật đèn chiếu xa (đèn pha) gây chói mắt, em nên:', opts: ['Bật pha ngược lại để trả đũa', 'Nhìn thẳng vào đèn xe đó', 'Giảm tốc độ, hơi nhìn lệch sang lề phải để giữ làn đường an toàn', 'Tăng tốc vượt nhanh'], ans: 2, exp: 'Nhìn lệch sang lề phải và giảm tốc giúp em không bị lóa mắt tạm thời.' },
+                { type: 'mcq', q: 'Số điện thoại gọi CẤP CỨU Y TẾ khẩn cấp khi gặp tai nạn giao thông tại Việt Nam là:', opts: ['113', '114', '115', '111'], ans: 2, exp: '115 là cấp cứu y tế; 113 là Cảnh sát phản ứng nhanh; 114 là Cứu hỏa/Cứu nạn.' },
+                { type: 'mcq', q: 'Số điện thoại gọi Cảnh sát phản ứng nhanh khi phát hiện sự cố trật tự giao thông là:', opts: ['113', '114', '115', '112'], ans: 0, exp: 'Số 113 kết nối lực lượng Cảnh sát phản ứng nhanh.' },
+                { type: 'mcq', q: 'Khi thấy tai nạn giao thông có người bị thương, việc NÊN làm đầu tiên là:', opts: ['Chụp ảnh đăng mạng xã hội', 'Đặt cảnh báo an toàn tránh tai nạn thứ cấp, gọi cấp cứu 115 và hỗ trợ đúng cách', 'Bỏ đi thật nhanh', 'Tự ý bế xốc người bị nặng lên xe máy'], ans: 1, exp: 'Cảnh báo hiện trường và gọi 115 giúp bảo vệ nạn nhân và tránh tai nạn liên hoàn.' },
+                { type: 'mcq', q: 'Khi xe ô tô gặp sự cố trên đường cao tốc không thể đưa vào làn dừng khẩn cấp, phải đặt cảnh báo phía sau xe tối thiểu:', opts: ['50 mét', '100 mét', '150 mét', '20 mét'], ans: 2, exp: 'Khoản 2 Điều 25 VBHN 55/VBHN-VPQH quy định đặt cảnh báo tối thiểu 150 mét trên cao tốc.' },
+                { type: 'mcq', q: 'Hành vi tự ý tháo gương chiếu hậu, độ pô gây tiếng ồn lớn trên xe máy là:', opts: ['Quyền cá nhân', 'Vi phạm quy định về an toàn kỹ thuật và bảo vệ môi trường, bị xử phạt', 'Được phép vào ban ngày', 'Chỉ nhắc nhở'], ans: 1, exp: 'Xe cơ giới khi tham gia giao thông phải đảm bảo đầy đủ gương chiếu hậu và tiêu chuẩn tiếng ồn.' },
+                { type: 'mcq', q: 'Biển báo P.130 (hình tròn nền xanh, viền đỏ, hai gạch chéo chữ X) có ý nghĩa gì?', opts: ['Cấm đỗ xe', 'Cấm dừng xe và đỗ xe', 'Nơi đỗ xe', 'Cấm rẽ phải'], ans: 1, exp: 'Biển P.130 cấm cả dừng xe và đỗ xe.' },
+                { type: 'mcq', q: 'Biển báo P.131a (hình tròn nền xanh, viền đỏ, một gạch chéo) có ý nghĩa gì?', opts: ['Cấm dừng xe và đỗ xe', 'Cấm đỗ xe (vẫn được dừng tạm thời)', 'Cấm đi ngược chiều', 'Đường ưu tiên'], ans: 1, exp: 'Biển P.131a chỉ cấm đỗ xe, người lái vẫn được dừng xe tạm thời đúng quy định.' },
+                { type: 'mcq', q: 'Khi muốn vượt xe tải lớn phía trước, nguyên tắc an toàn quan trọng nhất là:', opts: ['Vượt ngay bên phải xe tải', 'Chỉ vượt bên trái khi đủ tầm nhìn, không có xe ngược chiều và đã báo hiệu', 'Bám sát đuôi xe tải rồi lách nhanh', 'Vượt ở khúc cua khuất tầm nhìn'], ans: 1, exp: 'Không vượt ở khúc cua, đỉnh dốc hay vượt bên phải xe tải lớn.' },
+                { type: 'mcq', q: 'Biển báo W.208 (tam giác ngược viền đỏ nền vàng) có ý nghĩa gì?', opts: ['Bắt đầu đường ưu tiên', 'Giao nhau với đường ưu tiên (phải nhường đường)', 'Đường cấm', 'Vòng xuyến'], ans: 1, exp: 'Biển W.208 yêu cầu người lái giảm tốc và nhường đường cho xe trên đường ưu tiên.' },
+                { type: 'mcq', q: 'Biển báo I.401 (hình thoi màu vàng viền trắng) có ý nghĩa gì?', opts: ['Hết đường ưu tiên', 'Bắt đầu đường ưu tiên', 'Giao nhau với đường sắt', 'Đường một chiều'], ans: 1, exp: 'Biển I.401 báo hiệu bắt đầu đoạn đường ưu tiên.' },
+                { type: 'mcq', q: 'Khi điều khiển xe qua nơi đường giao nhau có đèn vàng nhấp nháy, người lái xe phải:', opts: ['Dừng hẳn lại chờ đèn xanh', 'Giảm tốc độ, chú ý quan sát và nhường đường cho người đi bộ', 'Tăng tốc đi qua nhanh', 'Coi như đèn đỏ'], ans: 1, exp: 'Đèn vàng nhấp nháy báo hiệu được đi nhưng phải giảm tốc độ và chú ý quan sát.' },
+                { type: 'mcq', q: 'Camera AI phạt nguội trên đường bộ có thể phát hiện hành vi nào sau đây?', opts: ['Vượt đèn đỏ, đi sai làn đường', 'Không đội mũ bảo hiểm, dùng điện thoại khi lái xe', 'Chạy quá tốc độ, che biển số', 'Tất cả các hành vi trên'], ans: 3, exp: 'Hệ thống camera AI hiện đại có khả năng tự động ghi nhận đa dạng các hành vi vi phạm.' },
                 { type: 'tf', q: 'Tài khoản định danh điện tử (VNeID) tích hợp GPLX và đăng ký xe có thể dùng để kiểm tra khi CSGT yêu cầu.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Khoản 3 Điều 56 VBHN 55/VBHN-VPQH công nhận việc xuất trình giấy tờ qua tài khoản định danh điện tử.' },
-                { type: 'tf', q: 'Đeo tai nghe nghe nhạc khi lái xe máy chỉ vi phạm nếu bật âm lượng quá lớn.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Điểm c Khoản 3 Điều 33 VBHN 55/VBHN-VPQH nghiêm cấm sử dụng thiết bị âm thanh khi lái xe (trừ thiết bị trợ thính).' }
+                { type: 'tf', q: 'Đeo tai nghe nghe nhạc khi lái xe máy chỉ vi phạm nếu bật âm lượng quá lớn.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Điểm c Khoản 3 Điều 33 VBHN 55/VBHN-VPQH nghiêm cấm sử dụng thiết bị âm thanh khi lái xe (trừ thiết bị trợ thính).' },
+                { type: 'tf', q: 'Cơ quan CSGT được quyền sử dụng hình ảnh, video do camera hành trình hoặc người dân cung cấp để xác minh xử phạt vi phạm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Khoản 6 Điều 67 VBHN 55/VBHN-VPQH cho phép tiếp nhận, xử lý dữ liệu phản ánh vi phạm từ cá nhân, tổ chức.' },
+                { type: 'tf', q: 'GPLX chưa bị trừ hết điểm và không bị trừ điểm trong 12 tháng liên tục thì được tự động phục hồi đủ 12 điểm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Khoản 2 Điều 58 VBHN 55/VBHN-VPQH quy định rõ cơ chế tự động phục hồi sau 12 tháng không vi phạm.' },
+                { type: 'tf', q: 'Khi thấy xe đi trước bật xi-nhan rẽ trái, người đi sau có thể vượt bên trái ngay lập tức.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Không được vượt bên trái khi xe phía trước đang có tín hiệu rẽ trái hoặc đang chuyển hướng sang trái.' },
+                { type: 'tf', q: 'Trong khu vực đông dân cư, người lái xe nên bật đèn chiếu xa (đèn pha) liên tục vào ban đêm.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Trong khu đông dân cư có chiếu sáng công cộng, bắt buộc phải bật đèn chiếu gần (đèn cốt) để tránh gây chói mắt.' },
+                { type: 'tf', q: 'Trẻ em dưới 10 tuổi và cao dưới 1,35m không được ngồi cùng hàng ghế với người lái xe ô tô (từ 01/7/2026).', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đây là quy định mới nhằm bảo vệ an toàn tối đa cho trẻ em trên xe ô tô.' },
+                { type: 'tf', q: 'Người đi xe máy khi đi vào đường cao tốc không có làn riêng sẽ bị xử phạt rất nặng và trừ điểm GPLX.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Xe mô tô, xe gắn máy bị cấm đi vào đường cao tốc (trừ xe phục vụ quản lý, bảo trì).' },
+                { type: 'tf', q: 'Chưa nộp phạt nguội vi phạm giao thông vẫn có thể đăng kiểm ô tô bình thường.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Chủ phương tiện phải hoàn thành nghĩa vụ nộp phạt vi phạm hành chính trước khi đăng kiểm.' },
+                { type: 'tf', q: 'Người điều khiển xe gắn máy dưới 50cm³ không cần đội mũ bảo hiểm.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Tất cả người ngồi trên xe mô tô, xe gắn máy (kể cả dưới 50cc), xe máy điện đều bắt buộc đội mũ bảo hiểm.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Thời gian không bị trừ điểm liên tục để phục hồi đủ 12 điểm GPLX là _____ tháng.”', opts: ['6 tháng', '12 tháng', '18 tháng', '24 tháng'], ans: 1, exp: 'Sau 12 tháng liên tục không bị trừ điểm, GPLX được tự động phục hồi đủ 12 điểm.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Tại nơi giao nhau có đèn vàng nhấp nháy, người lái xe phải _____ tốc độ và quan sát.”', opts: ['Tăng', 'Giảm', 'Giữ nguyên', 'Đóng ga'], ans: 1, exp: 'Đèn vàng nhấp nháy yêu cầu giảm tốc độ và chú ý quan sát.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Người điều khiển xe mô tô phải giữ _____ an toàn với xe chạy liền trước.”', opts: ['Khoảng cách', 'Vận tốc', 'Độ nghiêng', 'Áp suất'], ans: 0, exp: 'Giữ khoảng cách an toàn giúp kịp thời xử lý khi xe trước phanh gấp.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Cấm vượt xe tại nơi đường _____ tầm nhìn.”', opts: ['Rộng', 'Thẳng', 'Khuất', 'Phẳng'], ans: 2, exp: 'Không được vượt xe tại nơi khuất tầm nhìn, khúc cua hoặc đỉnh dốc.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Khi chuyển làn đường, người lái xe phải có _____ báo trước.”', opts: ['Tín hiệu (xi-nhan)', 'Còi xe', 'Đèn pha', 'Gương chiếu hậu'], ans: 0, exp: 'Phải bật đèn tín hiệu báo rẽ trước khi chuyển làn.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Không được quay đầu xe ở phần đường dành cho người _____ qua đường.”', opts: ['Lái ô tô', 'Đi bộ', 'Đi xe tải', 'Bán hàng'], ans: 1, exp: 'Cấm quay đầu xe trên vạch kẻ dành cho người đi bộ.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Người lái xe phải chấp hành quy tắc giao thông và báo hiệu _____ bộ.”', opts: ['Đường', 'Không', 'Thủy', 'Sắt'], ans: 0, exp: 'Hệ thống báo hiệu đường bộ gồm hiệu lệnh, đèn tín hiệu, biển báo, vạch kẻ đường.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Tại nơi có biển R.303, các xe phải đi theo _____ xuyến.”', opts: ['Vòng', 'Hàng', 'Đường', 'Lối'], ans: 0, exp: 'Biển R.303 báo hiệu nơi giao nhau chạy theo vòng xuyến.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Mức phạt ô tô vượt đèn đỏ theo NĐ 168/2024 là _____ triệu đồng.”', opts: ['4 – 6', '8 – 10', '18 – 20', '30 – 35'], ans: 2, exp: 'Theo NĐ 168/2024/NĐ-CP, ô tô vượt đèn đỏ bị phạt 18 – 20 triệu đồng và trừ 4 điểm GPLX.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Số điện thoại đường dây nóng gọi cấp cứu y tế tai nạn giao thông là _____.”', opts: ['113', '114', '115', '119'], ans: 2, exp: '115 là số gọi cấp cứu y tế khẩn cấp trên toàn quốc.' }
             ]
         };
 
@@ -596,30 +683,14 @@
         let currentSignType = 'all';
 
         function makeSignSVG(s) {
-            if (s.code === 'P.102') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#dc2626"/><rect x="16" y="33" width="48" height="14" rx="2" fill="#fff"/></svg>`;
-            }
-            if (s.code === 'P.127') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#111">40</text></svg>`;
-            }
-            if (s.code === 'R.306') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">60</text></svg>`;
-            }
-            if (s.code === 'R.301a') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="50" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">↑</text></svg>`;
-            }
-            if (s.code === 'R.301b') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="50" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">→</text></svg>`;
-            }
-            if (s.code === 'R.301c') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="50" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">←</text></svg>`;
-            }
-            if (s.code === 'P.130') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#dc2626" stroke-width="8"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/><line x1="62" y1="18" x2="18" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
-            }
-            if (s.code === 'P.131a') {
-                return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#dc2626" stroke-width="8"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
-            }
+            if (s.code === 'P.102') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#dc2626"/><rect x="16" y="33" width="48" height="14" rx="2" fill="#fff"/></svg>`;
+            if (s.code === 'P.127') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#111">40</text></svg>`;
+            if (s.code === 'R.306') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">60</text></svg>`;
+            if (s.code === 'R.301a') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="50" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">↑</text></svg>`;
+            if (s.code === 'R.301b') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="50" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">→</text></svg>`;
+            if (s.code === 'R.301c') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="50" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">←</text></svg>`;
+            if (s.code === 'P.130') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#dc2626" stroke-width="8"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/><line x1="62" y1="18" x2="18" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (s.code === 'P.131a') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#dc2626" stroke-width="8"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
             if (s.type === 'ban') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
             if (s.type === 'warn') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="56" text-anchor="middle" font-size="24" font-weight="900" fill="#111">!</text></svg>`;
             if (s.type === 'cmd') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="48" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">↻</text></svg>`;
@@ -1318,13 +1389,23 @@
             sendChat();
         }
 
-        function appendChatBubble(html, isUser = false) {
+        function appendChatBubble(html, isUser = false, rawText = '') {
             const box = document.getElementById('chat-messages');
             const div = document.createElement('div');
             div.className = isUser
                 ? 'p-2.5 rounded-2xl rounded-tr-none bg-emerald-600/85 text-white ml-8 border border-emerald-400/40'
                 : 'p-3 rounded-2xl rounded-tl-none bg-slate-800/90 text-slate-100 mr-4 border border-white/10 whitespace-pre-line';
             div.innerHTML = html;
+            if (!isUser && rawText) {
+                const actionBar = document.createElement('div');
+                actionBar.className = 'mt-2 pt-1.5 border-t border-white/10 flex flex-wrap gap-1.5 items-center';
+                const speakBtn = document.createElement('button');
+                speakBtn.className = 'px-2 py-0.5 rounded bg-white/10 hover:bg-white/20 text-[10px] text-sky-200';
+                speakBtn.textContent = '🔊 Nghe đọc';
+                speakBtn.onclick = () => speakVietnamese(rawText);
+                actionBar.appendChild(speakBtn);
+                div.appendChild(actionBar);
+            }
             box.appendChild(div);
             box.scrollTop = box.scrollHeight;
             return div;
@@ -1379,7 +1460,6 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
 2. Căn cứ pháp lý (VBHN 55/VBHN-VPQH, NĐ 168/2024/NĐ-CP, NĐ 238/2026/NĐ-CP).
 3. Lời khuyên an toàn ngắn gọn.`;
 
-            // Ưu tiên gemini-3.8-flash có Google Search Grounding để tra cứu luật mới nhất, dự phòng nhanh gemini-3.5-flash-lite
             const attempts = [
                 { model: 'gemini-3.8-flash', useSearch: true },
                 { model: 'gemini-3.5-flash-lite', useSearch: false }
@@ -1419,7 +1499,6 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
                     const candidate = result?.candidates?.[0];
                     const reply = candidate?.content?.parts?.[0]?.text;
                     if (reply) {
-                        // Trích xuất nguồn tham khảo từ Google Search Grounding (nếu có)
                         let sources = [];
                         const gm = candidate?.groundingMetadata;
                         if (gm?.groundingAttributions?.length) {
@@ -1493,14 +1572,12 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
             container.appendChild(renderer.domElement);
 
-            // Ánh sáng
             scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 0.9));
             const sun = new THREE.DirectionalLight(0xfff7ed, 1.1);
             sun.position.set(25, 35, 20);
             sun.castShadow = true;
             scene.add(sun);
 
-            // Mặt đất & đường giao nhau
             const ground = new THREE.Mesh(new THREE.PlaneGeometry(120, 120), new THREE.MeshStandardMaterial({ color: 0x3f6212 }));
             ground.rotation.x = -Math.PI / 2;
             ground.receiveShadow = true;
@@ -1517,7 +1594,6 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
             roadV.position.y = 0.02;
             scene.add(roadV);
 
-            // Vạch kẻ đường đứt nét
             const lineMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
             for (let i = -40; i <= 40; i += 5) {
                 if (Math.abs(i) < 7) continue;
@@ -1531,7 +1607,6 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
                 scene.add(d2);
             }
 
-            // Vạch người đi bộ
             const zebraMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
             for (let z = -3.8; z <= 3.8; z += 1.2) {
                 const z1 = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.5), zebraMat);
@@ -1544,7 +1619,6 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
                 scene.add(z2);
             }
 
-            // Trường học & cờ Tổ quốc
             const school = new THREE.Mesh(new THREE.BoxGeometry(16, 7, 8), new THREE.MeshStandardMaterial({ color: 0xfef3c7 }));
             school.position.set(-18, 3.5, -16);
             school.castShadow = true;
@@ -1562,7 +1636,6 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
             flag.position.set(-9.7, 9.1, -11);
             scene.add(flag);
 
-            // Hàng cây xanh
             [[-12, 12], [12, 12], [12, -12], [-24, 11], [20, -11], [20, 11]].forEach(([x, z]) => {
                 const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 2.8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
                 trunk.position.set(x, 1.4, z);
@@ -1572,7 +1645,6 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
                 scene.add(leaves);
             });
 
-            // Đèn tín hiệu giao thông tự đổi màu
             const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 5.5), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
             pole.position.set(6.5, 2.75, 6.5);
             scene.add(pole);
@@ -1589,7 +1661,6 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
             grnL.position.set(6.5, 4.7, 6.9);
             scene.add(redL, yelL, grnL);
 
-            // Tạo xe buýt học sinh & ô tô
             function makeVehicle(color, length = 3.8, height = 1.4) {
                 const g = new THREE.Group();
                 const body = new THREE.Mesh(new THREE.BoxGeometry(length, height, 1.9), new THREE.MeshStandardMaterial({ color }));
@@ -1615,7 +1686,6 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
             car.position.set(22, 0, -2.5);
             scene.add(car);
 
-            // Điều khiển xoay camera
             let isDrag = false, prevX = 0, angle = 0.72, radius = 34;
             container.addEventListener('mousedown', e => { isDrag = true; prevX = e.clientX; });
             window.addEventListener('mouseup', () => isDrag = false);
@@ -1636,19 +1706,16 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
                 requestAnimationFrame(animate);
                 t += 0.016;
 
-                // Xoay camera mượt
                 camera.position.x = Math.cos(angle) * radius;
                 camera.position.z = Math.sin(angle) * radius;
                 camera.lookAt(0, 1.5, 0);
 
-                // Xe chuyển động
                 bus.position.x += 0.11;
                 if (bus.position.x > 42) bus.position.x = -42;
 
                 car.position.x -= 0.16;
                 if (car.position.x < -42) car.position.x = 42;
 
-                // Đèn tín hiệu đổi màu theo chu kỳ
                 const phase = Math.floor(t % 9);
                 redL.material.color.setHex(phase < 4 ? 0xef4444 : 0x334155);
                 grnL.material.color.setHex(phase >= 4 && phase < 7 ? 0x22c55e : 0x334155);
