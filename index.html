@@ -1246,43 +1246,6 @@
             showToast(idx === -1 ? 'Đã thêm câu hỏi mới!' : 'Đã cập nhật câu hỏi & đáp án thành công!');
         }
 
-        function openAdminEditForm(idx) {
-            const form = document.getElementById('admin-edit-form');
-            form.classList.remove('hidden');
-            document.getElementById('adm-q-index').value = idx;
-            if (idx === -1) {
-                document.getElementById('adm-q-text').value = '';
-                [0,1,2,3].forEach(i => document.getElementById(`adm-opt-${i}`).value = '');
-                document.getElementById('adm-ans').value = '0';
-                document.getElementById('adm-exp').value = '';
-            } else {
-                const item = QUESTION_BANK[currentAdminLevel][idx];
-                document.getElementById('adm-q-text').value = item.q;
-                [0,1,2,3].forEach(i => document.getElementById(`adm-opt-${i}`).value = item.opts[i] || '');
-                document.getElementById('adm-ans').value = String(item.ans);
-                document.getElementById('adm-exp').value = item.exp || '';
-            }
-        }
-
-        function saveAdminQuestion() {
-            const idx = parseInt(document.getElementById('adm-q-index').value, 10);
-            const q = document.getElementById('adm-q-text').value.trim();
-            const opts = [0,1,2,3].map(i => document.getElementById(`adm-opt-${i}`).value.trim()).filter(Boolean);
-            const ans = Math.min(parseInt(document.getElementById('adm-ans').value, 10) || 0, Math.max(0, opts.length - 1));
-            const exp = document.getElementById('adm-exp').value.trim();
-            if (!q || opts.length < 2) {
-                showToast('Cần nhập nội dung câu hỏi và ít nhất 2 đáp án!');
-                return;
-            }
-            const newObj = { type: opts.length === 2 ? 'tf' : 'mcq', q, opts, ans, exp };
-            if (idx === -1) QUESTION_BANK[currentAdminLevel].push(newObj);
-            else QUESTION_BANK[currentAdminLevel][idx] = newObj;
-            saveQuestionBank();
-            document.getElementById('admin-edit-form').classList.add('hidden');
-            renderAdminQuestions();
-            showToast('Đã lưu câu hỏi thành công!');
-        }
-
         function deleteAdminQuestion(idx) {
             QUESTION_BANK[currentAdminLevel].splice(idx, 1);
             saveQuestionBank();
