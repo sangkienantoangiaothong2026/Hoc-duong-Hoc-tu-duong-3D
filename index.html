@@ -291,8 +291,9 @@
         </div>
 
         <!-- Thanh nhập câu hỏi -->
-        <div class="p-2.5 bg-slate-900 border-t border-white/10 flex gap-2">
-            <input id="chat-input" type="text" onkeydown="if(event.key==='Enter') sendChat()" placeholder="Nhập câu hỏi Luật ATGT..." class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400">
+        <div class="p-2.5 bg-slate-900 border-t border-white/10 flex gap-1.5 items-center">
+            <button id="btn-chat-mic" onclick="startVoiceInput()" title="Hỏi bằng giọng nói (Tiếng Việt)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-emerald-300 text-sm transition">🎤</button>
+            <input id="chat-input" type="text" onkeydown="if(event.key==='Enter') sendChat()" placeholder="Nhập hoặc nói câu hỏi Luật ATGT..." class="flex-1 px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400">
             <button onclick="sendChat()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs sm:text-sm">Gửi</button>
         </div>
     </div>
@@ -427,87 +428,87 @@
                     <button onclick="document.getElementById('admin-edit-form').classList.add('hidden')" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-semibold">Hủy</button>
                     <button onclick="saveAdminQuestion()" class="px-4 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold">Lưu câu hỏi</button>
                 </div>
-            </div>
+        function appendChatBubble(html, isUser = false, rawTextForSpeech = '') {
+            const box = document.getElementById('chat-messages');
+            const div = document.createElement('div');
+            div.className = isUser
+                ? 'p-2.5 rounded-2xl rounded-tr-none bg-emerald-600/85 text-white ml-8 border border-emerald-400/40'
+                : 'p-3 rounded-2xl rounded-tl-none bg-slate-800/90 text-slate-100 mr-4 border border-white/10 whitespace-pre-line';
+            div.innerHTML = html;
 
-            <!-- Danh sách câu hỏi -->
-            <div id="admin-questions-list" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
-        </div>
-    </div>
+            if (!isUser && rawTextForSpeech) {
+                const actions = document.createElement('div');
+                actions.className = 'mt-2 pt-1.5 border-t border-white/10 flex flex-wrap items-center gap-2 text-[11px]';
 
-    <!-- ==================== MODAL: ĐỔI MẬT KHẨU ADMIN ==================== -->
-    <div id="modal-admin-changepass" class="hidden fixed inset-0 z-[60] bg-black/80 flex items-center justify-center p-4">
-        <div class="w-full max-w-sm glass-panel rounded-3xl p-6 shadow-2xl border border-sky-400/40">
-            <h3 class="text-lg font-extrabold text-sky-300 mb-3">🔑 Đổi mật khẩu Admin</h3>
-            <div class="space-y-3 mb-4">
-                <input id="cp-old" type="password" placeholder="Mật khẩu hiện tại" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white text-sm">
-                <input id="cp-new" type="password" placeholder="Mật khẩu mới (tối thiểu 4 ký tự)" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white text-sm">
-                <input id="cp-confirm" type="password" placeholder="Xác nhận mật khẩu mới" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white text-sm">
-                <p id="cp-msg" class="text-xs hidden"></p>
-            </div>
-            <div class="flex gap-2">
-                <button onclick="closeModal('modal-admin-changepass')" class="flex-1 py-2 rounded-xl bg-white/10 text-sm font-semibold">Đóng</button>
-                <button onclick="saveNewAdminPass()" class="flex-1 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-sm font-extrabold">Cập nhật</button>
-            </div>
-        </div>
-    </div>
+                const speakBtn = document.createElement('button');
+                speakBtn.className = 'px-2 py-0.5 rounded-full bg-white/10 hover:bg-white/20 text-sky-200 transition';
+                speakBtn.textContent = '🔊 Nghe đọc';
+                speakBtn.onclick = () => speakVietnamese(rawTextForSpeech);
 
-    <!-- Hộp thông báo Toast (không dùng alert) -->
-    <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] px-5 py-2.5 rounded-full bg-slate-900/95 border border-emerald-400/60 text-emerald-200 text-xs sm:text-sm font-semibold shadow-2xl"></div>
+                const likeBtn = document.createElement('button');
+                likeBtn.className = 'px-2 py-0.5 rounded-full bg-white/10 hover:bg-emerald-500/30 text-slate-200 transition';
+                likeBtn.textContent = '👍 Hữu ích';
+                likeBtn.onclick = () => {
+                    likeBtn.classList.add('bg-emerald-500/40', 'text-emerald-200');
+                    showToast('Cảm ơn em đã đánh giá câu trả lời!');
+                };
 
-    <script>
-        // ==================== HẰNG SỐ & LƯU TRỮ ====================
-        const STORAGE_KEY_QUESTIONS = 'hd3d_questions_v2';
-        const STORAGE_KEY_ADMIN_PASS = 'hd3d_admin_pass_v1';
-        const STORAGE_KEY_SURVEY = 'hd3d_survey_records_v1';
-        const STORAGE_KEY_SYNC = 'hd3d_sync_config_v1';
+                const followBtn = document.createElement('button');
+                followBtn.className = 'px-2 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 transition';
+                followBtn.textContent = '💡 Hỏi ví dụ';
+                followBtn.onclick = () => askQuick('Cho em một ví dụ tình huống thực tế dễ hiểu hơn nhé!');
 
-        const LEVEL_LABELS = {
-            primary: 'Tiểu học',
-            secondary: 'THCS',
-            highschool: 'THPT'
-        };
+                actions.appendChild(speakBtn);
+                actions.appendChild(likeBtn);
+                actions.appendChild(followBtn);
+                div.appendChild(actions);
+            }
 
-        // ==================== NGÂN HÀNG CÂU HỎI MẶC ĐỊNH ====================
-        const DEFAULT_QUESTION_BANK = {
-            primary: [
-                { type: 'mcq', q: 'Khi đi bộ trên đường có vỉa hè, em phải đi ở đâu để an toàn?', opts: ['Trên vỉa hè', 'Dưới lòng đường', 'Giữa vạch kẻ đường', 'Đi tùy thích'], ans: 0, exp: 'Đi trên vỉa hè giúp em tránh xa xe cộ đang chạy dưới lòng đường (Điều 30 VBHN 55/VBHN-VPQH).' },
-                { type: 'mcq', q: 'Khi ngồi trên xe ô tô cùng gia đình, trẻ em dưới 10 tuổi và cao dưới 1,35m cần lưu ý điều gì?', opts: ['Ngồi ghế trước cạnh tài xế', 'Ngồi hàng ghế sau và dùng thiết bị an toàn phù hợp', 'Đứng lên ghế nhìn ra ngoài', 'Không cần thắt dây an toàn'], ans: 1, exp: 'Từ 01/7/2026, trẻ em dưới 10 tuổi và cao dưới 1,35m không được ngồi cùng hàng ghế với người lái xe.' },
-                { type: 'mcq', q: 'Giờ tan học ở cổng trường rất đông, hành động nào sau đây là AN TOÀN?', opts: ['Đá bóng dưới lòng đường', 'Chạy ùa ra đường cùng bạn', 'Đứng gọn trên vỉa hè, chờ bố mẹ đón', 'Leo trèo lên dải phân cách'], ans: 2, exp: 'Đứng gọn trên vỉa hè giúp em không bị va chạm với xe cộ đang lưu thông.' },
-                { type: 'mcq', q: 'Vì sao em KHÔNG nên đứng hoặc chơi gần ngay trước đầu, sau đuôi xe ô tô tải/xe buýt?', opts: ['Vì xe có nhiều bụi', 'Vì đó là "điểm mù", bác tài không nhìn thấy em', 'Vì xe chạy chậm', 'Vì không có bóng mát'], ans: 1, exp: 'Bác tài xe lớn không thể nhìn thấy người đứng sát đầu, đuôi hoặc ngay hông xe (điểm mù).' },
-                { type: 'mcq', q: 'Khi đến đường giao với đường sắt, thấy rào chắn đang hạ và chuông kêu, em phải làm gì?', opts: ['Chui qua rào chắn đi nhanh', 'Dừng lại trước vạch dừng, chờ tàu đi qua hết', 'Đứng sát đường ray', 'Cố gắng chạy qua'], ans: 1, exp: 'Tàu hỏa chạy rất nhanh và không thể phanh gấp, tuyệt đối không vượt qua rào chắn.' },
-                { type: 'tf', q: 'Em được phép trèo qua dải phân cách để qua đường cho nhanh.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Trèo qua dải phân cách rất dễ bị ô tô, xe máy tông phải vì lái xe không kịp phanh.' },
-                { type: 'tf', q: 'Khi ngồi sau xe máy, em không được đứng lên yên xe hay quay ngược mặt lại.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Ngồi ngay ngắn, ôm chắc người lái giúp em không bị ngã khi xe phanh gấp.' },
-                { type: 'tf', q: 'Nếu quả bóng lăn ra giữa đường, em nên chạy vội ra nhặt ngay.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Em phải dừng lại quan sát xe hoặc nhờ người lớn lấy giúp.' }
-            ],
-            secondary: [
-                { type: 'mcq', q: 'Khi đi xe đạp điện đến trường, việc nào sau đây là BẮT BUỘC để đảm bảo an toàn?', opts: ['Đội mũ bảo hiểm cài quai đúng quy cách', 'Đeo tai nghe nghe nhạc', 'Đi dàn hàng đôi', 'Không cần đội mũ nếu nhà gần'], ans: 0, exp: 'Luật bắt buộc cả người điều khiển và người ngồi trên xe đạp điện phải đội mũ bảo hiểm cài quai đúng quy cách.' },
-                { type: 'mcq', q: 'Học sinh dưới 16 tuổi có được phép tự lái xe máy điện (công suất > 0,25kW) hoặc xe gắn máy dưới 50cm³ không?', opts: ['Được nếu đi gần', 'Không được phép', 'Được nếu bố mẹ cho phép', 'Được nếu đội mũ bảo hiểm'], ans: 1, exp: 'Theo Điều 59 VBHN 55/VBHN-VPQH, phải đủ 16 tuổi trở lên mới được điều khiển xe gắn máy/xe máy điện.' },
-                { type: 'mcq', q: 'Khi thấy xe ô tô buýt hoặc xe tải lớn bật xi-nhan rẽ phải ở ngã tư, em đi xe đạp cần làm gì?', opts: ['Cố vượt lên bên phải sát hông xe tải', 'Chủ động dừng lại/đi chậm lại phía sau nhường xe lớn rẽ xong', 'Bấm chuông liên tục', 'Đi song song ngay cạnh bánh xe'], ans: 1, exp: 'Không chen vào bên phải xe lớn đang rẽ vì dễ rơi vào điểm mù và bị cuốn vào gầm xe.' },
-                { type: 'mcq', q: 'Học sinh THCS đeo tai nghe để nghe nhạc khi đang điều khiển xe đạp điện trên đường có đúng quy định không?', opts: ['Được phép nếu mở âm lượng nhỏ', 'Không được phép vì mất khả năng nghe cảnh báo giao thông', 'Chỉ cấm vào ban đêm', 'Được phép trên đường thẳng'], ans: 1, exp: 'Điều 31 VBHN 55/VBHN-VPQH nghiêm cấm người điều khiển xe đạp, xe đạp điện sử dụng thiết bị âm thanh (trừ thiết bị trợ thính).' },
-                { type: 'tf', q: 'Người ngồi sau xe đạp điện hoặc xe máy cầm ô (dù) che nắng cho người lái xe là hành vi bị cấm và rất nguy hiểm.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Điều 31 & 33 VBHN 55/VBHN-VPQH cấm cả người lái và người ngồi sau sử dụng ô (dù) khi đang di chuyển.' },
-                { type: 'tf', q: 'Khi thấy đèn vàng đang bật và em đã đi qua vạch dừng, em được phép đi tiếp.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Điểm b Khoản 4 Điều 11 VBHN 55/VBHN-VPQH cho phép đi tiếp nếu đã đi trên vạch hoặc qua vạch dừng.' },
-                { type: 'mcq', q: 'Tại nơi có cả hiệu lệnh CSGT và đèn tín hiệu khác nhau, người tham gia giao thông phải chấp hành theo ai?', opts: ['Đèn tín hiệu giao thông', 'Biển báo cố định', 'Hiệu lệnh của người điều khiển giao thông (CSGT)', 'Đi tùy ý'], ans: 2, exp: 'Điều 11 VBHN 55/VBHN-VPQH quy định hiệu lệnh của người điều khiển giao thông có hiệu lực cao nhất.' }
-            ],
-            highschool: [
-                { type: 'mcq', q: 'Theo Điều 9 VBHN 55/VBHN-VPQH, mức nồng độ cồn cho phép đối với người điều khiển xe mô tô, xe gắn máy là:', opts: ['Không vượt quá 0,25 mg/l khí thở', 'Không vượt quá 50 mg/100ml máu', 'Tuyệt đối không có nồng độ cồn (mức 0)', 'Tùy theo độ tuổi'], ans: 2, exp: 'Khoản 2 Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn.' },
-                { type: 'mcq', q: 'Hành vi dùng khẩu trang, băng dính che hoặc bẻ cong biển số để tránh camera AI phạt nguội sẽ:', opts: ['Không bị phạt', 'Chỉ nhắc nhở', 'Bị xử phạt rất nặng theo NĐ 168/2024 & NĐ 238/2026', 'Được phép khi trời nắng'], ans: 2, exp: 'Điều 9 VBHN 55/VBHN-VPQH nghiêm cấm che lấp, làm sai lệch biển số phương tiện.' },
-                { type: 'mcq', q: 'Khi đang đi xe máy mà gặp sự cố NỔ LỐP đột ngột, em nên xử lý thế nào để giữ an toàn?', opts: ['Bóp mạnh phanh trước ngay lập tức', 'Giữ chặt tay lái, bình tĩnh giảm ga từ từ, tránh phanh gấp và đưa xe sát lề phải', 'Nhảy khỏi xe ngay', 'Đánh lái mạnh sang trái'], ans: 1, exp: 'Bóp phanh gấp khi nổ lốp sẽ làm xe mất lái và văng ngã; cần giữ thẳng lái và giảm tốc từ từ.' },
-                { type: 'mcq', q: 'Nếu xe máy hoặc xe đạp điện bị chết máy ngay trên đường ray tàu hỏa khi sắp có tàu đến, việc đầu tiên em phải làm là:', opts: ['Cố gắng sửa xe tại chỗ', 'Đề máy liên tục đến khi nổ', 'Nhanh chóng rời khỏi xe và chạy ra xa đường ray để bảo toàn tính mạng', 'Đứng trước đầu tàu vẫy tay'], ans: 2, exp: 'Tính mạng là trên hết; tàu hỏa không thể dừng ngay lập tức nên phải rời khỏi khu vực nguy hiểm ngay.' },
-                { type: 'mcq', q: 'GPLX chưa bị trừ hết điểm và không bị trừ điểm trong bao nhiêu tháng liên tục thì được phục hồi đủ 12 điểm?', opts: ['3 tháng', '6 tháng', '12 tháng', '24 tháng'], ans: 2, exp: 'Khoản 2 Điều 58 VBHN 55/VBHN-VPQH quy định 12 tháng liên tục không bị trừ điểm sẽ được phục hồi đủ 12 điểm.' },
-                { type: 'tf', q: 'Tài khoản định danh điện tử (VNeID) tích hợp GPLX và đăng ký xe có thể dùng để kiểm tra khi CSGT yêu cầu.', opts: ['Đúng', 'Sai'], ans: 0, exp: 'Đúng. Khoản 3 Điều 56 VBHN 55/VBHN-VPQH công nhận việc xuất trình giấy tờ qua tài khoản định danh điện tử.' },
-                { type: 'tf', q: 'Đeo tai nghe nghe nhạc khi lái xe máy chỉ vi phạm nếu bật âm lượng quá lớn.', opts: ['Đúng', 'Sai'], ans: 1, exp: 'Sai. Điểm c Khoản 3 Điều 33 VBHN 55/VBHN-VPQH nghiêm cấm sử dụng thiết bị âm thanh khi lái xe (trừ thiết bị trợ thính).' },
-                { type: 'mcq', q: 'Số điện thoại gọi cấp cứu y tế khẩn cấp khi gặp tai nạn giao thông tại Việt Nam là:', opts: ['113', '114', '115', '111'], ans: 2, exp: '115 là Cấp cứu y tế; 113 là Cảnh sát phản ứng nhanh; 114 là Cứu hỏa/Cứu nạn.' }
-            ]
-        };
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+            return div;
+        }
 
-        let QUESTION_BANK = loadQuestionBank();
+        function speakVietnamese(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('Trình duyệt này chưa hỗ trợ đọc văn bản.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const clean = text.replace(/[*_#`•]/g, '').replace(/\n+/g, '. ');
+            const utter = new SpeechSynthesisUtterance(clean);
+            utter.lang = 'vi-VN';
+            utter.rate = 1.0;
+            window.speechSynthesis.speak(utter);
+        }
 
-        function loadQuestionBank() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY_QUESTIONS);
-                if (raw) return JSON.parse(raw);
-            } catch (e) {}
-            return JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK));
+        function startVoiceInput() {
+            const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SpeechRec) {
+                showToast('Trình duyệt chưa hỗ trợ nhận diện giọng nói (hãy dùng Chrome/Edge).');
+                return;
+            }
+            const btn = document.getElementById('btn-chat-mic');
+            const recognition = new SpeechRec();
+            recognition.lang = 'vi-VN';
+            recognition.interimResults = false;
+            btn.classList.add('bg-rose-500/40', 'text-rose-200');
+            showToast('🎤 Đang nghe... em hãy nói câu hỏi nhé!');
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('chat-input').value = transcript;
+                btn.classList.remove('bg-rose-500/40', 'text-rose-200');
+                sendChat();
+            };
+            recognition.onerror = () => {
+                btn.classList.remove('bg-rose-500/40', 'text-rose-200');
+                showToast('Không nghe rõ, em thử nói lại nhé!');
+            };
+            recognition.onend = () => {
+                btn.classList.remove('bg-rose-500/40', 'text-rose-200');
+            };
+            recognition.start();
         }
 
         function saveQuestionBank() {
@@ -865,6 +866,11 @@
         }
 
         function clearSurveyData() {
+            if (!isAdminLoggedIn) {
+                showToast('🔒 Chỉ Admin mới có quyền xóa dữ liệu khảo sát!');
+                openAdminModal();
+                return;
+            }
             localStorage.removeItem(STORAGE_KEY_SURVEY);
             renderSurveyTable();
             showToast('Đã xóa dữ liệu khảo sát trên thiết bị này.');
@@ -872,6 +878,7 @@
 
         // ==================== QUYỀN ADMIN & ĐỔI MẬT KHẨU ====================
         let currentAdminLevel = 'primary';
+        let isAdminLoggedIn = false;
 
         function getAdminPass() {
             return localStorage.getItem(STORAGE_KEY_ADMIN_PASS) || 'admin123';
@@ -887,6 +894,7 @@
             const pass = document.getElementById('admin-login-pass').value;
             const err = document.getElementById('admin-login-error');
             if (pass === getAdminPass()) {
+                isAdminLoggedIn = true;
                 closeModal('modal-admin-login');
                 document.getElementById('modal-admin-panel').classList.remove('hidden');
                 switchAdminLevel(currentAdminLevel);
@@ -1259,13 +1267,14 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
                         `</ul></div>`;
                 }
                 html += `<div class="mt-1.5 text-[10px] text-emerald-300/80">✨ Trả lời trực tiếp từ Gemini AI (${res.modelUsed || 'online'})</div>`;
-                appendChatBubble(html, false);
+                appendChatBubble(html, false, res.text);
             } else {
                 const errNote = res?.error ? `<div class="mt-1 text-[10px] text-rose-300/90">⚠️ Chi tiết: ${res.error}</div>` : '';
-                const offline = getOfflineFallbackReply(text).replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') +
+                const rawOffline = getOfflineFallbackReply(text);
+                const offline = rawOffline.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') +
                     errNote +
                     `<div class="mt-1.5 text-[10px] text-amber-300/80">📦 Dữ liệu ngoại tuyến (bấm nút 🔑 trên đầu Chatbot để kiểm tra Gemini API Key)</div>`;
-                appendChatBubble(offline, false);
+                appendChatBubble(offline, false, rawOffline);
             }
             isChatLoading = false;
         }
