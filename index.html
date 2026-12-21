@@ -884,10 +884,11 @@
             const cleanText = normalizeVietnameseForSpeech(text);
             if (!cleanText) return;
 
+            // 1. Ưu tiên giọng Tiếng Việt miền Bắc chuẩn có sẵn trên thiết bị (Edge: HoaiMy / NamMinh)
             const voice = cachedViVoice || loadVietnameseVoice();
             if (voice && 'speechSynthesis' in window) {
                 const utter = new SpeechSynthesisUtterance(cleanText);
-                utter.lang = 'vi-VN';
+                utter.lang = voice.lang || 'vi-VN';
                 utter.voice = voice;
                 utter.rate = 0.94;
                 utter.pitch = 1.0;
@@ -895,30 +896,24 @@
                 return;
             }
 
-            // Dự phòng giọng đọc Tiếng Việt trực tuyến, đọc nối tiếp toàn bộ các câu
+            // 2. Nếu máy chưa cài giọng Tiếng Việt -> phát giọng Tiếng Việt trực tuyến (KHÔNG rơi về giọng Tiếng Anh)
             ttsQueue = splitSpeechChunks(cleanText, 175);
-            const fallbackToBrowserSpeech = () => {
+            const notifyEdgeVoice = () => {
                 if (mySession !== ttsSessionId) return;
-                if ('speechSynthesis' in window) {
-                    const utter = new SpeechSynthesisUtterance(cleanText);
-                    utter.lang = 'vi-VN';
-                    utter.rate = 0.92;
-                    utter.pitch = 1.0;
-                    window.speechSynthesis.speak(utter);
-                    showToast('🔊 Mẹo: Mở bằng Microsoft Edge để có giọng đọc Hoài My / Nam Minh chuẩn miền Bắc tự nhiên nhất.');
-                } else {
-                    showToast('Trình duyệt chưa hỗ trợ phát giọng đọc trên thiết bị này.');
-                }
+                showToast('🔊 Máy chưa cài giọng Tiếng Việt. Vui lòng mở bằng Microsoft Edge để nghe giọng Hoài My / Nam Minh chuẩn miền Bắc!');
             };
 
             const playNextChunk = () => {
                 if (mySession !== ttsSessionId || !ttsQueue.length) return;
                 const chunk = ttsQueue.shift();
                 const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(chunk)}`;
-                currentTTSAudio = new Audio(ttsUrl);
-                currentTTSAudio.onended = playNextChunk;
-                currentTTSAudio.onerror = fallbackToBrowserSpeech;
-                currentTTSAudio.play().catch(fallbackToBrowserSpeech);
+                const audio = new Audio();
+                audio.referrerPolicy = 'no-referrer';
+                audio.src = ttsUrl;
+                currentTTSAudio = audio;
+                audio.onended = playNextChunk;
+                audio.onerror = notifyEdgeVoice;
+                audio.play().catch(notifyEdgeVoice);
             };
             playNextChunk();
         }
