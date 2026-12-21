@@ -698,6 +698,56 @@
             return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><rect x="8" y="8" width="64" height="64" rx="8" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">${s.code === 'I.408' ? 'P' : (s.code === 'I.407a' ? '↑' : 'i')}</text></svg>`;
         }
 
+        function openSignsModal() {
+            currentSignType = 'all';
+            const searchEl = document.getElementById('sign-search');
+            if (searchEl) searchEl.value = '';
+            filterSignsByType('all');
+            document.getElementById('modal-signs').classList.remove('hidden');
+        }
+
+        function filterSignsByType(type) {
+            currentSignType = type;
+            document.querySelectorAll('.sign-tab').forEach(btn => {
+                const t = btn.getAttribute('data-type');
+                if (t === type) {
+                    btn.classList.add('ring-2', 'ring-white', 'scale-[1.03]');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-white', 'scale-[1.03]');
+                }
+            });
+            renderSigns();
+        }
+
+        function renderSigns() {
+            const grid = document.getElementById('signs-grid');
+            if (!grid) return;
+            const q = (document.getElementById('sign-search')?.value || '').trim().toLowerCase();
+            const filtered = SIGNS_DATA.filter(s => {
+                const matchType = currentSignType === 'all' || s.type === currentSignType;
+                const matchQuery = !q || s.code.toLowerCase().includes(q) || s.name.toLowerCase().includes(q) || (s.tip || '').toLowerCase().includes(q);
+                return matchType && matchQuery;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full p-8 text-center text-slate-400 text-sm">Không tìm thấy biển báo phù hợp với từ khóa "${q}".</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(s => {
+                const meta = SIGN_GROUP_META[s.type] || { label: s.type, badge: 'bg-white/10 text-slate-200 border-white/10' };
+                return `
+                    <div class="p-3 rounded-2xl bg-slate-900/80 border border-white/10 hover:border-emerald-400/40 transition flex flex-col items-center text-center gap-1.5">
+                        ${makeSignSVG(s)}
+                        <div class="text-xs font-black text-amber-300">${s.code}</div>
+                        <div class="text-xs font-bold text-white leading-snug">${s.name}</div>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${meta.badge}">${meta.label}</span>
+                        <p class="text-[11px] text-slate-300 leading-tight mt-0.5">${s.tip || ''}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
         let chatAutoTTS = false;
         let cachedViVoice = null;
         let currentTTSAudio = null;
@@ -714,19 +764,135 @@
             }, 3000);
         }
 
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
+
         function loadVietnameseVoice() {
             if (!('speechSynthesis' in window)) return null;
             const voices = window.speechSynthesis.getVoices() || [];
-            cachedViVoice = voices.find(v => v.lang && v.lang.toLowerCase() === 'vi-vn')
-                || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('vi'))
-                || voices.find(v => /vietnam|tiếng việt/i.test(v.name || ''))
-                || null;
+            const viVoices = voices.filter(v =>
+                (v.lang && v.lang.toLowerCase().startsWith('vi')) ||
+                /vietnam|tiếng việt/i.test(v.name || '')
+            );
+            // Ưu tiên giọng đọc tự nhiên (Natural / Neural / Google / HoaiMy / NamMinh)
+            cachedViVoice =
+                viVoices.find(v => /natural|neural|google|hoaimy|namminh/i.test(v.name || '')) ||
+                viVoices.find(v => (v.lang || '').toLowerCase() === 'vi-vn') ||
+                viVoices[0] ||
+                null;
             return cachedViVoice;
         }
+        let ttsQueue = [];
+        let ttsSessionId = 0;
 
-        if ('speechSynthesis' in window) {
-            loadVietnameseVoice();
-            window.speechSynthesis.onvoiceschanged = loadVietnameseVoice;
+        function stopSpeaking() {
+            ttsSessionId++;
+            ttsQueue = [];
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            if (currentTTSAudio) {
+                try {
+                    currentTTSAudio.onended = null;
+                    currentTTSAudio.pause();
+                    currentTTSAudio.currentTime = 0;
+                } catch (e) {}
+                currentTTSAudio = null;
+            }
+        }
+
+        // Chuyển đổi ký hiệu, từ viết tắt pháp lý sang lời nói tự nhiên
+        function normalizeVietnameseForSpeech(raw) {
+            return String(raw || '')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/[*_#`•▪▸]+/g, ' ')
+                .replace(/\bNĐ\b/g, 'Nghị định')
+                .replace(/\bVBHN\b/g, 'Văn bản hợp nhất')
+                .replace(/\bVPQH\b/g, 'Văn phòng Quốc hội')
+                .replace(/\bGPLX\b/g, 'giấy phép lái xe')
+                .replace(/\bTTATGT\b/g, 'trật tự an toàn giao thông')
+                .replace(/\bATGT\b/g, 'an toàn giao thông')
+                .replace(/\bTNGT\b/g, 'tai nạn giao thông')
+                .replace(/\bCSGT\b/g, 'cảnh sát giao thông')
+                .replace(/\bVNeID\b/gi, 'V N e I D')
+                .replace(/\bkm\/h\b/gi, 'ki-lô-mét trên giờ')
+                .replace(/\b(\d+)\s*[–-]\s*(\d+)\b/g, '$1 đến $2')
+                .replace(/(\d+)\s*đ\b/g, '$1 đồng')
+                .replace(/&amp;/g, 'và')
+                .replace(/&ge;/g, 'lớn hơn hoặc bằng')
+                .replace(/\s*\n+\s*/g, '. ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        // Chia đoạn văn dài thành các câu ngắn dưới 175 ký tự để đọc nối tiếp mượt mà
+        function splitSpeechChunks(text, maxLen = 175) {
+            const sentences = text.split(/(?<=[.!?;:])\s+/);
+            const chunks = [];
+            let current = '';
+            for (const s of sentences) {
+                const trimmed = s.trim();
+                if (!trimmed) continue;
+                if ((current + ' ' + trimmed).trim().length <= maxLen) {
+                    current = (current + ' ' + trimmed).trim();
+                } else {
+                    if (current) chunks.push(current);
+                    if (trimmed.length <= maxLen) {
+                        current = trimmed;
+                    } else {
+                        const words = trimmed.split(/\s+/);
+                        let part = '';
+                        for (const w of words) {
+                            if ((part + ' ' + w).trim().length <= maxLen) {
+                                part = (part + ' ' + w).trim();
+                            } else {
+                                if (part) chunks.push(part);
+                                part = w;
+                            }
+                        }
+                        current = part;
+                    }
+                }
+            }
+            if (current) chunks.push(current);
+            return chunks;
+        }
+
+        function speakVietnamese(text) {
+            stopSpeaking();
+            const mySession = ttsSessionId;
+            const cleanText = normalizeVietnameseForSpeech(text);
+            if (!cleanText) return;
+
+            const voice = cachedViVoice || loadVietnameseVoice();
+            if (voice && 'speechSynthesis' in window) {
+                const utter = new SpeechSynthesisUtterance(cleanText);
+                utter.lang = 'vi-VN';
+                utter.voice = voice;
+                utter.rate = 0.96;
+                utter.pitch = 1.02;
+                window.speechSynthesis.speak(utter);
+                return;
+            }
+
+            // Dự phòng giọng đọc Tiếng Việt trực tuyến, đọc nối tiếp toàn bộ các câu
+            ttsQueue = splitSpeechChunks(cleanText, 175);
+            const playNextChunk = () => {
+                if (mySession !== ttsSessionId || !ttsQueue.length) return;
+                const chunk = ttsQueue.shift();
+                const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(chunk)}`;
+                currentTTSAudio = new Audio(ttsUrl);
+                currentTTSAudio.onended = playNextChunk;
+                currentTTSAudio.onerror = playNextChunk;
+                currentTTSAudio.play().catch(() => {
+                    if (mySession === ttsSessionId) {
+                        showToast('Trình duyệt chưa hỗ trợ phát giọng đọc Tiếng Việt trên thiết bị này.');
+                    }
+                });
+            };
+            playNextChunk();
         }
 
         function toggleChatAutoTTS() {
@@ -755,35 +921,46 @@
 
         function speakVietnamese(text) {
             stopSpeaking();
-            const clean = String(text || '')
-                .replace(/\*\*(.*?)\*\*/g, '$1')
-                .replace(/[*_#`•]/g, '')
-                .replace(/\n+/g, '. ')
+            const cleanText = String(text || '')
+                .replace(/<[^>]*>/g, ' ')
+                .replace(/[*_#`]+/g, '')
                 .replace(/\s+/g, ' ')
                 .trim();
-            if (!clean) return;
+            if (!cleanText) return;
 
-            const viVoice = cachedViVoice || loadVietnameseVoice();
-            if (viVoice && 'speechSynthesis' in window) {
-                const utter = new SpeechSynthesisUtterance(clean);
+            const voice = cachedViVoice || loadVietnameseVoice();
+            if (voice && 'speechSynthesis' in window) {
+                const utter = new SpeechSynthesisUtterance(cleanText);
                 utter.lang = 'vi-VN';
-                utter.voice = viVoice;
+                utter.voice = voice;
                 utter.rate = 0.98;
-                utter.pitch = 1.0;
                 window.speechSynthesis.speak(utter);
                 return;
             }
 
-            // Dự phòng giọng đọc Tiếng Việt chuẩn khi máy chưa cài gói giọng vi-VN
-            const shortText = clean.slice(0, 190);
-            const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(shortText)}`;
+            // Dự phòng giọng đọc Tiếng Việt trực tuyến nếu máy chưa cài gói vi-VN
             try {
+                const snippet = cleanText.slice(0, 190);
+                const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${encodeURIComponent(snippet)}`;
                 currentTTSAudio = new Audio(ttsUrl);
                 currentTTSAudio.play().catch(() => {
-                    showToast('Máy chưa có giọng Tiếng Việt; hãy bật mạng hoặc cài gói Tiếng Việt trong trình duyệt.');
+                    showToast('Trình duyệt chưa hỗ trợ giọng đọc Tiếng Việt trên thiết bị này.');
                 });
             } catch (e) {
-                showToast('Không thể phát giọng đọc Tiếng Việt trên thiết bị này.');
+                showToast('Không thể phát giọng đọc Tiếng Việt.');
+            }
+        }
+
+        function getSyncConfig() {
+            const DEFAULT_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyOydatRnQdJCD_PevfBcBDbeJfTCCHOdndYg0UWxpHG7INOIsKfu0ztzBdjg0-938w/exec';
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_SYNC));
+                if (saved && saved.url) {
+                    return saved;
+                }
+                return { url: DEFAULT_WEBHOOK_URL, auto: true };
+            } catch (e) {
+                return { url: DEFAULT_WEBHOOK_URL, auto: true };
             }
         }
 
@@ -1230,7 +1407,8 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
 
             const attempts = [
                 { model: 'gemini-3.8-flash', useSearch: true },
-                { model: 'gemini-3.5-flash-lite', useSearch: false }
+                { model: 'gemini-3.5-flash-lite', useSearch: false },
+                { model: 'gemini-2.0-flash-lite', useSearch: false }
             ];
 
             let lastError = 'Không thể kết nối tới Gemini API.';
@@ -1323,11 +1501,14 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
                 html += `<div class="mt-1.5 text-[10px] text-emerald-300/80">✨ Trả lời trực tiếp từ Gemini AI (${res.modelUsed || 'online'})</div>`;
                 appendChatBubble(html, false, res.text);
             } else {
-                const errNote = res?.error ? `<div class="mt-1 text-[10px] text-rose-300/90">⚠️ Chi tiết: ${res.error}</div>` : '';
+                const isOverloaded = /quá tải|high demand|overloaded|Hết thời gian chờ/i.test(res?.error || '');
+                const errNote = (!isOverloaded && res?.error)
+                    ? `<div class="mt-1 text-[10px] text-rose-300/90">⚠️ Chi tiết: ${res.error}</div>`
+                    : '';
                 const rawOffline = getOfflineFallbackReply(text);
                 const offline = rawOffline.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>') +
                     errNote +
-                    `<div class="mt-1.5 text-[10px] text-amber-300/80">📦 Dữ liệu ngoại tuyến (bấm nút 🔑 trên đầu Chatbot để kiểm tra Gemini API Key)</div>`;
+                    `<div class="mt-1.5 text-[10px] text-amber-300/80">${isOverloaded ? '📚 Phản hồi nhanh từ kho dữ liệu chuẩn pháp lý' : '📦 Dữ liệu ngoại tuyến (bấm nút 🔑 trên đầu Chatbot để kiểm tra Gemini API Key)'}</div>`;
                 appendChatBubble(offline, false, rawOffline);
             }
             isChatLoading = false;
