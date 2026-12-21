@@ -799,92 +799,85 @@
                 null;
             return cachedViVoice;
         }
-        if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
-            window.speechSynthesis.onvoiceschanged = () => { loadVietnameseVoice(); };
-        }
-        let ttsQueue = [];
-        let ttsSessionId = 0;
-
-        function stopSpeaking() {
-            ttsSessionId++;
-            ttsQueue = [];
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-            if (currentTTSAudio) {
-                try {
-                    currentTTSAudio.onended = null;
-                    currentTTSAudio.pause();
-                    currentTTSAudio.currentTime = 0;
-                } catch (e) {}
-                currentTTSAudio = null;
-            }
-        }
-
-        // Chuyển đổi ký hiệu, từ viết tắt pháp lý sang lời nói tự nhiên
-        function normalizeVietnameseForSpeech(raw) {
-            return String(raw || '')
-                .replace(/<[^>]*>/g, ' ')
-                .replace(/[*_#`•▪▸]+/g, ' ')
-                .replace(/\bNĐ\b/g, 'Nghị định')
-                .replace(/\bVBHN\b/g, 'Văn bản hợp nhất')
-                .replace(/\bVPQH\b/g, 'Văn phòng Quốc hội')
-                .replace(/\bGPLX\b/g, 'giấy phép lái xe')
-                .replace(/\bTTATGT\b/g, 'trật tự an toàn giao thông')
-                .replace(/\bATGT\b/g, 'an toàn giao thông')
-                .replace(/\bTNGT\b/g, 'tai nạn giao thông')
-                .replace(/\bCSGT\b/g, 'cảnh sát giao thông')
-                .replace(/\bVNeID\b/gi, 'V N e I D')
-                .replace(/\bkm\/h\b/gi, 'ki-lô-mét trên giờ')
-                .replace(/\b(\d+)\s*[–-]\s*(\d+)\b/g, '$1 đến $2')
-                .replace(/(\d+)\s*đ\b/g, '$1 đồng')
-                .replace(/&amp;/g, 'và')
-                .replace(/&ge;/g, 'lớn hơn hoặc bằng')
-                .replace(/\s*\n+\s*/g, '. ')
-                .replace(/\s+/g, ' ')
-                .trim();
+        // Chuyển dữ liệu PCM 16-bit từ Gemini TTS sang file WAV để phát trực tiếp
+        function pcm16ToWavBlob(base64Data, sampleRate = 24000) {
+            const binary = atob(base64Data);
+            const len = binary.length;
+            const buffer = new ArrayBuffer(44 + len);
+            const view = new DataView(buffer);
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+            };
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + len, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true);
+            view.setUint16(22, 1, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * 2, true);
+            view.setUint16(32, 2, true);
+            view.setUint16(34, 16, true);
+            writeStr(36, 'data');
+            view.setUint32(40, len, true);
+            for (let i = 0; i < len; i++) view.setUint8(44 + i, binary.charCodeAt(i));
+            return new Blob([buffer], { type: 'audio/wav' });
         }
 
-        // Chia đoạn văn dài thành các câu ngắn dưới 175 ký tự để đọc nối tiếp mượt mà
-        function splitSpeechChunks(text, maxLen = 175) {
-            const sentences = text.split(/(?<=[.!?;:])\s+/);
-            const chunks = [];
-            let current = '';
-            for (const s of sentences) {
-                const trimmed = s.trim();
-                if (!trimmed) continue;
-                if ((current + ' ' + trimmed).trim().length <= maxLen) {
-                    current = (current + ' ' + trimmed).trim();
-                } else {
-                    if (current) chunks.push(current);
-                    if (trimmed.length <= maxLen) {
-                        current = trimmed;
-                    } else {
-                        const words = trimmed.split(/\s+/);
-                        let part = '';
-                        for (const w of words) {
-                            if ((part + ' ' + w).trim().length <= maxLen) {
-                                part = (part + ' ' + w).trim();
-                            } else {
-                                if (part) chunks.push(part);
-                                part = w;
+        async function speakWithGeminiTTS(cleanText, mySession) {
+            const apiKey = getGeminiApiKey();
+            if (!apiKey) return false;
+            try {
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+                const payload = {
+                    contents: [{
+                        parts: [{ text: `Đọc bằng giọng Tiếng Việt chuẩn miền Bắc (Hà Nội), rõ ràng, truyền cảm, dễ nghe cho học sinh: ${cleanText}` }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ['AUDIO'],
+                        speechConfig: {
+                            voiceConfig: {
+                                prebuiltVoiceConfig: { voiceName: 'Aoede' }
                             }
                         }
-                        current = part;
-                    }
-                }
+                    },
+                    model: 'gemini-2.5-flash-preview-tts'
+                };
+                const resp = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                if (!resp.ok) return false;
+                const data = await resp.json();
+                const part = data?.candidates?.[0]?.content?.parts?.[0];
+                const audioData = part?.inlineData?.data;
+                const mimeType = part?.inlineData?.mimeType || '';
+                if (!audioData || !mimeType.startsWith('audio/')) return false;
+                if (mySession !== ttsSessionId) return true;
+
+                const rateMatch = mimeType.match(/rate=(\d+)/);
+                const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                const wavBlob = pcm16ToWavBlob(audioData, sampleRate);
+                const wavUrl = URL.createObjectURL(wavBlob);
+                const audio = new Audio(wavUrl);
+                currentTTSAudio = audio;
+                audio.onended = () => { URL.revokeObjectURL(wavUrl); };
+                await audio.play();
+                return true;
+            } catch (e) {
+                return false;
             }
-            if (current) chunks.push(current);
-            return chunks;
         }
 
-        function speakVietnamese(text) {
+        async function speakVietnamese(text) {
             stopSpeaking();
             const mySession = ttsSessionId;
             const cleanText = normalizeVietnameseForSpeech(text);
             if (!cleanText) return;
 
-            // 1. Ưu tiên giọng Tiếng Việt miền Bắc chuẩn có sẵn trên thiết bị (Edge: HoaiMy / NamMinh)
+            // 1. Ưu tiên giọng Tiếng Việt miền Bắc có sẵn trên thiết bị (Edge: HoaiMy / NamMinh)
             const voice = cachedViVoice || loadVietnameseVoice();
             if (voice && 'speechSynthesis' in window) {
                 const utter = new SpeechSynthesisUtterance(cleanText);
@@ -896,11 +889,18 @@
                 return;
             }
 
-            // 2. Nếu máy chưa cài giọng Tiếng Việt -> phát giọng Tiếng Việt trực tuyến (KHÔNG rơi về giọng Tiếng Anh)
+            // 2. Dùng Gemini TTS tạo giọng Tiếng Việt chuẩn miền Bắc (chạy mượt trên GitHub Pages, không bị chặn CORS)
+            if (getGeminiApiKey()) {
+                showToast('🎙 Đang tạo giọng đọc Tiếng Việt chuẩn miền Bắc...');
+                const ok = await speakWithGeminiTTS(cleanText, mySession);
+                if (ok || mySession !== ttsSessionId) return;
+            }
+
+            // 3. Dự phòng cuối: phát giọng Tiếng Việt trực tuyến (KHÔNG rơi về giọng Tiếng Anh)
             ttsQueue = splitSpeechChunks(cleanText, 175);
             const notifyEdgeVoice = () => {
                 if (mySession !== ttsSessionId) return;
-                showToast('🔊 Máy chưa cài giọng Tiếng Việt. Vui lòng mở bằng Microsoft Edge để nghe giọng Hoài My / Nam Minh chuẩn miền Bắc!');
+                showToast('🔊 Vui lòng nhập Gemini API Key (🔑) hoặc mở bằng Microsoft Edge để nghe giọng Tiếng Việt chuẩn miền Bắc!');
             };
 
             const playNextChunk = () => {
@@ -1568,6 +1568,234 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
                 appendChatBubble(offline, false, rawOffline);
             }
             isChatLoading = false;
+        }
+
+        // ==================== LUỒNG LÀM BÀI QUIZ & ÂM THANH ====================
+        let currentLevel = 'primary';
+        let currentQuestions = [];
+        let currentQIndex = 0;
+        let correctCount = 0;
+        let wrongAnswers = [];
+        let studentInfo = { name: '', className: '', school: '' };
+        let soundEnabled = true;
+
+        function playTone(freq, duration = 0.15, type = 'sine') {
+            if (!soundEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.12, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playHorn() {
+            if (!soundEnabled) {
+                showToast('🔇 Âm thanh đang tắt. Bấm 🔊 trên thanh tiêu đề để bật!');
+                return;
+            }
+            playTone(440, 0.18, 'sawtooth');
+            setTimeout(() => playTone(554, 0.22, 'sawtooth'), 140);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('btn-sound');
+            if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
+            showToast(soundEnabled ? '🔊 Đã bật âm thanh phản hồi.' : '🔇 Đã tắt âm thanh.');
+        }
+
+        function showScreen(id) {
+            ['screen-home', 'screen-info', 'screen-quiz', 'screen-result'].forEach(sid => {
+                const el = document.getElementById(sid);
+                if (el) el.classList.toggle('hidden', sid !== id);
+            });
+        }
+
+        function openInfoForm(level) {
+            currentLevel = level;
+            const badge = document.getElementById('info-level-badge');
+            if (badge) badge.textContent = LEVEL_LABELS[level] || level;
+            const err = document.getElementById('info-error');
+            if (err) err.classList.add('hidden');
+            showScreen('screen-info');
+        }
+
+        function startQuiz() {
+            const name = (document.getElementById('inp-name')?.value || '').trim();
+            const className = (document.getElementById('inp-class')?.value || '').trim();
+            const school = (document.getElementById('inp-school')?.value || '').trim();
+            const err = document.getElementById('info-error');
+
+            if (!name || !className || !school) {
+                if (err) {
+                    err.textContent = 'Vui lòng điền đầy đủ Họ và tên, Lớp và Trường học!';
+                    err.classList.remove('hidden');
+                }
+                return;
+            }
+            studentInfo = { name, className, school };
+            currentQuestions = (QUESTION_BANK[currentLevel] || []).slice();
+            if (!currentQuestions.length) {
+                showToast('Chưa có câu hỏi cho cấp học này!');
+                return;
+            }
+            currentQIndex = 0;
+            correctCount = 0;
+            wrongAnswers = [];
+            document.getElementById('quiz-level-label').textContent = LEVEL_LABELS[currentLevel] || currentLevel;
+            showScreen('screen-quiz');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const total = currentQuestions.length;
+            const item = currentQuestions[currentQIndex];
+            if (!item) return;
+
+            document.getElementById('quiz-progress-text').textContent = `Câu ${currentQIndex + 1}/${total}`;
+            document.getElementById('quiz-correct-count').textContent = correctCount;
+            document.getElementById('quiz-progress-bar').style.width = `${Math.round(((currentQIndex + 1) / total) * 100)}%`;
+            document.getElementById('quiz-type-badge').textContent = item.type === 'tf' ? 'Đúng / Sai' : 'Trắc nghiệm 4 lựa chọn';
+            document.getElementById('quiz-question').textContent = item.q;
+
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.add('hidden');
+            fb.innerHTML = '';
+            document.getElementById('btn-next-q').classList.add('hidden');
+
+            const letters = ['A', 'B', 'C', 'D'];
+            const optsEl = document.getElementById('quiz-options');
+            optsEl.innerHTML = (item.opts || []).map((opt, idx) => `
+                <button onclick="selectOption(${idx})" data-opt="${idx}" class="quiz-opt-btn w-full text-left px-4 py-3 rounded-2xl bg-slate-900/75 hover:bg-slate-800 border border-white/15 text-sm sm:text-base text-slate-100 font-medium transition flex items-center gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-xs font-extrabold text-sky-300 shrink-0">${letters[idx] || idx + 1}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+        }
+
+        function selectOption(chosenIdx) {
+            const item = currentQuestions[currentQIndex];
+            if (!item) return;
+            const buttons = document.querySelectorAll('.quiz-opt-btn');
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.remove('hover:bg-slate-800');
+                const idx = Number(btn.getAttribute('data-opt'));
+                if (idx === Number(item.ans)) {
+                    btn.classList.add('bg-emerald-500/25', 'border-emerald-400', 'text-emerald-100');
+                } else if (idx === chosenIdx) {
+                    btn.classList.add('bg-rose-500/25', 'border-rose-400', 'text-rose-100');
+                }
+            });
+
+            const isRight = chosenIdx === Number(item.ans);
+            const fb = document.getElementById('quiz-feedback');
+            fb.classList.remove('hidden', 'bg-emerald-500/15', 'border-emerald-400/40', 'text-emerald-200', 'bg-rose-500/15', 'border-rose-400/40', 'text-rose-200');
+            if (isRight) {
+                correctCount++;
+                playTone(660, 0.16, 'sine');
+                fb.classList.add('bg-emerald-500/15', 'border-emerald-400/40', 'text-emerald-200');
+                fb.innerHTML = `<strong>✅ Chính xác!</strong> ${item.exp || ''}`;
+            } else {
+                playTone(220, 0.22, 'triangle');
+                wrongAnswers.push({ q: item.q, chosen: item.opts[chosenIdx], correct: item.opts[item.ans], exp: item.exp || '' });
+                fb.classList.add('bg-rose-500/15', 'border-rose-400/40', 'text-rose-200');
+                fb.innerHTML = `<strong>❌ Chưa đúng!</strong> Đáp án đúng là: <strong>${item.opts[item.ans]}</strong>.<br>${item.exp || ''}`;
+            }
+            document.getElementById('quiz-correct-count').textContent = correctCount;
+            const nextBtn = document.getElementById('btn-next-q');
+            nextBtn.textContent = currentQIndex + 1 < currentQuestions.length ? 'Câu tiếp theo →' : 'Xem kết quả →';
+            nextBtn.classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            if (currentQIndex + 1 < currentQuestions.length) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function finishQuiz() {
+            const total = currentQuestions.length;
+            const percent = total ? Math.round((correctCount / total) * 100) : 0;
+            const passed = percent >= 83;
+            const rank = percent >= 90 ? 'Đạt (Xuất sắc)' : (passed ? 'Đạt' : 'Chưa đạt');
+
+            document.getElementById('res-icon').textContent = passed ? '🏆' : '💪';
+            document.getElementById('res-title').textContent = passed ? 'Chúc mừng bạn đã hoàn thành!' : 'Cố gắng thêm chút nữa nhé!';
+            document.getElementById('res-subtitle').textContent = `${studentInfo.name} • Lớp ${studentInfo.className} • ${studentInfo.school}`;
+            document.getElementById('res-correct').textContent = `${correctCount}/${total}`;
+            document.getElementById('res-percent').textContent = `${percent}%`;
+            document.getElementById('res-rank').textContent = rank;
+
+            document.getElementById('btn-certificate').classList.toggle('hidden', !passed);
+            document.getElementById('wrong-review-list').classList.add('hidden');
+            document.getElementById('btn-review-wrong').textContent = wrongAnswers.length ? `📝 Xem lại câu làm sai (${wrongAnswers.length})` : '✅ Không có câu làm sai';
+
+            saveSurveyRecord({
+                time: new Date().toLocaleString('vi-VN'),
+                name: studentInfo.name,
+                className: studentInfo.className,
+                school: studentInfo.school,
+                level: currentLevel,
+                levelLabel: LEVEL_LABELS[currentLevel] || currentLevel,
+                correct: correctCount,
+                total,
+                percent,
+                score: `${percent}%`,
+                synced: false
+            });
+
+            showScreen('screen-result');
+        }
+
+        function openCertificateModal() {
+            const total = currentQuestions.length;
+            const percent = total ? Math.round((correctCount / total) * 100) : 0;
+            document.getElementById('cert-name').textContent = studentInfo.name;
+            document.getElementById('cert-class').textContent = studentInfo.className;
+            document.getElementById('cert-school').textContent = studentInfo.school;
+            document.getElementById('cert-level').textContent = LEVEL_LABELS[currentLevel] || currentLevel;
+            document.getElementById('cert-score').textContent = `${correctCount}/${total} (${percent}%)`;
+            document.getElementById('cert-code').textContent = `ATGT-${Math.floor(100000 + Math.random() * 900000)}`;
+            document.getElementById('cert-date').textContent = new Date().toLocaleDateString('vi-VN');
+            document.getElementById('modal-certificate').classList.remove('hidden');
+        }
+
+        function toggleWrongReview() {
+            const box = document.getElementById('wrong-review-list');
+            if (!wrongAnswers.length) return;
+            if (!box.classList.contains('hidden')) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.innerHTML = wrongAnswers.map((w, i) => `
+                <div class="p-3 rounded-xl bg-slate-800/80 border border-white/10 text-xs space-y-1">
+                    <div class="font-bold text-white">${i + 1}. ${w.q}</div>
+                    <div class="text-rose-300">Bạn chọn: ${w.chosen}</div>
+                    <div class="text-emerald-300">Đáp án đúng: ${w.correct}</div>
+                    ${w.exp ? `<div class="text-amber-200/90 italic">💡 ${w.exp}</div>` : ''}
+                </div>
+            `).join('');
+            box.classList.remove('hidden');
+        }
+
+        function restartQuiz() {
+            currentQIndex = 0;
+            correctCount = 0;
+            wrongAnswers = [];
+            showScreen('screen-quiz');
+            renderQuestion();
         }
 
         // ==================== MÔ PHỎNG 3D NGÃ TƯ TRƯỜNG HỌC (THREE.JS) ====================
