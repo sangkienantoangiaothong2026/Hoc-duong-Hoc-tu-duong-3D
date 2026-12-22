@@ -250,8 +250,9 @@
                     </div>
                 </div>
             </div>
-            <div class="flex justify-end gap-3 mt-4 no-print">
+            <div class="flex flex-wrap justify-end gap-2.5 mt-4 no-print">
                 <button onclick="closeModal('modal-certificate')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold">Đóng</button>
+                <button onclick="downloadCertificatePNG()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 text-sm font-extrabold shadow-lg transition">⬇ Tải ảnh PNG</button>
                 <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold">🖨 In / Lưu PDF</button>
             </div>
         </div>
@@ -2096,9 +2097,159 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
             document.getElementById('modal-certificate').classList.remove('hidden');
         }
 
+        // Tải Giấy chứng nhận dạng ảnh PNG độ phân giải cao bằng Canvas (hoạt động mượt trên cả máy tính & điện thoại)
+        function downloadCertificatePNG() {
+            try {
+                const name = (document.getElementById('cert-name')?.textContent || studentInfo.name || '').trim().toUpperCase();
+                const className = (document.getElementById('cert-class')?.textContent || studentInfo.className || '').trim();
+                const school = (document.getElementById('cert-school')?.textContent || studentInfo.school || '').trim();
+                const level = (document.getElementById('cert-level')?.textContent || LEVEL_LABELS[currentLevel] || '').trim();
+                const score = (document.getElementById('cert-score')?.textContent || '').trim();
+                const code = (document.getElementById('cert-code')?.textContent || '').trim();
+                const dateStr = (document.getElementById('cert-date')?.textContent || new Date().toLocaleDateString('vi-VN')).trim();
+
+                const canvas = document.createElement('canvas');
+                canvas.width = 1400;
+                canvas.height = 990;
+                const ctx = canvas.getContext('2d');
+
+                // Nền giấy kem sang trọng
+                const bgGrad = ctx.createLinearGradient(0, 0, 1400, 990);
+                bgGrad.addColorStop(0, '#fffbeb');
+                bgGrad.addColorStop(1, '#fef3c7');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, 1400, 990);
+
+                // Khung viền đôi cổ điển
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 14;
+                ctx.strokeRect(36, 36, 1328, 918);
+                ctx.strokeStyle = '#b45309';
+                ctx.lineWidth = 4;
+                ctx.strokeRect(58, 58, 1284, 874);
+
+                // Họa tiết góc khung
+                const corners = [[58, 58], [1342, 58], [58, 932], [1342, 932]];
+                ctx.fillStyle = '#b45309';
+                corners.forEach(([cx, cy]) => {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                // Tiêu đề chương trình
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#92400e';
+                ctx.font = 'bold 26px Inter, Arial, sans-serif';
+                ctx.fillText('CHƯƠNG TRÌNH GIÁO DỤC AN TOÀN GIAO THÔNG HỌC ĐƯỜNG 3D', 700, 145);
+
+                // Đường kẻ trang trí
+                ctx.strokeStyle = '#d97706';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(420, 172);
+                ctx.lineTo(980, 172);
+                ctx.stroke();
+
+                // Tiêu đề chính
+                ctx.fillStyle = '#b91c1c';
+                ctx.font = '900 72px Inter, Arial, sans-serif';
+                ctx.fillText('GIẤY CHỨNG NHẬN', 700, 270);
+
+                ctx.fillStyle = '#1e293b';
+                ctx.font = 'bold 30px Inter, Arial, sans-serif';
+                ctx.fillText('AN TOÀN GIAO THÔNG ĐƯỜNG BỘ', 700, 325);
+
+                // Nhãn "Chứng nhận em"
+                ctx.fillStyle = '#475569';
+                ctx.font = '500 28px Inter, Arial, sans-serif';
+                ctx.fillText('Chứng nhận em:', 700, 400);
+
+                // Tên học sinh
+                ctx.fillStyle = '#1e3a8a';
+                ctx.font = '900 58px Inter, Arial, sans-serif';
+                ctx.fillText(name, 700, 480);
+
+                // Thông tin lớp, trường, cấp học
+                ctx.fillStyle = '#0f172a';
+                ctx.font = 'bold 28px Inter, Arial, sans-serif';
+                ctx.fillText(`Lớp: ${className}    •    Trường: ${school}    •    Cấp học: ${level}`, 700, 550);
+
+                // Nội dung ghi nhận kết quả
+                ctx.fillStyle = '#334155';
+                ctx.font = '500 26px Inter, Arial, sans-serif';
+                ctx.fillText('Đã hoàn thành xuất sắc bài kiểm tra kiến thức và kỹ năng tham gia giao thông an toàn', 700, 625);
+                ctx.fillStyle = '#047857';
+                ctx.font = 'bold 30px Inter, Arial, sans-serif';
+                ctx.fillText(`Kết quả: ${score}  —  Đạt tiêu chí cấp chứng nhận (≥ 83%)`, 700, 678);
+
+                // Đường kẻ chân trang
+                ctx.strokeStyle = '#fcd34d';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(130, 745);
+                ctx.lineTo(1270, 745);
+                ctx.stroke();
+
+                // Huy hiệu tròn ở giữa
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath();
+                ctx.arc(700, 825, 52, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fef3c7';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(700, 825, 44, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.fillStyle = '#fef08a';
+                ctx.font = 'bold 42px Inter, Arial, sans-serif';
+                ctx.fillText('★', 700, 840);
+
+                // Mã chứng nhận & ngày cấp (bên trái)
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#334155';
+                ctx.font = 'bold 24px Inter, Arial, sans-serif';
+                ctx.fillText(`Mã chứng nhận: ${code}`, 130, 815);
+                ctx.font = '500 23px Inter, Arial, sans-serif';
+                ctx.fillText(`Ngày cấp: ${dateStr}`, 130, 855);
+
+                // Chữ ký đơn vị tổ chức (bên phải)
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#78350f';
+                ctx.font = 'bold 25px Inter, Arial, sans-serif';
+                ctx.fillText('BAN TỔ CHỨC CHƯƠNG TRÌNH', 1270, 815);
+                ctx.fillStyle = '#475569';
+                ctx.font = 'italic 22px Inter, Arial, sans-serif';
+                ctx.fillText('Học đường - Học từ đường 3D', 1270, 855);
+
+                // Xuất ảnh PNG và tự động tải về
+                const safeFileName = name
+                    .toLowerCase()
+                    .normalize('NFD')
+                    .replace(/[\u0300-\u036f]/g, '')
+                    .replace(/[^a-z0-9]+/g, '_')
+                    .replace(/^_|_$/g, '') || 'hoc_sinh';
+
+                const link = document.createElement('a');
+                link.download = `giay_chung_nhan_atgt_${safeFileName}.png`;
+                link.href = canvas.toDataURL('image/png');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('✅ Đã tải Giấy chứng nhận (ảnh PNG sắc nét) về máy!');
+            } catch (e) {
+                showToast('Không thể tạo ảnh chứng nhận. Bạn có thể bấm nút "In / Lưu PDF" để lưu nhé!');
+            }
+        }
+
         function toggleWrongReview() {
             const box = document.getElementById('wrong-review-list');
-            if (!wrongAnswers.length) return;
+            if (!box) return;
+            if (!wrongAnswers.length) {
+                box.innerHTML = '<div class="text-xs text-emerald-300 p-2">Xuất sắc! Bạn không có câu nào làm sai.</div>';
+                box.classList.toggle('hidden');
+                return;
+            }
             if (!box.classList.contains('hidden')) {
                 box.classList.add('hidden');
                 return;
