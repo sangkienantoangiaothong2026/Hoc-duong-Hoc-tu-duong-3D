@@ -277,7 +277,7 @@
 
         <!-- Gợi ý hỏi nhanh -->
         <div class="px-3 py-2 bg-slate-900/70 border-b border-white/10 flex flex-wrap gap-1.5">
-            <button onclick="askQuick('Luật ATGT mới nhất 2026 có gì đáng chú ý?')" class="px-2 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-[11px] font-semibold">✨ Luật mới nhất</button>
+            <button onclick="askQuick('Cập nhật các văn bản pháp luật mới nhất về An toàn giao thông đang có hiệu lực hiện nay (2026) và những điểm thay đổi quan trọng nhất?')" class="px-2 py-1 rounded-full bg-amber-500/25 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[11px] font-bold">📰 Cập nhật luật mới</button>
             <button onclick="askQuick('Mức phạt ngồi trên xe máy không đội mũ bảo hiểm là bao nhiêu?')" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-[11px]">Phạt mũ bảo hiểm</button>
             <button onclick="askQuick('Quy định trừ và phục hồi 12 điểm GPLX như thế nào?')" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-[11px]">12 điểm GPLX</button>
             <button onclick="askQuick('Bao nhiêu tuổi được lái xe máy điện và xe 50cc?')" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-slate-200 text-[11px]">Độ tuổi lái xe</button>
@@ -311,12 +311,12 @@
 
             <!-- Thanh lọc theo nhóm biển báo -->
             <div id="sign-tabs" class="flex flex-wrap gap-1.5 mb-3">
-                <button onclick="filterSignsByType('all')" data-type="all" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">Tất cả (36)</button>
-                <button onclick="filterSignsByType('ban')" data-type="ban" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 hover:bg-rose-500/30 transition">⛔ Biển cấm (15)</button>
-                <button onclick="filterSignsByType('warn')" data-type="warn" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 hover:bg-amber-500/30 transition">⚠️ Nguy hiểm (8)</button>
-                <button onclick="filterSignsByType('cmd')" data-type="cmd" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 hover:bg-sky-500/30 transition">🔵 Hiệu lệnh (6)</button>
-                <button onclick="filterSignsByType('info')" data-type="info" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-500/20 text-blue-200 border border-blue-400/40 hover:bg-blue-500/30 transition">ℹ️ Chỉ dẫn (5)</button>
-                <button onclick="filterSignsByType('sub')" data-type="sub" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-500/25 text-slate-200 border border-slate-400/40 hover:bg-slate-500/40 transition">⬜ Biển phụ (2)</button>
+                <button onclick="filterSignsByType('all')" data-type="all" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-500 text-slate-950 transition">Tất cả</button>
+                <button onclick="filterSignsByType('ban')" data-type="ban" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-500/20 text-rose-200 border border-rose-400/40 hover:bg-rose-500/30 transition">⛔ Biển cấm</button>
+                <button onclick="filterSignsByType('warn')" data-type="warn" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40 hover:bg-amber-500/30 transition">⚠️ Nguy hiểm</button>
+                <button onclick="filterSignsByType('cmd')" data-type="cmd" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/40 hover:bg-sky-500/30 transition">🔵 Hiệu lệnh</button>
+                <button onclick="filterSignsByType('info')" data-type="info" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-500/20 text-blue-200 border border-blue-400/40 hover:bg-blue-500/30 transition">ℹ️ Chỉ dẫn</button>
+                <button onclick="filterSignsByType('sub')" data-type="sub" class="sign-tab px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-500/25 text-slate-200 border border-slate-400/40 hover:bg-slate-500/40 transition">⬜ Biển phụ</button>
             </div>
 
             <input id="sign-search" oninput="renderSigns()" type="text" placeholder="Tìm nhanh theo mã (P.101, W.225, R.303...) hoặc tên biển báo..." class="w-full px-4 py-2 rounded-xl bg-slate-900/80 border border-white/15 text-white text-sm mb-4 focus:outline-none focus:border-emerald-400">
@@ -351,7 +351,8 @@
                 </div>
                 <div class="flex gap-2">
                     <button onclick="exportSurveyCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">⬇ Xuất Excel (CSV)</button>
-                    <button onclick="clearSurveyData()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-semibold">🗑 Xóa dữ liệu máy</button>
+                    <button id="btn-restore-survey" onclick="restoreSurveyData()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-semibold">🔒 Khôi phục (Admin)</button>
+                    <button id="btn-clear-survey" onclick="clearSurveyData()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-semibold">🔒 Xóa dữ liệu máy (Admin)</button>
                 </div>
             </div>
 
@@ -420,15 +421,24 @@
                 <button onclick="saveAdminSyncConfig()" class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold whitespace-nowrap">💾 Lưu Link</button>
             </div>
 
-            <!-- Form thêm/sửa câu hỏi & đáp án dành cho Admin -->
+            <!-- Kho văn bản pháp luật mới dành cho Admin (đồng bộ trực tiếp vào Chatbot AI) -->
+            <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-emerald-400/30 mb-4 space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold text-emerald-300">📚 Cập nhật Văn bản Pháp luật mới cho Chatbot AI:</span>
+                    <button onclick="saveAdminLegalDocs()" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold whitespace-nowrap">💾 Lưu &amp; Áp dụng cho AI</button>
+                </div>
+                <textarea id="adm-legal-docs" rows="3" placeholder="Ví dụ: Nghị định 238/2026/NĐ-CP (bổ sung xử phạt che biển số, camera AI)... Nhập thêm nghị định/thông tư mới để Chatbot AI luôn ưu tiên trích dẫn!" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-white/15 text-white text-xs leading-relaxed"></textarea>
+            </div>
+
+            <!-- Form thêm/sửa câu hỏi -->
             <div id="admin-edit-form" class="hidden p-4 rounded-2xl bg-slate-900/90 border border-amber-400/40 mb-4 space-y-3 text-xs sm:text-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <h3 id="adm-form-title" class="font-extrabold text-amber-300">✏️ Chỉnh sửa câu hỏi &amp; đáp án</h3>
+                    <h3 id="adm-form-title" class="font-extrabold text-amber-300">➕ Thêm câu hỏi mới</h3>
                     <div class="flex items-center gap-2">
-                        <label for="adm-type" class="text-[11px] text-slate-300">Loại câu hỏi:</label>
+                        <label class="text-xs text-slate-300">Loại câu hỏi:</label>
                         <select id="adm-type" onchange="toggleAdminTypeFields()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-white/15 text-white text-xs font-semibold">
-                            <option value="mcq">Trắc nghiệm (4 đáp án)</option>
-                            <option value="tf">Đúng / Sai (2 đáp án)</option>
+                            <option value="mcq">Trắc nghiệm 4 lựa chọn</option>
+                            <option value="tf">Đúng / Sai</option>
                         </select>
                     </div>
                 </div>
@@ -500,8 +510,9 @@
 
     <script>
         // ==================== HẰNG SỐ & DỮ LIỆU NGÂN HÀNG CÂU HỎI ====================
-        const STORAGE_KEY_QUESTIONS = 'hd3d_questions_v3';
+        const STORAGE_KEY_QUESTIONS = 'hd3d_questions_v4';
         const STORAGE_KEY_SURVEY = 'hd3d_survey_records_v2';
+        const STORAGE_KEY_SURVEY_BACKUP = 'hd3d_survey_backup_v1';
         const STORAGE_KEY_SYNC = 'hd3d_sync_config_v2';
         const STORAGE_KEY_ADMIN_PASS = 'hd3d_admin_pass_v2';
 
@@ -617,101 +628,241 @@
                 { type: 'mcq', q: 'Điền từ đúng: “Người điều khiển xe mô tô phải giữ _____ an toàn với xe chạy liền trước.”', opts: ['Khoảng cách', 'Vận tốc', 'Độ nghiêng', 'Áp suất'], ans: 0, exp: 'Giữ khoảng cách an toàn giúp kịp thời xử lý khi xe trước phanh gấp.' },
                 { type: 'mcq', q: 'Điền từ đúng: “Cấm vượt xe tại nơi đường _____ tầm nhìn.”', opts: ['Rộng', 'Thẳng', 'Khuất', 'Phẳng'], ans: 2, exp: 'Không được vượt xe tại nơi khuất tầm nhìn, khúc cua hoặc đỉnh dốc.' },
                 { type: 'mcq', q: 'Điền từ đúng: “Khi chuyển làn đường, người lái xe phải có _____ báo trước.”', opts: ['Tín hiệu (xi-nhan)', 'Còi xe', 'Đèn pha', 'Gương chiếu hậu'], ans: 0, exp: 'Phải bật đèn tín hiệu báo rẽ trước khi chuyển làn.' },
-                { type: 'mcq', q: 'Điền từ đúng: “Không được quay đầu xe ở phần đường dành cho người _____ qua đường.”', opts: ['Lái ô tô', 'Đi bộ', 'Đi xe tải', 'Bán hàng'], ans: 1, exp: 'Cấm quay đầu xe trên vạch kẻ dành cho người đi bộ.' },
-                { type: 'mcq', q: 'Điền từ đúng: “Người lái xe phải chấp hành quy tắc giao thông và báo hiệu _____ bộ.”', opts: ['Đường', 'Không', 'Thủy', 'Sắt'], ans: 0, exp: 'Hệ thống báo hiệu đường bộ gồm hiệu lệnh, đèn tín hiệu, biển báo, vạch kẻ đường.' },
-                { type: 'mcq', q: 'Điền từ đúng: “Tại nơi có biển R.303, các xe phải đi theo _____ xuyến.”', opts: ['Vòng', 'Hàng', 'Đường', 'Lối'], ans: 0, exp: 'Biển R.303 báo hiệu nơi giao nhau chạy theo vòng xuyến.' },
-                { type: 'mcq', q: 'Điền từ đúng: “Mức phạt ô tô vượt đèn đỏ theo NĐ 168/2024 là _____ triệu đồng.”', opts: ['4 – 6', '8 – 10', '18 – 20', '30 – 35'], ans: 2, exp: 'Theo NĐ 168/2024/NĐ-CP, ô tô vượt đèn đỏ bị phạt 18 – 20 triệu đồng và trừ 4 điểm GPLX.' },
-                { type: 'mcq', q: 'Điền từ đúng: “Số điện thoại đường dây nóng gọi cấp cứu y tế tai nạn giao thông là _____.”', opts: ['113', '114', '115', '119'], ans: 2, exp: '115 là số gọi cấp cứu y tế khẩn cấp trên toàn quốc.' }
+                { type: 'mcq', q: 'Điền từ đúng: “Độ tuổi tối thiểu để điều khiển xe gắn máy dưới 50cm³ hoặc xe máy điện là đủ _____ tuổi.”', opts: ['14', '15', '16', '18'], ans: 2, exp: 'Theo Điều 59 VBHN 55/VBHN-VPQH, người đủ 16 tuổi trở lên được điều khiển xe gắn máy dưới 50cm³.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Mức nồng độ cồn cho phép khi điều khiển xe mô tô, ô tô tại Việt Nam là mức _____.”', opts: ['0', '0,15 mg/l', '0,25 mg/l', '0,4 mg/l'], ans: 0, exp: 'Pháp luật Việt Nam nghiêm cấm tuyệt đối điều khiển phương tiện khi trong máu hoặc hơi thở có nồng độ cồn.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Khi gặp xe cấp cứu, xe chữa cháy đang phát tín hiệu ưu tiên, người lái xe phải _____ đường.”', opts: ['Chặn', 'Nhường', 'Bám theo', 'Vượt'], ans: 1, exp: 'Mọi phương tiện phải nhanh chóng giảm tốc độ, tránh hoặc dừng sát lề phải nhường đường cho xe ưu tiên.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Số điện thoại gọi cấp cứu y tế khẩn cấp khi xảy ra tai nạn giao thông là _____.”', opts: ['111', '113', '114', '115'], ans: 3, exp: '115 là số điện thoại cấp cứu y tế khẩn cấp tại Việt Nam.' },
+                { type: 'mcq', q: 'Điền từ đúng: “Mỗi Giấy phép lái xe được cấp tổng cộng _____ điểm trong một năm.”', opts: ['6', '8', '10', '12'], ans: 3, exp: 'Điều 58 VBHN 55/VBHN-VPQH quy định hệ thống 12 điểm trên mỗi Giấy phép lái xe.' }
             ]
         };
 
-        let QUESTION_BANK = JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK));
-        try {
-            const savedQ = localStorage.getItem(STORAGE_KEY_QUESTIONS);
-            if (savedQ) {
-                const parsed = JSON.parse(savedQ);
-                if (parsed && parsed.primary && parsed.secondary && parsed.highschool) {
-                    QUESTION_BANK = parsed;
+        // Khởi tạo ngân hàng câu hỏi từ bộ nhớ trình duyệt hoặc dữ liệu gốc
+        let QUESTION_BANK = (() => {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_QUESTIONS));
+                if (saved && saved.primary && saved.secondary && saved.highschool) {
+                    return saved;
                 }
-            }
-        } catch (e) {}
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(DEFAULT_QUESTION_BANK));
+        })();
 
-        // ==================== THƯ VIỆN BIỂN BÁO SVG (36 BIỂN BÁO - 5 NHÓM) ====================
+        // ==================== THƯ VIỆN BIỂN BÁO SVG (54 BIỂN BÁO - 5 NHÓM THEO TÀI LIỆU QCVN 41:2024) ====================
         const SIGN_GROUP_META = {
             ban:  { label: 'Biển báo cấm',     badge: 'bg-rose-500/20 text-rose-300 border-rose-400/30',   desc: 'Biểu thị các điều cấm; hình tròn viền đỏ nền trắng.' },
             warn: { label: 'Biển nguy hiểm',   badge: 'bg-amber-500/20 text-amber-300 border-amber-400/30', desc: 'Cảnh báo nguy cơ phía trước; tam giác đều viền đỏ nền vàng.' },
-            cmd:  { label: 'Biển hiệu lệnh',   badge: 'bg-sky-500/20 text-sky-300 border-sky-400/30',       desc: 'Bắt buộc phải thi hành; hình tròn nền xanh lam.' },
+            cmd:  { label: 'Biển hiệu lệnh',   badge: 'bg-sky-500/20 text-sky-300 border-sky-400/30',       desc: 'Bắt buộc phải thi hành; hình tròn nền xanh lam (riêng R.122 hình bát giác đỏ).' },
             info: { label: 'Biển chỉ dẫn',     badge: 'bg-blue-500/20 text-blue-300 border-blue-400/30',    desc: 'Chỉ dẫn hướng đi và thông tin cần biết; hình chữ nhật/vuông nền xanh.' },
             sub:  { label: 'Biển phụ',         badge: 'bg-slate-500/25 text-slate-200 border-slate-400/30', desc: 'Thuyết minh, bổ sung ý nghĩa cho biển chính; hình chữ nhật nền trắng viền đen.' }
         };
 
         const SIGNS_DATA = [
-            // 1. Nhóm Biển báo cấm (15)
-            { code: 'P.101',  name: 'Đường cấm',                    type: 'ban',  tip: 'Cấm tất cả phương tiện đi lại.' },
-            { code: 'P.102',  name: 'Cấm đi ngược chiều',           type: 'ban',  tip: 'Cấm mọi xe đi vào theo chiều đặt biển.' },
-            { code: 'P.103a', name: 'Cấm xe ô tô',                  type: 'ban',  tip: 'Cấm các loại xe cơ giới từ 3 bánh trở lên.' },
-            { code: 'P.104',  name: 'Cấm xe máy',                   type: 'ban',  tip: 'Cấm xe mô tô đi vào đoạn đường này.' },
-            { code: 'P.106a', name: 'Cấm xe ô tô tải',              type: 'ban',  tip: 'Cấm xe tải (trừ xe ưu tiên theo luật).' },
-            { code: 'P.107',  name: 'Cấm xe ô tô khách và tải',     type: 'ban',  tip: 'Cấm cả xe khách và xe tải lưu thông.' },
-            { code: 'P.110a', name: 'Cấm xe đạp',                   type: 'ban',  tip: 'Cấm xe đạp đi qua.' },
-            { code: 'P.112',  name: 'Cấm người đi bộ',              type: 'ban',  tip: 'Người đi bộ không được đi vào.' },
-            { code: 'P.123a', name: 'Cấm rẽ trái',                  type: 'ban',  tip: 'Cấm các xe rẽ trái tại nơi giao nhau.' },
-            { code: 'P.123b', name: 'Cấm rẽ phải',                  type: 'ban',  tip: 'Cấm các xe rẽ phải tại nơi giao nhau.' },
-            { code: 'P.124a', name: 'Cấm quay đầu xe',              type: 'ban',  tip: 'Cấm quay đầu theo kiểu chữ U.' },
-            { code: 'P.127',  name: 'Tốc độ tối đa cho phép',       type: 'ban',  tip: 'Ví dụ 40 km/h: không được vượt quá.' },
-            { code: 'P.128',  name: 'Cấm sử dụng còi',              type: 'ban',  tip: 'Khu vực bệnh viện, trường học yên tĩnh.' },
-            { code: 'P.130',  name: 'Cấm dừng xe và đỗ xe',         type: 'ban',  tip: 'Không được dừng hay đỗ xe tại đây.' },
-            { code: 'P.131a', name: 'Cấm đỗ xe',                    type: 'ban',  tip: 'Được dừng tạm nhưng cấm đỗ xe.' },
+            // 1. Nhóm Biển báo cấm (chuẩn QCVN 41:2024/BGTVT - Phụ lục B)
+            { code: 'P.101',  name: 'Đường cấm',                    type: 'ban',  tip: 'Cấm tất cả phương tiện đi lại cả hai hướng (trừ xe ưu tiên).' },
+            { code: 'P.102',  name: 'Cấm đi ngược chiều',           type: 'ban',  tip: 'Cấm mọi xe (cơ giới & thô sơ) đi vào theo chiều đặt biển.' },
+            { code: 'P.103a', name: 'Cấm xe ô tô',                  type: 'ban',  tip: 'Cấm các loại xe cơ giới từ 3 bánh trở lên (trừ xe máy 2 bánh).' },
+            { code: 'P.103b', name: 'Cấm xe ô tô rẽ phải',          type: 'ban',  tip: 'Cấm các loại xe cơ giới (kể cả xe máy 3 bánh có thùng) rẽ phải.' },
+            { code: 'P.103c', name: 'Cấm xe ô tô rẽ trái',          type: 'ban',  tip: 'Cấm các loại xe cơ giới (kể cả xe máy 3 bánh có thùng) rẽ trái.' },
+            { code: 'P.104',  name: 'Cấm xe máy',                   type: 'ban',  tip: 'Cấm xe mô tô đi vào đoạn đường này (không cấm người dắt xe).' },
+            { code: 'P.105',  name: 'Cấm xe ô tô và xe máy',        type: 'ban',  tip: 'Cấm tất cả các loại xe cơ giới và xe máy đi qua (trừ xe ưu tiên).' },
+            { code: 'P.106a', name: 'Cấm xe ô tô tải',              type: 'ban',  tip: 'Cấm xe ô tô tải, máy kéo và xe máy chuyên dùng đi vào.' },
+            { code: 'P.106b', name: 'Cấm xe tải > 2,5 tấn',         type: 'ban',  tip: 'Cấm xe ô tô tải có khối lượng chuyên chở lớn hơn trị số ghi trên biển.' },
+            { code: 'P.107',  name: 'Cấm xe ô tô khách và tải',     type: 'ban',  tip: 'Cấm cả xe ô tô chở khách, xe tải, máy kéo và xe chuyên dùng.' },
+            { code: 'P.107a', name: 'Cấm xe ô tô khách',            type: 'ban',  tip: 'Cấm ô tô chở khách đi qua (không cấm xe buýt và xe ưu tiên).' },
+            { code: 'P.108',  name: 'Cấm xe kéo rơ-moóc',           type: 'ban',  tip: 'Cấm các loại xe cơ giới kéo rơ-moóc hoặc sơ-mi rơ-moóc.' },
+            { code: 'P.110a', name: 'Cấm xe đạp',                   type: 'ban',  tip: 'Cấm xe đạp đi qua (không cấm người dắt xe đạp).' },
+            { code: 'P.111a', name: 'Cấm xe gắn máy',               type: 'ban',  tip: 'Cấm xe gắn máy đi vào (không có giá trị đối với xe đạp).' },
+            { code: 'P.112',  name: 'Cấm người đi bộ',              type: 'ban',  tip: 'Cấm người đi bộ qua lại đoạn đường đặt biển.' },
+            { code: 'P.115',  name: 'Hạn chế trọng tải toàn bộ xe', type: 'ban',  tip: 'Cấm xe có tổng trọng lượng (xe + hàng) vượt quá trị số ghi trên biển.' },
+            { code: 'P.117',  name: 'Hạn chế chiều cao',            type: 'ban',  tip: 'Cấm xe có chiều cao (xe + hàng) vượt quá trị số ghi trên biển.' },
+            { code: 'P.123a', name: 'Cấm rẽ trái',                  type: 'ban',  tip: 'Cấm các loại xe rẽ trái tại nơi đường giao nhau (không cấm quay đầu).' },
+            { code: 'P.123b', name: 'Cấm rẽ phải',                  type: 'ban',  tip: 'Cấm các loại xe rẽ phải tại nơi đường giao nhau.' },
+            { code: 'P.124a', name: 'Cấm quay đầu xe',              type: 'ban',  tip: 'Cấm quay đầu theo kiểu chữ U (không cấm rẽ trái).' },
+            { code: 'P.124b', name: 'Cấm ô tô quay đầu xe',         type: 'ban',  tip: 'Cấm các loại xe ô tô quay đầu theo kiểu chữ U.' },
+            { code: 'P.124c', name: 'Cấm rẽ trái và quay đầu xe',   type: 'ban',  tip: 'Cấm tất cả các loại xe vừa rẽ trái vừa quay đầu.' },
+            { code: 'P.124d', name: 'Cấm rẽ phải và quay đầu xe',   type: 'ban',  tip: 'Cấm tất cả các loại xe vừa rẽ phải vừa quay đầu.' },
+            { code: 'P.125',  name: 'Cấm vượt',                     type: 'ban',  tip: 'Cấm các loại xe cơ giới vượt nhau (được vượt xe máy 2 bánh).' },
+            { code: 'P.126',  name: 'Cấm xe ô tô tải vượt',         type: 'ban',  tip: 'Cấm ô tô tải trên 3.500 kg vượt xe cơ giới khác.' },
+            { code: 'P.127',  name: 'Tốc độ tối đa cho phép',       type: 'ban',  tip: 'Ví dụ 50 km/h: cấm xe cơ giới chạy vượt quá trị số ghi trên biển.' },
+            { code: 'P.128',  name: 'Cấm sử dụng còi',              type: 'ban',  tip: 'Cấm các loại xe sử dụng còi (khu bệnh viện, trường học).' },
+            { code: 'P.129',  name: 'Kiểm tra',                     type: 'ban',  tip: 'Nơi đặt trạm kiểm tra; xe vận tải qua đây phải dừng làm thủ tục.' },
+            { code: 'P.130',  name: 'Cấm dừng xe và đỗ xe',         type: 'ban',  tip: 'Không được dừng hay đỗ xe ở phía đường có đặt biển.' },
+            { code: 'P.131a', name: 'Cấm đỗ xe',                    type: 'ban',  tip: 'Được dừng tạm thời nhưng cấm đỗ xe ở phía đặt biển.' },
+            { code: 'P.132',  name: 'Nhường đường qua đường hẹp',   type: 'ban',  tip: 'Nhường đường cho xe cơ giới đi ngược chiều qua đoạn đường hẹp.' },
+            { code: 'DP.133', name: 'Hết cấm vượt',                 type: 'ban',  tip: 'Báo hết hiệu lực của biển P.125 và P.126.' },
+            { code: 'DP.134', name: 'Hết tốc độ tối đa cho phép',   type: 'ban',  tip: 'Báo hết hiệu lực của biển hạn chế tốc độ P.127.' },
+            { code: 'DP.135', name: 'Hết tất cả các lệnh cấm',      type: 'ban',  tip: 'Báo nhiều biển báo cấm đặt trước đó cùng hết hiệu lực.' },
+            { code: 'P.136',  name: 'Cấm đi thẳng',                 type: 'ban',  tip: 'Đường phía trước cấm tất cả các loại xe đi thẳng.' },
+            { code: 'P.137',  name: 'Cấm rẽ trái, rẽ phải',         type: 'ban',  tip: 'Cấm tất cả các loại xe rẽ trái và rẽ phải tại nút giao.' },
+            { code: 'P.138',  name: 'Cấm đi thẳng, rẽ trái',        type: 'ban',  tip: 'Cấm tất cả các loại xe đi thẳng và rẽ trái tại nút giao.' },
+            // 2. Nhóm Biển báo nguy hiểm và cảnh báo (20 biển)
+            { code: 'W.201a', name: 'Chỗ ngoặt nguy hiểm vòng trái', type: 'warn', tip: 'Sắp đến khúc cua gấp vòng bên trái, cần giảm tốc độ.' },
+            { code: 'W.201b', name: 'Chỗ ngoặt nguy hiểm vòng phải', type: 'warn', tip: 'Sắp đến khúc cua gấp vòng bên phải, cần giảm tốc độ.' },
+            { code: 'W.202a', name: 'Nhiều chỗ ngoặt nguy hiểm liên tiếp', type: 'warn', tip: 'Sắp đến đoạn đường có nhiều khúc cua liên tiếp, chú ý quan sát.' },
+            { code: 'W.203a', name: 'Đường bị thu hẹp cả hai bên',  type: 'warn', tip: 'Sắp đến đoạn đường bị thu hẹp đột ngột, chú ý xe ngược chiều.' },
+            { code: 'W.204',  name: 'Đường hai chiều',              type: 'warn', tip: 'Sắp vào đoạn đường tổ chức đi lại cả hai chiều trên cùng phần đường.' },
+            { code: 'W.205a', name: 'Đường giao nhau',              type: 'warn', tip: 'Nơi giao nhau cùng mức của các tuyến đường cùng cấp.' },
+            { code: 'W.206',  name: 'Giao nhau chạy theo vòng xuyến', type: 'warn', tip: 'Báo trước nơi giao nhau có đảo an toàn ở giữa nút giao.' },
+            { code: 'W.207a', name: 'Giao nhau với đường không ưu tiên', type: 'warn', tip: 'Đang đi trên đường ưu tiên, vẫn phải chú ý quan sát.' },
+            { code: 'W.208',  name: 'Giao nhau với đường ưu tiên',  type: 'warn', tip: 'Phải giảm tốc và nhường đường cho xe trên đường ưu tiên.' },
+            { code: 'W.209',  name: 'Giao nhau có tín hiệu đèn',    type: 'warn', tip: 'Chú ý chấp hành đèn tín hiệu Xanh - Vàng - Đỏ.' },
+            { code: 'W.210',  name: 'Giao nhau với đường sắt có rào chắn', type: 'warn', tip: 'Dừng trước vạch dừng khi rào chắn hạ hoặc có chuông báo.' },
+            { code: 'W.211',  name: 'Giao nhau với đường sắt không rào chắn', type: 'warn', tip: 'Đặc biệt chú ý quan sát hai bên đường ray trước khi qua.' },
+            { code: 'W.219',  name: 'Dốc xuống nguy hiểm',          type: 'warn', tip: 'Cảnh báo đoạn đường xuống dốc dài hoặc dốc đứng, cần về số thấp.' },
+            { code: 'W.220',  name: 'Dốc lên nguy hiểm',            type: 'warn', tip: 'Cảnh báo đoạn đường lên dốc đứng, giữ đều ga và quan sát đỉnh dốc.' },
+            { code: 'W.221a', name: 'Đường lồi lõm',                type: 'warn', tip: 'Đoạn đường có mặt đường không bằng phẳng, gồ ghề cần giảm tốc.' },
+            { code: 'W.224',  name: 'Đường người đi bộ cắt ngang',  type: 'warn', tip: 'Giảm tốc độ và nhường ưu tiên cho người đi bộ.' },
+            // 3. Nhóm Biển hiệu lệnh (14 biển)
+            { code: 'R.122',  name: 'Dừng lại (STOP)',              type: 'cmd',  tip: 'Buộc tất cả các xe (kể cả xe ưu tiên) dừng lại trước vạch.' },
+            { code: 'R.301a', name: 'Hướng đi phải theo (đi thẳng)', type: 'cmd', tip: 'Các xe chỉ được phép đi thẳng.' },
+            { code: 'R.301b', name: 'Hướng đi phải theo (rẽ phải)',  type: 'cmd', tip: 'Các xe chỉ được phép rẽ phải.' },
+            { code: 'R.301c', name: 'Hướng đi phải theo (rẽ trái)',  type: 'cmd', tip: 'Các xe chỉ được phép rẽ trái.' },
+            { code: 'R.301d', name: 'Các xe chỉ được rẽ phải',      type: 'cmd', tip: 'Đặt sau nơi giao nhau, buộc các xe chỉ được rẽ phải.' },
+            { code: 'R.301e', name: 'Các xe chỉ được rẽ trái',      type: 'cmd', tip: 'Đặt sau nơi giao nhau, buộc các xe chỉ được rẽ trái.' },
+            { code: 'R.302a', name: 'Hướng phải đi vòng chướng ngại vật', type: 'cmd', tip: 'Bắt buộc đi vòng sang phía bên phải chướng ngại vật.' },
+            { code: 'R.303',  name: 'Nơi giao nhau chạy theo vòng xuyến', type: 'cmd', tip: 'Chạy vòng theo đảo an toàn theo chiều mũi tên.' },
+            { code: 'R.304',  name: 'Đường dành cho xe thô sơ',     type: 'cmd', tip: 'Đường dành riêng cho xe đạp, xe thô sơ; cấm xe cơ giới.' },
+            { code: 'R.305',  name: 'Đường dành cho người đi bộ',   type: 'cmd',  tip: 'Các phương tiện khác không được đi vào (trừ xe đạp, xe lăn).' },
+            { code: 'R.306',  name: 'Tốc độ tối thiểu cho phép',    type: 'cmd',  tip: 'Ví dụ 60 km/h: không được đi chậm hơn trong điều kiện thuận lợi.' },
+            { code: 'R.403a', name: 'Đường dành cho xe ô tô',       type: 'cmd',  tip: 'Bắt đầu đoạn đường dành riêng cho các loại xe ô tô.' },
+            { code: 'R.420',  name: 'Bắt đầu khu đông dân cư',      type: 'cmd',  tip: 'Bắt đầu áp dụng quy định tốc độ và giao thông khu đông dân cư.' },
+            { code: 'R.421',  name: 'Hết khu đông dân cư',          type: 'cmd',  tip: 'Kết thúc phạm vi áp dụng quy định khu đông dân cư.' },
 
-            // 2. Nhóm Biển báo nguy hiểm (8)
-            { code: 'W.201a', name: 'Chỗ ngoặt nguy hiểm vòng trái', type: 'warn', tip: 'Giảm tốc độ trước khúc cua gấp.' },
-            { code: 'W.205a', name: 'Đường giao nhau',               type: 'warn', tip: 'Chú ý quan sát các hướng tại ngã tư.' },
-            { code: 'W.207a', name: 'Giao nhau với đường không ưu tiên', type: 'warn', tip: 'Đang đi trên đường ưu tiên, vẫn phải chú ý.' },
-            { code: 'W.208',  name: 'Giao nhau với đường ưu tiên',   type: 'warn', tip: 'Phải giảm tốc và nhường đường.' },
-            { code: 'W.209',  name: 'Giao nhau có tín hiệu đèn',     type: 'warn', tip: 'Chú ý chấp hành đèn Xanh - Vàng - Đỏ.' },
-            { code: 'W.210',  name: 'Giao nhau với đường sắt có rào chắn', type: 'warn', tip: 'Dừng trước vạch khi rào chắn hạ.' },
-            { code: 'W.224',  name: 'Đường người đi bộ cắt ngang',   type: 'warn', tip: 'Giảm tốc và nhường cho người đi bộ.' },
-            { code: 'W.225',  name: 'Trẻ em (gần trường học)',       type: 'warn', tip: 'Cảnh báo có trẻ em/học sinh qua đường.' },
-
-            // 3. Nhóm Biển hiệu lệnh (6)
-            { code: 'R.301a', name: 'Hướng đi phải theo (đi thẳng)', type: 'cmd',  tip: 'Các xe chỉ được phép đi thẳng.' },
-            { code: 'R.301b', name: 'Hướng đi phải theo (rẽ phải)',  type: 'cmd',  tip: 'Các xe chỉ được phép rẽ phải.' },
-            { code: 'R.301c', name: 'Hướng đi phải theo (rẽ trái)',  type: 'cmd',  tip: 'Các xe chỉ được phép rẽ trái.' },
-            { code: 'R.303',  name: 'Nơi giao nhau chạy theo vòng xuyến', type: 'cmd', tip: 'Đi vòng theo bùng binh, nhường bên trái.' },
-            { code: 'R.305',  name: 'Đường dành cho người đi bộ',    type: 'cmd',  tip: 'Các phương tiện khác không được đi vào.' },
-            { code: 'R.306',  name: 'Tốc độ tối thiểu cho phép',     type: 'cmd',  tip: 'Ví dụ 60 km/h: không được đi chậm hơn.' },
-
-            // 4. Nhóm Biển chỉ dẫn (5)
-            { code: 'I.401',  name: 'Bắt đầu đường ưu tiên',         type: 'info', tip: 'Xe đi trên đường này được ưu tiên.' },
-            { code: 'I.402',  name: 'Hết đoạn đường ưu tiên',        type: 'info', tip: 'Kết thúc quyền ưu tiên trên tuyến.' },
-            { code: 'I.407a', name: 'Đường một chiều',               type: 'info', tip: 'Chỉ cho phép xe đi theo 1 chiều mũi tên.' },
+            // 4. Nhóm Biển chỉ dẫn (7 biển)
+            { code: 'I.401',  name: 'Bắt đầu đường ưu tiên',        type: 'info', tip: 'Xe đi trên đường này được ưu tiên qua nơi giao nhau.' },
+            { code: 'I.402',  name: 'Hết đoạn đường ưu tiên',       type: 'info', tip: 'Kết thúc quyền ưu tiên trên tuyến đường.' },
+            { code: 'I.407a', name: 'Đường một chiều',              type: 'info', tip: 'Chỉ cho phép xe đi theo 1 chiều mũi tên.' },
             { code: 'I.423a', name: 'Vị trí người đi bộ sang ngang', type: 'info', tip: 'Qua đường an toàn tại vạch kẻ.' },
-            { code: 'I.408',  name: 'Nơi đỗ xe',                     type: 'info', tip: 'Vị trí được phép đỗ xe theo quy định.' },
+            { code: 'I.427a', name: 'Trạm sửa chữa',                type: 'info', tip: 'Chỉ dẫn nơi có trạm sửa chữa xe hỏng trên đường.' },
+            { code: 'I.434a', name: 'Bến xe buýt',                  type: 'info', tip: 'Vị trí dừng đỗ, đón trả khách của xe buýt.' },
+            { code: 'I.408',  name: 'Nơi đỗ xe',                    type: 'info', tip: 'Vị trí được phép đỗ xe theo quy định.' },
 
-            // 5. Nhóm Biển phụ (2)
-            { code: 'S.501',  name: 'Phạm vi tác dụng của biển',     type: 'sub',  tip: 'Ví dụ "200m": chiều dài đoạn đường áp dụng.' },
-            { code: 'S.502',  name: 'Khoảng cách đến đối tượng báo hiệu', type: 'sub', tip: 'Ví dụ "100m": khoảng cách tới vị trí biển báo.' }
+            // 5. Nhóm Biển phụ (5 biển)
+            { code: 'S.501',  name: 'Phạm vi tác dụng của biển',    type: 'sub',  tip: 'Ví dụ "↑200m↑": chiều dài đoạn đường áp dụng biển chính.' },
+            { code: 'S.502',  name: 'Khoảng cách đến đối tượng báo hiệu', type: 'sub', tip: 'Ví dụ "100m": khoảng cách tới vị trí biển báo nguy hiểm.' },
+            { code: 'S.503a', name: 'Hướng tác dụng của biển',      type: 'sub',  tip: 'Mũi tên chỉ hướng áp dụng hiệu lực của biển chính.' },
+            { code: 'S.504',  name: 'Làn đường',                    type: 'sub',  tip: 'Chỉ rõ làn đường chịu sự điều chỉnh của biển chính.' },
+            { code: 'S.509a', name: 'Chiều cao an toàn',            type: 'sub',  tip: 'Thuyết minh bổ sung giới hạn chiều cao an toàn dưới gầm cầu.' }
         ];
 
         let currentSignType = 'all';
 
         function makeSignSVG(s) {
-            if (s.code === 'P.102') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#dc2626"/><rect x="16" y="33" width="48" height="14" rx="2" fill="#fff"/></svg>`;
-            if (s.code === 'P.127') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#111">40</text></svg>`;
-            if (s.code === 'R.306') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="24" font-weight="900" fill="#fff">60</text></svg>`;
-            if (s.code === 'R.301a') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="50" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">↑</text></svg>`;
-            if (s.code === 'R.301b') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="50" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">→</text></svg>`;
-            if (s.code === 'R.301c') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="50" text-anchor="middle" font-size="30" font-weight="900" fill="#fff">←</text></svg>`;
-            if (s.code === 'P.130') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#dc2626" stroke-width="8"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/><line x1="62" y1="18" x2="18" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
-            if (s.code === 'P.131a') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#dc2626" stroke-width="8"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
-            if (s.type === 'ban') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
-            if (s.type === 'warn') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="56" text-anchor="middle" font-size="24" font-weight="900" fill="#111">!</text></svg>`;
-            if (s.type === 'cmd') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="48" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">↻</text></svg>`;
-            if (s.type === 'sub') return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><rect x="8" y="20" width="64" height="40" rx="6" fill="#fff" stroke="#0f172a" stroke-width="4"/><text x="40" y="46" text-anchor="middle" font-size="16" font-weight="900" fill="#0f172a">${s.code === 'S.501' ? '↑200m↑' : '100m'}</text></svg>`;
-            return `<svg viewBox="0 0 80 80" class="w-14 h-14 mx-auto"><rect x="8" y="8" width="64" height="64" rx="8" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="22" font-weight="900" fill="#fff">${s.code === 'I.408' ? 'P' : (s.code === 'I.407a' ? '↑' : 'i')}</text></svg>`;
+            const c = s.code;
+            const cls = 'w-20 h-20 mx-auto drop-shadow-[0_3px_6px_rgba(0,0,0,0.45)]';
+            // === 1. NHÓM BIỂN BÁO CẤM (P.*) ===
+            if (c === 'P.101') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="9"/></svg>`;
+            if (c === 'P.102') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#dc2626"/><rect x="15" y="33" width="50" height="14" rx="2" fill="#fff"/></svg>`;
+            if (c === 'P.103a') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M23 43l3.5-10a3 3 0 0 1 2.8-2h21.4a3 3 0 0 1 2.8 2L57 43h2v8a2 2 0 0 1-2 2h-3v-3H26v3h-3a2 2 0 0 1-2-2v-8z" fill="#111"/><path d="M28 40l2.2-6h19.6l2.2 6z" fill="#fff"/><circle cx="28" cy="45.5" r="2.6" fill="#fff"/><circle cx="52" cy="45.5" r="2.6" fill="#fff"/><rect x="34" y="45" width="12" height="2.2" rx="1" fill="#fff"/><rect x="24" y="51" width="6" height="4" rx="1.2" fill="#111"/><rect x="50" y="51" width="6" height="4" rx="1.2" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.103b') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M27 57V35h22" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="57,35 46,27 46,43" fill="#111"/><path d="M21 49l2-5.5a2 2 0 0 1 2-1.5h12a2 2 0 0 1 2 1.5l2 5.5v4h-20z" fill="#111"/><path d="M24.5 47l1.3-3.2h10.4l1.3 3.2z" fill="#fff"/><circle cx="25.5" cy="53" r="2.5" fill="#111"/><circle cx="36.5" cy="53" r="2.5" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.103c') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M53 57V35H31" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="23,35 34,27 34,43" fill="#111"/><path d="M39 49l2-5.5a2 2 0 0 1 2-1.5h12a2 2 0 0 1 2 1.5l2 5.5v4H39z" fill="#111"/><path d="M42.5 47l1.3-3.2h10.4l1.3 3.2z" fill="#fff"/><circle cx="43.5" cy="53" r="2.5" fill="#111"/><circle cx="54.5" cy="53" r="2.5" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.104') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><circle cx="24" cy="49" r="7.5" fill="none" stroke="#111" stroke-width="3.4"/><circle cx="56" cy="49" r="7.5" fill="none" stroke="#111" stroke-width="3.4"/><circle cx="24" cy="49" r="2" fill="#111"/><circle cx="56" cy="49" r="2" fill="#111"/><path d="M18 42h15l5 5h12l7-4-2-4h-6l-5-6h-6l2-5h4" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 39h13l4-4h9l4 4v5H44l-5 5H29l-3-5z" fill="#111"/><path d="M49 31l4-3h5v3h-5z" fill="#111"/><path d="M51 35l5 14" stroke="#111" stroke-width="3" stroke-linecap="round"/><path d="M20 45h12" stroke="#111" stroke-width="2.6" stroke-linecap="round"/><rect x="33" y="45" width="9" height="5" rx="1.5" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.105') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M27 31l2.5-7a2 2 0 0 1 1.9-1.4h17.2a2 2 0 0 1 1.9 1.4L53 31v6H27z" fill="#111"/><path d="M31 29.5l1.5-4.5h15l1.5 4.5z" fill="#fff"/><circle cx="31.5" cy="34" r="2" fill="#fff"/><circle cx="48.5" cy="34" r="2" fill="#fff"/><rect x="29" y="37" width="4.5" height="3" rx="1" fill="#111"/><rect x="46.5" y="37" width="4.5" height="3" rx="1" fill="#111"/><circle cx="28" cy="54" r="5.5" fill="none" stroke="#111" stroke-width="2.8"/><circle cx="52" cy="54" r="5.5" fill="none" stroke="#111" stroke-width="2.8"/><circle cx="28" cy="54" r="1.5" fill="#111"/><circle cx="52" cy="54" r="1.5" fill="#111"/><path d="M29 48h10l3-3h7l3 3v3H42l-4 3h-8z" fill="#111"/><path d="M48 45l4 9M46 42l3-2h4" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.106a') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><rect x="17" y="29" width="29" height="19" rx="1.5" fill="#111"/><path d="M48 34h8l6 7.5V48H48z" fill="#111"/><path d="M50 36h5l4 5h-9z" fill="#fff"/><rect x="17" y="48" width="45" height="2.5" fill="#111"/><circle cx="27" cy="51.5" r="5.2" fill="#111" stroke="#fff" stroke-width="1.5"/><circle cx="53" cy="51.5" r="5.2" fill="#111" stroke="#fff" stroke-width="1.5"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.106b') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><rect x="17" y="28" width="30" height="20" rx="1.5" fill="#111"/><path d="M48 34h8l6 7.5V48H48z" fill="#111"/><path d="M50 36h5l4 5h-9z" fill="#fff"/><text x="32" y="42" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff">2,5t</text><rect x="17" y="48" width="45" height="2.5" fill="#111"/><circle cx="27" cy="51.5" r="5.2" fill="#111" stroke="#fff" stroke-width="1.5"/><circle cx="53" cy="51.5" r="5.2" fill="#111" stroke="#fff" stroke-width="1.5"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.107') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><rect x="17" y="28" width="22" height="19" rx="2.5" fill="#111"/><rect x="20" y="31" width="7" height="6" rx="0.8" fill="#fff"/><rect x="29" y="31" width="7" height="6" rx="0.8" fill="#fff"/><circle cx="23" cy="48.5" r="3.6" fill="#111" stroke="#fff" stroke-width="1.2"/><circle cx="33" cy="48.5" r="3.6" fill="#111" stroke="#fff" stroke-width="1.2"/><rect x="42" y="32" width="14" height="13" rx="1" fill="#111"/><path d="M56 36h4l3 4.5V45h-7z" fill="#111"/><circle cx="47" cy="47" r="3.6" fill="#111" stroke="#fff" stroke-width="1.2"/><circle cx="58" cy="47" r="3.6" fill="#111" stroke="#fff" stroke-width="1.2"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.107a') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><rect x="18" y="28" width="44" height="20" rx="3.5" fill="#111"/><rect x="22" y="32" width="10" height="7" rx="1" fill="#fff"/><rect x="34" y="32" width="10" height="7" rx="1" fill="#fff"/><rect x="46" y="32" width="12" height="7" rx="1" fill="#fff"/><rect x="18" y="47" width="44" height="2.5" fill="#111"/><circle cx="28" cy="51" r="5" fill="#111" stroke="#fff" stroke-width="1.4"/><circle cx="52" cy="51" r="5" fill="#111" stroke="#fff" stroke-width="1.4"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.108') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><rect x="15" y="34" width="18" height="12" rx="1" fill="#111"/><line x1="33" y1="43" x2="39" y2="43" stroke="#111" stroke-width="2.5"/><rect x="39" y="32" width="16" height="14" rx="1" fill="#111"/><path d="M55 36h6l4 5.5V46h-10z" fill="#111"/><circle cx="21" cy="47.5" r="3.5" fill="#111" stroke="#fff" stroke-width="1.2"/><circle cx="29" cy="47.5" r="3.5" fill="#111" stroke="#fff" stroke-width="1.2"/><circle cx="45" cy="47.5" r="3.5" fill="#111" stroke="#fff" stroke-width="1.2"/><circle cx="59" cy="47.5" r="3.5" fill="#111" stroke="#fff" stroke-width="1.2"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.110a') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><circle cx="26" cy="49" r="8" fill="none" stroke="#111" stroke-width="3"/><circle cx="54" cy="49" r="8" fill="none" stroke="#111" stroke-width="3"/><circle cx="26" cy="49" r="1.8" fill="#111"/><circle cx="54" cy="49" r="1.8" fill="#111"/><path d="M26 49l10-12h11l7 12M36 37l-4-6h6M47 37l-3-5h5M36 37l3 12h-13" fill="none" stroke="#111" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.111a') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><circle cx="25" cy="50" r="6.5" fill="none" stroke="#111" stroke-width="2.8"/><circle cx="55" cy="50" r="6.5" fill="none" stroke="#111" stroke-width="2.8"/><path d="M25 50l10-8h11l9 8M35 42l-2-6h7M46 42l3-8h5" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.112') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><circle cx="41" cy="22" r="4.5" fill="#111"/><path d="M40 28l-2 15-8 14M38 43l9 4 3 10M39 30l-9 7M40 30l8 9" fill="none" stroke="#111" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.115') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><text x="40" y="48" text-anchor="middle" font-size="22" font-weight="900" fill="#111">10t</text></svg>`;
+            if (c === 'P.117') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><polygon points="40,14 33,23 47,23" fill="#111"/><polygon points="40,66 33,57 47,57" fill="#111"/><text x="40" y="46" text-anchor="middle" font-size="16" font-weight="900" fill="#111">3,5m</text></svg>`;
+            if (c === 'P.123a') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M47 58V35H28" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polygon points="22,35 33,26 33,44" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.123b') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M33 58V35h19" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><polygon points="58,35 47,26 47,44" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.124a') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M49 56V33a9 9 0 0 0-18 0v14" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/><polygon points="31,55 23,43 39,43" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.124b') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M51 54V31a8 8 0 0 0-16 0v11" fill="none" stroke="#111" stroke-width="4.5" stroke-linecap="round"/><polygon points="35,49 28,39 42,39" fill="#111"/><path d="M22 50l2-5.5a2 2 0 0 1 2-1.5h11a2 2 0 0 1 2 1.5l2 5.5v4H22z" fill="#111"/><path d="M25 48l1.2-3h9.6l1.2 3z" fill="#fff"/><circle cx="26" cy="54" r="2.2" fill="#111"/><circle cx="37" cy="54" r="2.2" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.124c') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M49 56V33a8 8 0 0 0-16 0v13M33 33H24" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round"/><polygon points="33,54 26,43 40,43" fill="#111"/><polygon points="18,33 27,26 27,40" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.124d') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M31 56V33a8 8 0 0 1 16 0v13M47 33h9" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round"/><polygon points="47,54 40,43 54,43" fill="#111"/><polygon points="62,33 53,26 53,40" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.125') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M18 45l2-7a2 2 0 0 1 2-1.5h12a2 2 0 0 1 2 1.5l2 7v5H18z" fill="#dc2626"/><path d="M21 42.5l1.3-3.5h9.4l1.3 3.5z" fill="#fff"/><circle cx="22.5" cy="46.5" r="1.5" fill="#fff"/><circle cx="33.5" cy="46.5" r="1.5" fill="#fff"/><rect x="20" y="50" width="4" height="2.8" rx="0.8" fill="#dc2626"/><rect x="32" y="50" width="4" height="2.8" rx="0.8" fill="#dc2626"/><path d="M42 45l2-7a2 2 0 0 1 2-1.5h12a2 2 0 0 1 2 1.5l2 7v5H42z" fill="#111"/><path d="M45 42.5l1.3-3.5h9.4l1.3 3.5z" fill="#fff"/><circle cx="46.5" cy="46.5" r="1.5" fill="#fff"/><circle cx="57.5" cy="46.5" r="1.5" fill="#fff"/><rect x="44" y="50" width="4" height="2.8" rx="0.8" fill="#111"/><rect x="56" y="50" width="4" height="2.8" rx="0.8" fill="#111"/></svg>`;
+            if (c === 'P.126') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><rect x="19" y="30" width="18" height="17" rx="1.5" fill="#dc2626"/><rect x="22" y="33" width="12" height="5" rx="0.8" fill="#fff"/><rect x="21" y="47" width="4.5" height="3.5" rx="1" fill="#dc2626"/><rect x="30.5" y="47" width="4.5" height="3.5" rx="1" fill="#dc2626"/><path d="M43 45l2-7a2 2 0 0 1 2-1.5h11a2 2 0 0 1 2 1.5l2 7v5H43z" fill="#111"/><path d="M46 42.5l1.2-3.5h8.6l1.2 3.5z" fill="#fff"/><circle cx="47" cy="46.5" r="1.5" fill="#fff"/><circle cx="57" cy="46.5" r="1.5" fill="#fff"/><rect x="45" y="50" width="4" height="2.8" rx="0.8" fill="#111"/><rect x="55" y="50" width="4" height="2.8" rx="0.8" fill="#111"/></svg>`;
+            if (c === 'P.127') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><text x="40" y="49" text-anchor="middle" font-size="25" font-weight="900" fill="#111">50</text></svg>`;
+            if (c === 'P.128') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M22 43h15l15-10v20L37 43z" fill="#111"/><path d="M52 33c3 3 3 17 0 20" fill="none" stroke="#111" stroke-width="2.5"/><rect x="18" y="40" width="5" height="6" rx="1.5" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.129') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><rect x="22" y="33" width="36" height="7" rx="1" fill="#111"/><text x="40" y="54" text-anchor="middle" font-size="10" font-weight="900" fill="#111">KIỂM TRA</text></svg>`;
+            if (c === 'P.130') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#dc2626" stroke-width="8"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/><line x1="62" y1="18" x2="18" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.131a') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#dc2626" stroke-width="8"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.132') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M31 28v28" stroke="#111" stroke-width="5.5" stroke-linecap="round"/><polygon points="31,61 24,50 38,50" fill="#111"/><path d="M49 52V24" stroke="#dc2626" stroke-width="5.5" stroke-linecap="round"/><polygon points="49,19 42,30 56,30" fill="#dc2626"/></svg>`;
+            if (c === 'DP.133') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#0284c7" stroke-width="5"/><path d="M18 45l2-7a2 2 0 0 1 2-1.5h12a2 2 0 0 1 2 1.5l2 7v5H18z" fill="#64748b"/><path d="M21 42.5l1.3-3.5h9.4l1.3 3.5z" fill="#fff"/><path d="M42 45l2-7a2 2 0 0 1 2-1.5h12a2 2 0 0 1 2 1.5l2 7v5H42z" fill="#111"/><path d="M45 42.5l1.3-3.5h9.4l1.3 3.5z" fill="#fff"/><line x1="18" y1="62" x2="62" y2="18" stroke="#111" stroke-width="6" stroke-linecap="round"/></svg>`;
+            if (c === 'DP.134') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#0284c7" stroke-width="5"/><text x="40" y="49" text-anchor="middle" font-size="25" font-weight="900" fill="#334155">50</text><line x1="18" y1="62" x2="62" y2="18" stroke="#111" stroke-width="6" stroke-linecap="round"/></svg>`;
+            if (c === 'DP.135') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#0284c7" stroke-width="5"/><line x1="17" y1="63" x2="63" y2="17" stroke="#111" stroke-width="3"/><line x1="21" y1="65" x2="65" y2="21" stroke="#111" stroke-width="3"/><line x1="15" y1="59" x2="59" y2="15" stroke="#111" stroke-width="3"/></svg>`;
+            if (c === 'P.136') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M40 58V28" stroke="#111" stroke-width="6" stroke-linecap="round"/><polygon points="40,18 30,32 50,32" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.137') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M40 58V35H25M40 35h15" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round"/><polygon points="19,35 28,27 28,43" fill="#111"/><polygon points="61,35 52,27 52,43" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.138') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M44 58V26M44 40H26" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round"/><polygon points="44,18 36,29 52,29" fill="#111"/><polygon points="19,40 29,32 29,48" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+            if (c === 'P.139') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><path d="M36 58V26M36 40h18" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round"/><polygon points="36,18 28,29 44,29" fill="#111"/><polygon points="61,40 51,32 51,48" fill="#111"/><line x1="18" y1="18" x2="62" y2="62" stroke="#dc2626" stroke-width="7"/></svg>`;
+
+            // === 2. NHÓM BIỂN BÁO NGUY HIỂM (W.*) ===
+            if (c === 'W.201a') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><path d="M46 60V42L31 31" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="26,27 37,26 31,37" fill="#111"/></svg>`;
+            if (c === 'W.201b') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><path d="M34 60V42l15-11" fill="none" stroke="#111" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="54,27 43,26 49,37" fill="#111"/></svg>`;
+            if (c === 'W.202a') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><path d="M34 61v-9l12-8-12-8v-6" fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="34,23 28,32 40,32" fill="#111"/></svg>`;
+            if (c === 'W.203a') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><path d="M29 61V46l6-8v-9M51 61V46l-6-8v-9" fill="none" stroke="#111" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+            if (c === 'W.204') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><path d="M33 60V34" stroke="#111" stroke-width="4.5" stroke-linecap="round"/><polygon points="33,26 26,37 40,37" fill="#111"/><path d="M47 28v26" stroke="#111" stroke-width="4.5" stroke-linecap="round"/><polygon points="47,62 40,51 54,51" fill="#111"/></svg>`;
+            if (c === 'W.205a') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><path d="M40 31v30M25 46h30" stroke="#111" stroke-width="6.5" stroke-linecap="round"/></svg>`;
+            if (c === 'W.206') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><circle cx="40" cy="48" r="11" fill="none" stroke="#111" stroke-width="3.8" stroke-dasharray="14,7"/><polygon points="51,45 56,53 46,52" fill="#111"/><polygon points="29,51 24,43 34,44" fill="#111"/><polygon points="37,37 45,32 44,42" fill="#111"/></svg>`;
+            if (c === 'W.207a') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><path d="M40 28v33" stroke="#111" stroke-width="7.5" stroke-linecap="round"/><path d="M25 47h30" stroke="#111" stroke-width="3.8" stroke-linecap="round"/></svg>`;
+            if (c === 'W.208') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,72 74,12 6,12" fill="#facc15" stroke="#dc2626" stroke-width="7" stroke-linejoin="round"/></svg>`;
+            if (c === 'W.209') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><rect x="33" y="29" width="14" height="31" rx="3" fill="#111"/><circle cx="40" cy="36" r="3.6" fill="#dc2626"/><circle cx="40" cy="44.5" r="3.6" fill="#facc15"/><circle cx="40" cy="53" r="3.6" fill="#22c55e"/></svg>`;
+            if (c === 'W.210') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><path d="M22 39h36M22 51h36M26 35v22M35 35v22M45 35v22M54 35v22" stroke="#111" stroke-width="3.2" stroke-linecap="round"/></svg>`;
+            if (c === 'W.211') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><rect x="24" y="45" width="32" height="10" rx="2" fill="#111"/><rect x="28" y="38" width="12" height="8" rx="1" fill="#111"/><rect x="46" y="40" width="6" height="5" fill="#111"/><circle cx="31" cy="57" r="3.2" fill="#111"/><circle cx="41" cy="57" r="3.2" fill="#111"/><circle cx="51" cy="57" r="3.2" fill="#111"/><circle cx="49" cy="34" r="2.5" fill="#111"/><circle cx="53" cy="31" r="2" fill="#111"/></svg>`;
+            if (c === 'W.219') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><polygon points="18,62 62,62 18,38" fill="#111"/><text x="45" y="47" text-anchor="middle" font-size="11" font-weight="900" fill="#111">10%</text></svg>`;
+            if (c === 'W.220') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><polygon points="18,62 62,62 62,38" fill="#111"/><text x="35" y="47" text-anchor="middle" font-size="11" font-weight="900" fill="#111">10%</text></svg>`;
+            if (c === 'W.221a') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><path d="M18 59h8c4-10 8-10 12 0h4c4-10 8-10 12 0h8" fill="none" stroke="#111" stroke-width="4.5" stroke-linecap="round"/></svg>`;
+            if (c === 'W.224') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><circle cx="41" cy="31" r="3.2" fill="#111"/><path d="M40 35l-2 11-5 9M38 46l6 3 2 6M39 37l-6 5M40 37l6 5" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round"/><line x1="20" y1="61" x2="60" y2="61" stroke="#111" stroke-width="3" stroke-dasharray="5,4"/></svg>`;
+            if (c === 'W.225') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><circle cx="33" cy="34" r="3" fill="#111"/><path d="M33 38l-2 10-4 8M31 48l5 3 2 5M32 40l-5 4M33 40l6 3" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"/><circle cx="47" cy="38" r="2.6" fill="#111"/><path d="M47 41l-1 8-3 7M46 49l4 2 2 5M46 43l-5 2" fill="none" stroke="#111" stroke-width="2.3" stroke-linecap="round"/></svg>`;
+            if (c === 'W.233') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><rect x="37" y="29" width="6" height="20" rx="3" fill="#111"/><circle cx="40" cy="56" r="3.5" fill="#111"/></svg>`;
+            if (c === 'W.245a') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#111">ĐI</text><text x="40" y="59" text-anchor="middle" font-size="10.5" font-weight="900" fill="#111">CHẬM</text></svg>`;
+
+            // === 3. NHÓM BIỂN HIỆU LỆNH (R.*) ===
+            if (c === 'R.122') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="26,8 54,8 72,26 72,54 54,72 26,72 8,54 8,26" fill="#dc2626" stroke="#fff" stroke-width="3.5"/><text x="40" y="48" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">STOP</text></svg>`;
+            if (c === 'R.301a') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><path d="M40 58V24" stroke="#fff" stroke-width="7" stroke-linecap="round"/><polygon points="40,15 28,30 52,30" fill="#fff"/></svg>`;
+            if (c === 'R.301b') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><path d="M22 40h34" stroke="#fff" stroke-width="7" stroke-linecap="round"/><polygon points="65,40 50,28 50,52" fill="#fff"/></svg>`;
+            if (c === 'R.301c') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><path d="M58 40H24" stroke="#fff" stroke-width="7" stroke-linecap="round"/><polygon points="15,40 30,28 30,52" fill="#fff"/></svg>`;
+            if (c === 'R.301d') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><path d="M26 56V35h26" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="61,35 48,25 48,45" fill="#fff"/></svg>`;
+            if (c === 'R.301e') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><path d="M54 56V35H28" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><polygon points="19,35 32,25 32,45" fill="#fff"/></svg>`;
+            if (c === 'R.302a') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><path d="M25 25l28 28" stroke="#fff" stroke-width="7" stroke-linecap="round"/><polygon points="58,58 41,56 56,41" fill="#fff"/></svg>`;
+            if (c === 'R.303') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><circle cx="40" cy="40" r="16" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="18,10"/><polygon points="56,36 62,46 50,45" fill="#fff"/><polygon points="24,44 18,34 30,35" fill="#fff"/><polygon points="36,24 46,18 45,30" fill="#fff"/></svg>`;
+            if (c === 'R.304') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><circle cx="26" cy="48" r="8" fill="none" stroke="#fff" stroke-width="3"/><circle cx="54" cy="48" r="8" fill="none" stroke="#fff" stroke-width="3"/><path d="M26 48l10-12h11l7 12M36 36l-4-6h6M47 36l-3-5h5M36 36l3 12h-13" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+            if (c === 'R.305') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><circle cx="41" cy="22" r="4.5" fill="#fff"/><path d="M40 28l-2 15-8 14M38 43l9 4 3 10M39 30l-9 7M40 30l8 9" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+            if (c === 'R.306') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="49" text-anchor="middle" font-size="25" font-weight="900" fill="#fff">60</text></svg>`;
+            if (c === 'R.403a') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="10" y="10" width="60" height="60" rx="8" fill="#2563eb" stroke="#fff" stroke-width="3.5"/><path d="M22 44l3.5-10a3 3 0 0 1 2.8-2h23.4a3 3 0 0 1 2.8 2L58 44h2v8a2 2 0 0 1-2 2h-3v-3H25v3h-3a2 2 0 0 1-2-2v-8z" fill="#fff"/><path d="M27.5 41l2.2-6h20.6l2.2 6z" fill="#2563eb"/><circle cx="27.5" cy="46.5" r="2.6" fill="#2563eb"/><circle cx="52.5" cy="46.5" r="2.6" fill="#2563eb"/></svg>`;
+            if (c === 'R.420') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="8" y="16" width="64" height="48" rx="6" fill="#fff" stroke="#111" stroke-width="4"/><path d="M16 54V36l9-7 9 7v18zM36 54V28l10-5 10 5v26zM58 54V39l6-4 6 4v15z" fill="#111"/></svg>`;
+            if (c === 'R.421') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="8" y="16" width="64" height="48" rx="6" fill="#fff" stroke="#111" stroke-width="4"/><path d="M16 54V36l9-7 9 7v18zM36 54V28l10-5 10 5v26zM58 54V39l6-4 6 4v15z" fill="#111"/><line x1="12" y1="60" x2="68" y2="20" stroke="#dc2626" stroke-width="6" stroke-linecap="round"/></svg>`;
+
+            // === 4. NHÓM BIỂN CHỈ DẪN (I.*) ===
+            if (c === 'I.401') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,6 74,40 40,74 6,40" fill="#fff" stroke="#111" stroke-width="2.5"/><polygon points="40,14 66,40 40,66 14,40" fill="#facc15" stroke="#111" stroke-width="2"/></svg>`;
+            if (c === 'I.402') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,6 74,40 40,74 6,40" fill="#fff" stroke="#111" stroke-width="2.5"/><polygon points="40,14 66,40 40,66 14,40" fill="#facc15" stroke="#111" stroke-width="2"/><line x1="20" y1="60" x2="60" y2="20" stroke="#111" stroke-width="7" stroke-linecap="round"/></svg>`;
+            if (c === 'I.407a') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="10" y="10" width="60" height="60" rx="8" fill="#2563eb" stroke="#fff" stroke-width="3.5"/><path d="M40 60V28" stroke="#fff" stroke-width="9" stroke-linecap="round"/><polygon points="40,15 24,33 56,33" fill="#fff"/></svg>`;
+            if (c === 'I.423a') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="10" y="10" width="60" height="60" rx="8" fill="#2563eb" stroke="#fff" stroke-width="3.5"/><polygon points="40,18 64,60 16,60" fill="#fff"/><circle cx="40" cy="31" r="3.2" fill="#111"/><path d="M40 35l-2 10-5 8M38 45l6 3 2 5M39 37l-5 4M40 37l6 4" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"/><line x1="23" y1="56" x2="57" y2="56" stroke="#111" stroke-width="2.8" stroke-dasharray="4,3"/></svg>`;
+            if (c === 'I.427a') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="10" y="10" width="60" height="60" rx="8" fill="#2563eb" stroke="#fff" stroke-width="3.5"/><rect x="18" y="18" width="44" height="44" rx="4" fill="#fff"/><path d="M31 53l18-18M45 27a8 8 0 0 0-8 10l-10 10 4 4 10-10a8 8 0 0 0 10-8l-4 4-4-4 4-4z" fill="#111"/></svg>`;
+            if (c === 'I.434a') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="10" y="10" width="60" height="60" rx="8" fill="#2563eb" stroke="#fff" stroke-width="3.5"/><rect x="18" y="18" width="44" height="44" rx="4" fill="#fff"/><rect x="24" y="27" width="32" height="22" rx="4" fill="#111"/><rect x="27" y="31" width="12" height="8" rx="1" fill="#fff"/><rect x="41" y="31" width="12" height="8" rx="1" fill="#fff"/><circle cx="30" cy="44" r="2" fill="#fff"/><circle cx="50" cy="44" r="2" fill="#fff"/><rect x="28" y="49" width="5" height="4" rx="1" fill="#111"/><rect x="47" y="49" width="5" height="4" rx="1" fill="#111"/></svg>`;
+            if (c === 'I.408') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="10" y="10" width="60" height="60" rx="8" fill="#2563eb" stroke="#fff" stroke-width="3.5"/><text x="40" y="57" text-anchor="middle" font-size="44" font-weight="900" fill="#fff">P</text></svg>`;
+
+            // === 5. NHÓM BIỂN PHỤ (S.*) ===
+            if (c === 'S.504') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="12" y="18" width="56" height="44" rx="4" fill="#fff" stroke="#111" stroke-width="4"/><path d="M40 28v22" stroke="#111" stroke-width="5" stroke-linecap="round"/><polygon points="40,56 31,44 49,44" fill="#111"/></svg>`;
+            if (s.type === 'warn') return `<svg viewBox="0 0 80 80" class="${cls}"><polygon points="40,8 74,68 6,68" fill="#facc15" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/><text x="40" y="54" text-anchor="middle" font-size="12" font-weight="900" fill="#111">${c}</text></svg>`;
+            if (s.type === 'cmd') return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${c}</text></svg>`;
+            if (s.type === 'info') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="10" y="10" width="60" height="60" rx="8" fill="#2563eb" stroke="#fff" stroke-width="4"/><text x="40" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${c}</text></svg>`;
+            if (s.type === 'sub') return `<svg viewBox="0 0 80 80" class="${cls}"><rect x="8" y="20" width="64" height="40" rx="4" fill="#fff" stroke="#111" stroke-width="4"/><text x="40" y="45" text-anchor="middle" font-size="12" font-weight="900" fill="#111">${c === 'S.501' ? '↑200m↑' : (c === 'S.503a' ? '◄───►' : (c === 'S.509a' ? '3,5m' : '100m'))}</text></svg>`;
+            return `<svg viewBox="0 0 80 80" class="${cls}"><circle cx="40" cy="40" r="34" fill="#fff" stroke="#dc2626" stroke-width="8"/><text x="40" y="45" text-anchor="middle" font-size="11" font-weight="900" fill="#111">${c}</text></svg>`;
+        }
+
+        function updateSignTabCounts() {
+            const labels = {
+                all: 'Tất cả',
+                ban: '⛔ Biển cấm',
+                warn: '⚠️ Nguy hiểm',
+                cmd: '🔵 Hiệu lệnh',
+                info: 'ℹ️ Chỉ dẫn',
+                sub: '⬜ Biển phụ'
+            };
+            document.querySelectorAll('.sign-tab').forEach(btn => {
+                const t = btn.getAttribute('data-type');
+                const count = t === 'all' ? SIGNS_DATA.length : SIGNS_DATA.filter(s => s.type === t).length;
+                if (labels[t]) btn.textContent = `${labels[t]} (${count})`;
+            });
         }
 
         function openSignsModal() {
+            updateSignTabCounts();
             currentSignType = 'all';
             const searchEl = document.getElementById('sign-search');
             if (searchEl) searchEl.value = '';
@@ -764,22 +915,85 @@
         let chatAutoTTS = false;
         let cachedViVoice = null;
         let currentTTSAudio = null;
+        let ttsSessionId = 0;
+        let ttsQueue = [];
         let toastTimer = null;
+
+        function stopSpeaking() {
+            ttsSessionId++;
+            ttsQueue = [];
+            if (currentTTSAudio) {
+                try {
+                    currentTTSAudio.pause();
+                    currentTTSAudio.currentTime = 0;
+                } catch (e) {}
+                currentTTSAudio = null;
+            }
+            if ('speechSynthesis' in window) {
+                try {
+                    window.speechSynthesis.cancel();
+                } catch (e) {}
+            }
+        }
+
+        function normalizeVietnameseForSpeech(text) {
+            return String(text || '')
+                .replace(/\*\*/g, '')
+                .replace(/\*/g, '')
+                .replace(/[`#_>]/g, ' ')
+                .replace(/https?:\/\/\S+/g, '')
+                .replace(/\bNĐ\b/g, 'Nghị định')
+                .replace(/\bVBHN\b/g, 'Văn bản hợp nhất')
+                .replace(/\bGPLX\b/g, 'giấy phép lái xe')
+                .replace(/\bTNGT\b/g, 'tai nạn giao thông')
+                .replace(/\bTTATGT\b/g, 'trật tự an toàn giao thông')
+                .replace(/\bATGT\b/g, 'an toàn giao thông')
+                .replace(/\bCSGT\b/g, 'Cảnh sát giao thông')
+                .replace(/km\/h/gi, 'ki-lô-mét trên giờ')
+                .replace(/(\d+)\s*[–-]\s*(\d+)/g, '$1 đến $2')
+                .replace(/(\d)đ\b/gi, '$1 đồng')
+                .replace(/•/g, '. ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function splitSpeechChunks(text, maxLen = 175) {
+            const parts = text.split(/(?<=[.!?;\n])\s+/).filter(Boolean);
+            const chunks = [];
+            let cur = '';
+            for (const part of parts) {
+                if ((cur + ' ' + part).trim().length <= maxLen) {
+                    cur = (cur + ' ' + part).trim();
+                } else {
+                    if (cur) chunks.push(cur);
+                    if (part.length <= maxLen) {
+                        cur = part;
+                    } else {
+                        for (let i = 0; i < part.length; i += maxLen) {
+                            chunks.push(part.slice(i, i + maxLen));
+                        }
+                        cur = '';
+                    }
+                }
+            }
+            if (cur) chunks.push(cur);
+            return chunks;
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (el) el.classList.add('hidden');
+        }
 
         function showToast(msg) {
             const el = document.getElementById('toast');
             if (!el) return;
             el.textContent = msg;
             el.classList.remove('hidden');
-            clearTimeout(toastTimer);
+            if (toastTimer) clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
                 el.classList.add('hidden');
-            }, 3000);
-        }
-
-        function closeModal(id) {
-            const el = document.getElementById(id);
-            if (el) el.classList.add('hidden');
+            }, 3200);
         }
 
         function loadVietnameseVoice() {
@@ -969,9 +1183,33 @@
             showToast('✅ Đã cập nhật link đồng bộ Google Sheets cho đơn vị!');
         }
 
+        const STORAGE_KEY_LEGAL_DOCS = 'hd3d_legal_docs_v1';
+        const DEFAULT_LEGAL_DOCS = `- VBHN số 55/VBHN-VPQH (23/3/2026): Hợp nhất Luật Trật tự, an toàn giao thông đường bộ.
+- Nghị định 168/2024/NĐ-CP: Quy định xử phạt vi phạm hành chính về TTATGT đường bộ, trừ và phục hồi 12 điểm GPLX.
+- Nghị định 238/2026/NĐ-CP: Sửa đổi, bổ sung một số quy định xử phạt vi phạm hành chính trong lĩnh vực giao thông đường bộ.
+- QCVN 41:2024/BGTVT: Quy chuẩn kỹ thuật quốc gia về báo hiệu đường bộ.`;
+
+        function getLegalDocsContext() {
+            try {
+                const saved = (localStorage.getItem(STORAGE_KEY_LEGAL_DOCS) || '').trim();
+                return saved || DEFAULT_LEGAL_DOCS;
+            } catch (e) {
+                return DEFAULT_LEGAL_DOCS;
+            }
+        }
+
+        function saveAdminLegalDocs() {
+            if (!isAdminLoggedIn) return;
+            const val = (document.getElementById('adm-legal-docs')?.value || '').trim();
+            localStorage.setItem(STORAGE_KEY_LEGAL_DOCS, val || DEFAULT_LEGAL_DOCS);
+            showToast('✅ Đã cập nhật kho văn bản pháp luật mới cho Chatbot AI!');
+        }
+
         function loadSurveyRecords() {
             try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEY_SURVEY)) || [];
+                const raw = localStorage.getItem(STORAGE_KEY_SURVEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
             } catch (e) {
                 return [];
             }
@@ -1005,6 +1243,14 @@
             urlEl.disabled = !isAdminLoggedIn;
             autoEl.checked = !!cfg.auto;
             autoEl.disabled = !isAdminLoggedIn;
+            const clearBtn = document.getElementById('btn-clear-survey');
+            if (clearBtn) {
+                clearBtn.textContent = isAdminLoggedIn ? '🗑 Xóa dữ liệu máy' : '🔒 Xóa dữ liệu máy (Admin)';
+            }
+            const restoreBtn = document.getElementById('btn-restore-survey');
+            if (restoreBtn) {
+                restoreBtn.textContent = isAdminLoggedIn ? '↺ Khôi phục dữ liệu' : '🔒 Khôi phục (Admin)';
+            }
             renderSurveyTable();
             document.getElementById('modal-survey').classList.remove('hidden');
         }
@@ -1077,51 +1323,99 @@
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = 'tong_hop_khao_sat_atgt_3d.csv';
+            a.download = `khao_sat_atgt_${new Date().toISOString().slice(0, 10)}.csv`;
+            document.body.appendChild(a);
             a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(a.href);
         }
 
         function clearSurveyData() {
             if (!isAdminLoggedIn) {
-                showToast('🔒 Chỉ Admin mới có quyền xóa dữ liệu khảo sát!');
+                showToast('🔒 Chỉ Admin mới có quyền xóa dữ liệu khảo sát trên máy!');
                 openAdminModal();
                 return;
             }
+            const current = loadSurveyRecords();
+            if (!current.length) {
+                showToast('Hiện không có dữ liệu khảo sát nào để xóa.');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY_SURVEY_BACKUP, JSON.stringify(current));
             localStorage.removeItem(STORAGE_KEY_SURVEY);
             renderSurveyTable();
-            showToast('Đã xóa dữ liệu khảo sát trên thiết bị này.');
+            showToast('🗑 Đã xóa dữ liệu máy (đã tự động sao lưu để có thể khôi phục!).');
         }
 
-        // ==================== QUYỀN ADMIN & ĐỔI MẬT KHẨU ====================
-        let currentAdminLevel = 'primary';
+        function restoreSurveyData() {
+            if (!isAdminLoggedIn) {
+                showToast('🔒 Chỉ Admin mới có quyền khôi phục dữ liệu khảo sát!');
+                openAdminModal();
+                return;
+            }
+            try {
+                const rawBackup = localStorage.getItem(STORAGE_KEY_SURVEY_BACKUP);
+                if (!rawBackup) {
+                    showToast('Không tìm thấy bản sao lưu dữ liệu nào trước đó.');
+                    return;
+                }
+                const backupList = JSON.parse(rawBackup);
+                if (!Array.isArray(backupList) || !backupList.length) {
+                    showToast('Bản sao lưu trống hoặc không hợp lệ.');
+                    return;
+                }
+                localStorage.setItem(STORAGE_KEY_SURVEY, JSON.stringify(backupList));
+                renderSurveyTable();
+                showToast(`↺ Đã khôi phục thành công ${backupList.length} bản ghi khảo sát!`);
+            } catch (e) {
+                showToast('Không thể khôi phục dữ liệu từ bản sao lưu.');
+            }
+        }
+
         let isAdminLoggedIn = false;
+        let currentAdminLevel = 'primary';
 
         function getAdminPass() {
             return localStorage.getItem(STORAGE_KEY_ADMIN_PASS) || 'admin123';
         }
 
         function openAdminModal() {
-            document.getElementById('admin-login-pass').value = '';
-            document.getElementById('admin-login-error').classList.add('hidden');
-            document.getElementById('modal-admin-login').classList.remove('hidden');
+            if (isAdminLoggedIn) {
+                const cfg = getSyncConfig();
+                const admUrl = document.getElementById('adm-webhook-url');
+                const admAuto = document.getElementById('adm-webhook-auto');
+                if (admUrl) admUrl.value = cfg.url || '';
+                if (admAuto) admAuto.checked = !!cfg.auto;
+                const admDocs = document.getElementById('adm-legal-docs');
+                if (admDocs) admDocs.value = getLegalDocsContext();
+                switchAdminLevel(currentAdminLevel);
+                document.getElementById('modal-admin-panel').classList.remove('hidden');
+            } else {
+                const passEl = document.getElementById('admin-login-pass');
+                const errEl = document.getElementById('admin-login-error');
+                if (passEl) passEl.value = '';
+                if (errEl) errEl.classList.add('hidden');
+                document.getElementById('modal-admin-login').classList.remove('hidden');
+            }
         }
 
         function verifyAdminLogin() {
-            const pass = document.getElementById('admin-login-pass').value;
-            const err = document.getElementById('admin-login-error');
+            const pass = (document.getElementById('admin-login-pass')?.value || '');
+            const errEl = document.getElementById('admin-login-error');
             if (pass === getAdminPass()) {
                 isAdminLoggedIn = true;
+                const delKeyBtn = document.getElementById('btn-delete-gemini-key');
+                if (delKeyBtn) {
+                    delKeyBtn.textContent = '🗑 Xóa key';
+                    delKeyBtn.disabled = false;
+                    delKeyBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
                 closeModal('modal-admin-login');
-                const cfg = getSyncConfig();
-                const aUrl = document.getElementById('adm-webhook-url');
-                const aAuto = document.getElementById('adm-webhook-auto');
-                if (aUrl) aUrl.value = cfg.url || '';
-                if (aAuto) aAuto.checked = !!cfg.auto;
-                document.getElementById('modal-admin-panel').classList.remove('hidden');
-                switchAdminLevel(currentAdminLevel);
-            } else {
-                err.textContent = 'Mật khẩu không đúng!';
-                err.classList.remove('hidden');
+                showToast('✅ Đăng nhập Admin thành công!');
+                openAdminModal();
+            } else if (errEl) {
+                errEl.textContent = 'Mật khẩu không chính xác!';
+                errEl.classList.remove('hidden');
             }
         }
 
@@ -1355,7 +1649,9 @@
             const existing = document.getElementById('api-key-card');
             if (existing) { existing.remove(); return; }
             const saved = getGeminiApiKey();
-            const deleteBtnLabel = isAdminLoggedIn ? '🗑 Xóa key' : '🔒 Xóa key (Admin)';
+            const deleteBtnLabel = isAdminLoggedIn ? '🗑 Xóa key' : '🔒 Xóa key (Chỉ Admin)';
+            const deleteBtnDisabled = isAdminLoggedIn ? '' : 'disabled';
+            const deleteBtnExtraClass = isAdminLoggedIn ? '' : 'opacity-50 cursor-not-allowed';
             const card = document.createElement('div');
             card.id = 'api-key-card';
             card.className = 'p-3 rounded-2xl bg-slate-900 border border-amber-400/50 text-xs space-y-2';
@@ -1364,11 +1660,32 @@
                 <p class="text-slate-300 text-[11px]">Key chỉ lưu trên trình duyệt máy này, không lộ lên GitHub. Lấy miễn phí tại <a href="https://aistudio.google.com/app/apikey" target="_blank" class="text-sky-300 underline">aistudio.google.com</a>.</p>
                 <input id="inp-gemini-key" type="password" value="${saved}" placeholder="Dán AIza... vào đây" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-800 border border-white/15 text-white text-xs">
                 <div class="flex gap-2 justify-end">
-                    <button onclick="deleteGeminiApiKey()" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-200 font-semibold">${deleteBtnLabel}</button>
-                    <button onclick="const v=document.getElementById('inp-gemini-key').value.trim(); localStorage.setItem('${STORAGE_KEY_GEMINI}', v); document.getElementById('api-key-card').remove(); showToast(v ? 'Đã lưu Gemini API Key!' : 'Chưa nhập key');" class="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Lưu</button>
+                    <button id="btn-delete-gemini-key" ${deleteBtnDisabled} onclick="deleteGeminiApiKey()" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-200 font-semibold ${deleteBtnExtraClass}">${deleteBtnLabel}</button>
+                    <button onclick="saveGeminiApiKeyFromCard()" class="px-3 py-1 rounded bg-emerald-500 text-slate-950 font-bold">Lưu</button>
                 </div>`;
             box.appendChild(card);
             box.scrollTop = box.scrollHeight;
+        }
+
+        function saveGeminiApiKeyFromCard() {
+            const inp = document.getElementById('inp-gemini-key');
+            const v = (inp ? inp.value : '').trim();
+            if (!v) {
+                if (!isAdminLoggedIn) {
+                    showToast('🔒 Chỉ Admin mới có quyền xóa Gemini API Key!');
+                    openAdminModal();
+                    return;
+                }
+                localStorage.removeItem(STORAGE_KEY_GEMINI);
+                const card = document.getElementById('api-key-card');
+                if (card) card.remove();
+                showToast('🗑 Đã xóa Gemini API Key.');
+                return;
+            }
+            localStorage.setItem(STORAGE_KEY_GEMINI, v);
+            const card = document.getElementById('api-key-card');
+            if (card) card.remove();
+            showToast('Đã lưu Gemini API Key!');
         }
 
         function resetChat() {
@@ -1444,8 +1761,12 @@
                 return { error: 'Chưa nhập Gemini API Key (bấm nút 🔑 trên đầu Chatbot để dán key).' };
             }
             const currentDateStr = new Date().toLocaleDateString('vi-VN');
+            const legalDocsText = getLegalDocsContext();
             const systemPrompt = `Bạn là Chatbot AI chuyên gia giáo dục pháp luật về Trật tự, An toàn Giao thông đường bộ Việt Nam (ngày hiện tại: ${currentDateStr}).
-CẢNH BÁO QUAN TRỌNG: TUYỆT ĐỐI KHÔNG sử dụng mức phạt cũ của Nghị định 100/2019/NĐ-CP (hình thức cũ tước GPLX 1–3 tháng đã được thay thế phần lớn bằng cơ chế TRỪ ĐIỂM GPLX). CHỈ áp dụng VBHN 55/VBHN-VPQH (23/3/2026), Nghị định 168/2024/NĐ-CP và Nghị định 238/2026/NĐ-CP.
+CẢNH BÁO QUAN TRỌNG: TUYỆT ĐỐI KHÔNG sử dụng mức phạt cũ của Nghị định 100/2019/NĐ-CP (hình thức cũ tước GPLX 1–3 tháng đã được thay thế phần lớn bằng cơ chế TRỪ ĐIỂM GPLX). Hãy LUÔN đối chiếu công cụ tìm kiếm (nếu có) để cập nhật các nghị định, thông tư mới nhất có hiệu lực đến ngày ${currentDateStr}.
+
+KHO VĂN BẢN PHÁP LUẬT HIỆN HÀNH DO NHÀ TRƯỜNG CẬP NHẬT:
+${legalDocsText}
 
 BẢNG MỨC PHẠT CHUẨN BẮT BUỘC GHI NHỚ (NĐ 168/2024/NĐ-CP):
 - Ô tô vượt đèn đỏ: Phạt 18–20 triệu đồng, trừ 4 điểm GPLX (gây TNGT: 20–22 triệu đồng, trừ 10 điểm).
@@ -1458,7 +1779,7 @@ BẢNG MỨC PHẠT CHUẨN BẮT BUỘC GHI NHỚ (NĐ 168/2024/NĐ-CP):
 
 YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM theo cấu trúc:
 1. Mức phạt tiền / quy tắc cụ thể (kèm số điểm GPLX bị trừ nếu có).
-2. Căn cứ pháp lý (VBHN 55/VBHN-VPQH, NĐ 168/2024/NĐ-CP, NĐ 238/2026/NĐ-CP).
+2. Căn cứ pháp lý (ghi rõ tên văn bản, số hiệu, ngày/năm hiệu lực mới nhất).
 3. Lời khuyên an toàn ngắn gọn.`;
 
             const attempts = [
@@ -1710,14 +2031,17 @@ YÊU CẦU: Trả lời NGẮN GỌN (3–4 ý súc tích), ĐÚNG TRỌNG TÂM 
                 fb.classList.add('bg-rose-500/15', 'border-rose-400/40', 'text-rose-200');
                 fb.innerHTML = `<strong>❌ Chưa đúng!</strong> Đáp án đúng là: <strong>${item.opts[item.ans]}</strong>.<br>${item.exp || ''}`;
             }
+
             document.getElementById('quiz-correct-count').textContent = correctCount;
             const nextBtn = document.getElementById('btn-next-q');
-            nextBtn.textContent = currentQIndex + 1 < currentQuestions.length ? 'Câu tiếp theo →' : 'Xem kết quả →';
-            nextBtn.classList.remove('hidden');
+            if (nextBtn) {
+                nextBtn.textContent = currentQIndex < currentQuestions.length - 1 ? 'Câu tiếp theo →' : 'Xem kết quả →';
+                nextBtn.classList.remove('hidden');
+            }
         }
 
         function nextQuestion() {
-            if (currentQIndex + 1 < currentQuestions.length) {
+            if (currentQIndex < currentQuestions.length - 1) {
                 currentQIndex++;
                 renderQuestion();
             } else {
