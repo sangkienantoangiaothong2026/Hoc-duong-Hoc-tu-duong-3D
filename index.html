@@ -343,12 +343,31 @@
                 <button onclick="syncAllRecords()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs whitespace-nowrap">☁️ Đồng bộ ngay</button>
             </div>
 
+            <!-- Bộ lọc tìm kiếm theo tên, lớp, trường, cấp học -->
+            <div class="p-3 rounded-2xl bg-slate-900/70 border border-white/15 mb-3">
+                <div class="flex flex-col lg:flex-row gap-2 items-stretch lg:items-center">
+                    <input id="survey-filter-name" oninput="renderSurveyTable()" type="text" placeholder="🔍 Tìm theo họ và tên..." class="min-w-0 flex-[1.4] px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400">
+                    <input id="survey-filter-class" oninput="renderSurveyTable()" list="survey-class-list" type="text" placeholder="Lọc theo lớp (VD: 8A1)" class="min-w-0 flex-[0.9] px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400">
+                    <datalist id="survey-class-list"></datalist>
+                    <input id="survey-filter-school" oninput="renderSurveyTable()" list="survey-school-list" type="text" placeholder="Lọc theo trường..." class="min-w-0 flex-[1.2] px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400">
+                    <datalist id="survey-school-list"></datalist>
+                    <select id="survey-filter-level" onchange="renderSurveyTable()" class="min-w-0 flex-[0.9] px-3 py-2 rounded-xl bg-slate-800 border border-white/15 text-white text-xs sm:text-sm focus:outline-none focus:border-emerald-400">
+                        <option value="">Tất cả cấp học</option>
+                        <option value="primary">Tiểu học</option>
+                        <option value="secondary">THCS</option>
+                        <option value="highschool">THPT</option>
+                    </select>
+                    <button id="btn-reset-survey-filter" onclick="resetSurveyFilters()" class="shrink-0 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-slate-200 text-xs font-semibold whitespace-nowrap transition" title="Xóa toàn bộ bộ lọc">↺ Đặt lại</button>
+                </div>
+            </div>
+
             <!-- Thống kê nhanh -->
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs sm:text-sm">
-                <div class="flex gap-3">
+                <div class="flex flex-wrap items-center gap-3">
                     <span>Tổng lượt: <strong id="stat-total" class="text-sky-300">0</strong></span>
                     <span>Đạt (&ge;83%): <strong id="stat-pass" class="text-emerald-300">0</strong></span>
                     <span>TB tỷ lệ: <strong id="stat-avg" class="text-amber-300">0%</strong></span>
+                    <span id="stat-filter-info" class="hidden text-xs text-sky-200/90 italic"></span>
                 </div>
                 <div class="flex gap-2">
                     <button onclick="exportSurveyCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-semibold">⬇ Xuất Excel (CSV)</button>
@@ -1256,8 +1275,88 @@
             document.getElementById('modal-survey').classList.remove('hidden');
         }
 
+        // Chuẩn hóa chuỗi tiếng Việt không dấu để tìm kiếm linh hoạt theo tên, lớp, trường
+        function normalizeSearchText(str) {
+            return String(str || '')
+                .toLowerCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .trim();
+        }
+
+        // Thoát ký tự đặc biệt trước khi đưa dữ liệu người dùng vào HTML
+        function escapeSurveyHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Cập nhật danh sách gợi ý tự động (datalist) cho ô lọc lớp và trường
+        function updateSurveyFilterOptions(allRecords) {
+            const classListEl = document.getElementById('survey-class-list');
+            const schoolListEl = document.getElementById('survey-school-list');
+            if (classListEl) {
+                const classes = [...new Set(allRecords.map(r => String(r.className || '').trim()).filter(Boolean))]
+                    .sort((a, b) => a.localeCompare(b, 'vi'));
+                classListEl.innerHTML = classes.map(c => `<option value="${escapeSurveyHtml(c)}"></option>`).join('');
+            }
+            if (schoolListEl) {
+                const schools = [...new Set(allRecords.map(r => String(r.school || '').trim()).filter(Boolean))]
+                    .sort((a, b) => a.localeCompare(b, 'vi'));
+                schoolListEl.innerHTML = schools.map(s => `<option value="${escapeSurveyHtml(s)}"></option>`).join('');
+            }
+        }
+
+        function getSurveyFilterValues() {
+            return {
+                name: (document.getElementById('survey-filter-name')?.value || '').trim(),
+                className: (document.getElementById('survey-filter-class')?.value || '').trim(),
+                school: (document.getElementById('survey-filter-school')?.value || '').trim(),
+                level: (document.getElementById('survey-filter-level')?.value || '').trim()
+            };
+        }
+
+        function getFilteredSurveyRecords(allRecords = loadSurveyRecords()) {
+            const f = getSurveyFilterValues();
+            const qName = normalizeSearchText(f.name);
+            const qClass = normalizeSearchText(f.className);
+            const qSchool = normalizeSearchText(f.school);
+            const qLevel = f.level;
+            const qLevelLabel = qLevel ? normalizeSearchText(LEVEL_LABELS[qLevel] || '') : '';
+
+            return allRecords.filter(r => {
+                const matchName = !qName || normalizeSearchText(r.name).includes(qName);
+                const matchClass = !qClass || normalizeSearchText(r.className).includes(qClass);
+                const matchSchool = !qSchool || normalizeSearchText(r.school).includes(qSchool);
+                const matchLevel = !qLevel || r.level === qLevel || (qLevelLabel && normalizeSearchText(r.levelLabel) === qLevelLabel);
+                return matchName && matchClass && matchSchool && matchLevel;
+            });
+        }
+
+        function resetSurveyFilters() {
+            const nameEl = document.getElementById('survey-filter-name');
+            const classEl = document.getElementById('survey-filter-class');
+            const schoolEl = document.getElementById('survey-filter-school');
+            const levelEl = document.getElementById('survey-filter-level');
+            if (nameEl) nameEl.value = '';
+            if (classEl) classEl.value = '';
+            if (schoolEl) schoolEl.value = '';
+            if (levelEl) levelEl.value = '';
+            renderSurveyTable();
+        }
+
         function renderSurveyTable() {
-            const list = loadSurveyRecords();
+            const allRecords = loadSurveyRecords();
+            updateSurveyFilterOptions(allRecords);
+
+            const f = getSurveyFilterValues();
+            const hasFilter = Boolean(f.name || f.className || f.school || f.level);
+            const list = getFilteredSurveyRecords(allRecords);
+
             const tbody = document.getElementById('survey-tbody');
             const total = list.length;
             const pass = list.filter(r => (r.percent || 0) >= 83).length;
@@ -1267,18 +1366,43 @@
             document.getElementById('stat-pass').textContent = pass;
             document.getElementById('stat-avg').textContent = `${avg}%`;
 
-            if (!total) {
+            const filterInfo = document.getElementById('stat-filter-info');
+            if (filterInfo) {
+                if (hasFilter) {
+                    filterInfo.textContent = `(lọc từ ${allRecords.length} lượt)`;
+                    filterInfo.classList.remove('hidden');
+                } else {
+                    filterInfo.textContent = '';
+                    filterInfo.classList.add('hidden');
+                }
+            }
+
+            const resetBtn = document.getElementById('btn-reset-survey-filter');
+            if (resetBtn) {
+                resetBtn.classList.toggle('border-emerald-400/50', hasFilter);
+                resetBtn.classList.toggle('text-emerald-200', hasFilter);
+                resetBtn.classList.toggle('bg-emerald-500/20', hasFilter);
+                resetBtn.classList.toggle('bg-white/10', !hasFilter);
+                resetBtn.classList.toggle('text-slate-200', !hasFilter);
+                resetBtn.classList.toggle('border-white/15', !hasFilter);
+            }
+
+            if (!allRecords.length) {
                 tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">Chưa có lượt làm bài nào.</td></tr>';
+                return;
+            }
+            if (!total) {
+                tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">Không tìm thấy kết quả phù hợp với bộ lọc hiện tại. <button onclick="resetSurveyFilters()" class="ml-2 text-emerald-300 underline font-semibold hover:text-emerald-200">Đặt lại bộ lọc</button></td></tr>';
                 return;
             }
             tbody.innerHTML = list.map(r => `
                 <tr class="hover:bg-white/5">
-                    <td class="p-2.5 text-slate-300 whitespace-nowrap">${r.time}</td>
-                    <td class="p-2.5 font-semibold text-white">${r.name}</td>
-                    <td class="p-2.5">${r.className}</td>
-                    <td class="p-2.5">${r.school}</td>
-                    <td class="p-2.5">${r.levelLabel}</td>
-                    <td class="p-2.5 font-bold ${(r.percent || 0) >= 83 ? 'text-emerald-300' : 'text-amber-300'}">${r.correct}/${r.total} (${r.score})</td>
+                    <td class="p-2.5 text-slate-300 whitespace-nowrap">${escapeSurveyHtml(r.time)}</td>
+                    <td class="p-2.5 font-semibold text-white">${escapeSurveyHtml(r.name)}</td>
+                    <td class="p-2.5">${escapeSurveyHtml(r.className)}</td>
+                    <td class="p-2.5">${escapeSurveyHtml(r.school)}</td>
+                    <td class="p-2.5">${escapeSurveyHtml(r.levelLabel)}</td>
+                    <td class="p-2.5 font-bold ${(r.percent || 0) >= 83 ? 'text-emerald-300' : 'text-amber-300'}">${escapeSurveyHtml(r.correct)}/${escapeSurveyHtml(r.total)} (${escapeSurveyHtml(r.score)})</td>
                     <td class="p-2.5 text-xs">${r.synced ? '✅ Đã gửi' : '⏳ Lưu máy'}</td>
                 </tr>
             `).join('');
@@ -1313,14 +1437,21 @@
         }
 
         function exportSurveyCSV() {
-            const list = loadSurveyRecords();
-            if (!list.length) {
+            const allRecords = loadSurveyRecords();
+            if (!allRecords.length) {
                 showToast('Chưa có dữ liệu để xuất!');
+                return;
+            }
+            const f = getSurveyFilterValues();
+            const hasFilter = Boolean(f.name || f.className || f.school || f.level);
+            const list = getFilteredSurveyRecords(allRecords);
+            if (!list.length) {
+                showToast('Không có dữ liệu khớp bộ lọc để xuất! Hãy đặt lại bộ lọc.');
                 return;
             }
             const headers = ['Thoi gian', 'Ho va ten', 'Lop', 'Truong', 'Cap hoc', 'So cau dung', 'Tong so cau', 'Ty le'];
             const rows = list.map(r => [r.time, r.name, r.className, r.school, r.levelLabel, r.correct, r.total, r.score]);
-            const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+            const csv = '\uFEFF' + [headers, ...rows].map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
             const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
@@ -1329,6 +1460,9 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(a.href);
+            showToast(hasFilter
+                ? `⬇ Đã xuất ${list.length}/${allRecords.length} bản ghi đang lọc ra CSV!`
+                : `⬇ Đã xuất toàn bộ ${list.length} bản ghi ra CSV!`);
         }
 
         function clearSurveyData() {
